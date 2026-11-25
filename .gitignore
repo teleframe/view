@@ -39,3 +39,8 @@ fnox.local.toml
 
 # Zed editor
 .zed
+
+# EGM reports
+docs/egm/
+*_DRIFT_REPORT.md
+
