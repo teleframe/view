@@ -1,0 +1,12 @@
+{
+    "name": "@teleframe/view-core",
+    "version": "0.2.4",
+    "private": true,
+    "description": "Internal format-independent core utilities and primitives for @teleframe/view",
+    "type": "module",
+    "license": "MIT",
+    "scripts": {
+        "check": "tsc --noEmit",
+        "test": "bun test"
+    }
+}
