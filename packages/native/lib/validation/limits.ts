@@ -3,6 +3,8 @@
  * @module @teleframe/view/native/validation/limits
  */
 
+import { TeleframeError } from '@core';
+
 export const TELEGRAM_LIMITS = {
     MESSAGE_MIN_LENGTH: 1,
     MESSAGE_MAX_LENGTH: 4096,
@@ -10,7 +12,7 @@ export const TELEGRAM_LIMITS = {
     CAPTION_MAX_LENGTH: 1024,
 } as const;
 
-export class TelegramLimitError extends Error {
+export class TelegramLimitError extends TeleframeError {
     public readonly limitType: 'message' | 'caption';
     public readonly actualLength: number;
     public readonly limitLength: number;
@@ -21,7 +23,12 @@ export class TelegramLimitError extends Error {
         actualLength: number,
         limitLength: number,
     ) {
-        super(message);
+        super(message, {
+            scope: 'Telegram Markup',
+            code: `LIMIT:${limitType.toUpperCase()}`,
+            actual: actualLength,
+            limit: limitLength,
+        });
         this.name = 'TelegramLimitError';
         this.limitType = limitType;
         this.actualLength = actualLength;

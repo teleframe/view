@@ -3,7 +3,7 @@
  */
 
 import { describe, expect, test } from 'bun:test';
-import { Blockquote, Bold, Br, Divider, Emoji, Link, render, Time, User } from '../lib';
+import { Blockquote, Bold, Br, Emoji, Link, render, Time, User } from '../lib';
 
 describe('MessageEntity Advanced Types', () => {
     test('compiles web hyperlinks and user text mentions', () => {
@@ -83,11 +83,11 @@ describe('MessageEntity Advanced Types', () => {
         expect(result.entities).toEqual([]);
     });
 
-    test('handles line breaks and dividers correctly in text stream', () => {
+    test('handles line breaks correctly in text stream', () => {
         const result = render(
             <>
                 Line 1<Br count={2} />
-                <Divider char="=" length={5} before={0} after={1} />
+                {'=====\n'}
                 Line 2
             </>,
         );

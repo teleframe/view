@@ -51,33 +51,6 @@ export const compileToEntities = (tree: NativeChildren): RenderResult => {
                     text += '\n'.repeat(normalizeInteger(props.count ?? props.lines, 1, 1, 100));
                     return;
                 }
-                if (tag === 'hr') {
-                    const char = String(props.char ?? '—');
-                    const len = normalizeInteger(props.length, 20, 1, 4096);
-                    const before = '\n'.repeat(normalizeInteger(props.before, 1, 0, 100));
-                    const after = '\n'.repeat(normalizeInteger(props.after, 1, 0, 100));
-                    text += `${before}${char.repeat(len)}${after}`;
-                    return;
-                }
-                if (tag === 'li') {
-                    text += `${'  '.repeat(normalizeInteger(props.indent, 0, 0, 100))}${String(props.marker ?? '• ')}`;
-                    traverse(props.children, depth);
-                    text += '\n';
-                    return;
-                }
-                if (tag === 'p') {
-                    text += '\n'.repeat(normalizeInteger(props.before, 0, 0, 100));
-                    traverse(props.children, depth);
-                    text += '\n'.repeat(
-                        normalizeInteger(
-                            props.after ?? props.spacing ?? props.lines ?? props.count,
-                            2,
-                            0,
-                            100,
-                        ),
-                    );
-                    return;
-                }
                 if (tag === 'pre' || tag === 'codeblock') {
                     let language = props.language as string | undefined;
                     let preChildren = props.children;

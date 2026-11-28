@@ -13,8 +13,12 @@
 
         // Package, workspace, and module aliases
         "paths": {
+            "@core": ["./packages/core/lib/index.ts"],
+            "@core/*": ["./packages/core/lib/*"],
             "@native": ["./packages/native/lib/index.ts"],
             "@native/*": ["./packages/native/lib/*"],
+            "@rich": ["./packages/rich/lib/index.ts"],
+            "@rich/*": ["./packages/rich/lib/*"],
             "@components": ["./packages/native/lib/components/index.ts"],
             "@components/*": ["./packages/native/lib/components/*"],
             "@tags": ["./packages/native/lib/tags/index.ts"],
@@ -31,10 +35,14 @@
             "@teleframe/view": ["./src/index.ts"],
             "@teleframe/view/native": ["./packages/native/lib/index.ts"],
             "@teleframe/view/native/*": ["./packages/native/lib/*"],
+            "@teleframe/view/rich": ["./packages/rich/lib/index.ts"],
+            "@teleframe/view/rich/*": ["./packages/rich/lib/*"],
             "@teleframe/view/jsx-runtime": ["./src/jsx-runtime.ts"],
             "@teleframe/view/jsx-dev-runtime": ["./src/jsx-dev-runtime.ts"],
             "@teleframe/view/native/jsx-runtime": ["./packages/native/lib/jsx-runtime.ts"],
-            "@teleframe/view/native/jsx-dev-runtime": ["./packages/native/lib/jsx-dev-runtime.ts"]
+            "@teleframe/view/native/jsx-dev-runtime": ["./packages/native/lib/jsx-dev-runtime.ts"],
+            "@teleframe/view/rich/jsx-runtime": ["./packages/rich/lib/jsx-runtime.ts"],
+            "@teleframe/view/rich/jsx-dev-runtime": ["./packages/rich/lib/jsx-dev-runtime.ts"]
         },
 
         // Type checking & best practices

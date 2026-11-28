@@ -1,5 +1,5 @@
 {
-    "name": "@view/native",
+    "name": "@teleframe/view-native",
     "version": "0.2.4",
     "private": true,
     "description": "Native Telegram Bot API formatting module for @teleframe/view",

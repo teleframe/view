@@ -13,12 +13,9 @@ import type {
     NativeDelTagProps,
     NativeEmojiTagProps,
     NativeEmTagProps,
-    NativeHrTagProps,
     NativeInsTagProps,
     NativeITagProps,
-    NativeLiTagProps,
     NativeMonoTagProps,
-    NativeParagraphTagProps,
     NativePreTagProps,
     NativeSpoilerSpanTagProps,
     NativeSTagProps,
@@ -93,14 +90,5 @@ export namespace JSX {
 
         // Line Break
         br: NativeBrTagProps;
-
-        // Horizontal Rule
-        hr: NativeHrTagProps;
-
-        // List Item
-        li: NativeLiTagProps;
-
-        // Virtual Paragraph (auto line break separation)
-        p: NativeParagraphTagProps;
     }
 }

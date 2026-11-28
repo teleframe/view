@@ -7,32 +7,15 @@ import {
     Blockquote,
     Bold,
     Br,
-    Each,
     Italic,
-    Li,
-    Paragraph,
     RawHtml,
     rawHtml,
     render,
     renderToString,
-    Show,
-    Ul,
     user,
 } from '../lib';
 
 describe('RawHtml - Nesting within JSX Containers and Components', () => {
-    test('renders inside Paragraph component', () => {
-        const element = (
-            <Paragraph>
-                Prefix <RawHtml html="<b>bold raw</b>" /> and{' '}
-                <RawHtml html="<code>code raw</code>" /> suffix.
-            </Paragraph>
-        );
-        expect(renderToString(element)).toBe(
-            'Prefix <b>bold raw</b> and <code>code raw</code> suffix.\n\n',
-        );
-    });
-
     test('renders inside Blockquote component', () => {
         const element = (
             <Blockquote expandable>
@@ -41,50 +24,6 @@ describe('RawHtml - Nesting within JSX Containers and Components', () => {
         );
         expect(renderToString(element)).toBe(
             '<blockquote expandable><b>Warning:</b> Service will restart soon.</blockquote>',
-        );
-    });
-
-    test('renders inside Ul and Li list components', () => {
-        const element = (
-            <Ul>
-                <Li>
-                    <RawHtml html="<code>item_1</code>: enabled" />
-                </Li>
-                <Li>
-                    <RawHtml html="<code>item_2</code>: <b>disabled</b>" />
-                </Li>
-            </Ul>
-        );
-        expect(renderToString(element)).toBe(
-            '• <code>item_1</code>: enabled\n• <code>item_2</code>: <b>disabled</b>\n',
-        );
-    });
-
-    test('renders inside Show conditional component', () => {
-        const visibleElement = (
-            <Show when={true} fallback={<RawHtml html="<i>Fallback</i>" />}>
-                <RawHtml html="<b>Visible raw content</b>" />
-            </Show>
-        );
-        expect(renderToString(visibleElement)).toBe('<b>Visible raw content</b>');
-
-        const fallbackElement = (
-            <Show when={false} fallback={<RawHtml html="<i>Fallback content</i>" />}>
-                <RawHtml html="<b>Hidden content</b>" />
-            </Show>
-        );
-        expect(renderToString(fallbackElement)).toBe('<i>Fallback content</i>');
-    });
-
-    test('renders inside Each collection iterator', () => {
-        const tags = ['typescript', 'bun', 'telegram'];
-        const element = (
-            <Each items={tags} separator=" | ">
-                {(tag: string) => <RawHtml html={`<code>#${tag}</code>`} />}
-            </Each>
-        );
-        expect(renderToString(element)).toBe(
-            '<code>#typescript</code> | <code>#bun</code> | <code>#telegram</code>',
         );
     });
 });

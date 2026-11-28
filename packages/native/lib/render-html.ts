@@ -56,31 +56,6 @@ export const renderToString = (
                     return (props.as === 'br' ? '<br>' : '\n').repeat(count);
                 }
 
-                if (tagName === 'hr') {
-                    const char = escapeHtml(String(props.char ?? '—'));
-                    const length = normalizeInteger(props.length, 20, 1, 4096);
-                    const before = '\n'.repeat(normalizeInteger(props.before, 1, 0, 100));
-                    const after = '\n'.repeat(normalizeInteger(props.after, 1, 0, 100));
-                    return `${before}${char.repeat(length)}${after}`;
-                }
-
-                if (tagName === 'li') {
-                    const marker = escapeHtml(String(props.marker ?? '• '));
-                    const indentStr = '  '.repeat(normalizeInteger(props.indent, 0, 0, 100));
-                    return `${indentStr}${marker}${serialize(props.children)}\n`;
-                }
-
-                if (tagName === 'p') {
-                    const count = normalizeInteger(
-                        props.after ?? props.spacing ?? props.lines ?? props.count,
-                        2,
-                        0,
-                        100,
-                    );
-                    const before = '\n'.repeat(normalizeInteger(props.before, 0, 0, 100));
-                    return `${before}${serialize(props.children)}${'\n'.repeat(count)}`;
-                }
-
                 const filteredAttrs = filterTelegramAttributes(tagName, props);
                 let attrs = '';
                 for (const [key, val] of Object.entries(filteredAttrs)) {

@@ -4,13 +4,11 @@
 
 import { describe, expect, test } from 'bun:test';
 import {
-    Divider,
     Emoji,
     emoji,
     escapeAttr,
     escapeHtml,
     isValidUrl,
-    Li,
     Link,
     RawHtml,
     render,
@@ -22,18 +20,6 @@ import {
 } from '../lib';
 
 describe('Render Security & Escaping Consistency', () => {
-    test('escapes malicious characters inside Divider char prop', () => {
-        const html = renderToString(<Divider char="<script>" length={2} before={0} after={0} />);
-        expect(html).not.toContain('<script>');
-        expect(html).toBe('&lt;script&gt;&lt;script&gt;');
-    });
-
-    test('escapes malicious characters inside Li marker prop', () => {
-        const html = renderToString(<Li marker="<img src=x onerror=alert(1)>">Item</Li>);
-        expect(html).not.toContain('<img');
-        expect(html).toBe('&lt;img src=x onerror=alert(1)&gt;Item\n');
-    });
-
     test('escapes malicious characters inside Time fallback text', () => {
         const html = renderToString(
             <Time unix={1718000000} format="r">
@@ -92,7 +78,8 @@ describe('TelegramSecurityError Class & Prohibited Inputs', () => {
         expect(err).toBeInstanceOf(Error);
         expect(err).toBeInstanceOf(TelegramSecurityError);
         expect(err.name).toBe('TelegramSecurityError');
-        expect(err.message).toBe('test security error');
+        expect(err.message).toBe('[Telegram Markup | SECURITY] test security error');
+        expect(err.rawMessage).toBe('test security error');
     });
 
     test('throws TelegramSecurityError when rendering prohibited URL schemes in Link and <a>', () => {

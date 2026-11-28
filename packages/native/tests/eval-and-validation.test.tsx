@@ -3,17 +3,7 @@
  */
 
 import { describe, expect, test } from 'bun:test';
-import {
-    Each,
-    Emoji,
-    Link,
-    normalizeTimestamp,
-    render,
-    renderToString,
-    Show,
-    Time,
-    User,
-} from '../lib';
+import { Emoji, Link, normalizeTimestamp, render, renderToString, Time, User } from '../lib';
 
 describe('Single-pass Component and Callback Evaluation', () => {
     test('executes custom function components exactly once during renderToString', () => {
@@ -38,40 +28,6 @@ describe('Single-pass Component and Callback Evaluation', () => {
         const result = render(<DynamicComponent />);
         expect(result.text).toBe('Call #1');
         expect(executions).toBe(1);
-    });
-
-    test('executes Show render callback exactly once', () => {
-        let showCalls = 0;
-        const element = (
-            <Show when={true}>
-                {() => {
-                    showCalls++;
-                    return <i>Callback called once</i>;
-                }}
-            </Show>
-        );
-
-        const html = renderToString(element);
-        expect(html).toBe('<i>Callback called once</i>');
-        expect(showCalls).toBe(1);
-    });
-
-    test('executes Each item callbacks exactly once per item', () => {
-        const itemCalls: string[] = [];
-        const items = ['apple', 'banana', 'cherry'];
-
-        const element = (
-            <Each items={items}>
-                {(item: string) => {
-                    itemCalls.push(item);
-                    return <code>{item}</code>;
-                }}
-            </Each>
-        );
-
-        const html = renderToString(element);
-        expect(html).toBe('<code>apple</code>\n<code>banana</code>\n<code>cherry</code>');
-        expect(itemCalls).toEqual(['apple', 'banana', 'cherry']);
     });
 });
 

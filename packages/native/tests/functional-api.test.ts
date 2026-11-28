@@ -6,27 +6,18 @@ import {
     br,
     code,
     codeblock,
-    divider,
-    each,
     emoji,
-    hr,
     italic,
     Italic,
-    li,
     link,
     Link,
     mono,
-    p,
-    paragraph,
     pre,
-    progress,
     rawHtml,
     renderHtml,
-    show,
     spoiler,
     strike,
     time,
-    ul,
     underline,
     user,
 } from '../lib/index';
@@ -56,13 +47,9 @@ describe('Zero-JSX Functional Builder API', () => {
         );
     });
 
-    it('renders line breaks, dividers, and paragraphs', () => {
+    it('renders line breaks', () => {
         expect(renderHtml(br())).toBe('\n');
         expect(renderHtml(br(2))).toBe('\n\n');
-        expect(renderHtml(divider('━', 10))).toBe('\n━━━━━━━━━━\n');
-        expect(renderHtml(hr())).toBe('\n————————————————————\n');
-        expect(renderHtml(paragraph('First paragraph', 1))).toBe('First paragraph\n');
-        expect(renderHtml(p('Compact', 1))).toBe('Compact\n');
     });
 
     it('renders codeblocks and rawHtml', () => {
@@ -70,12 +57,6 @@ describe('Zero-JSX Functional Builder API', () => {
             '<pre><code class="language-ts">const a = 1;</code></pre>',
         );
         expect(renderHtml(rawHtml('<b>trusted raw</b>'))).toBe('<b>trusted raw</b>');
-    });
-
-    it('renders progress bar functional helper', () => {
-        expect(renderHtml(progress({ value: 50, total: 100, showPercent: true }))).toBe(
-            '■■■■■□□□□□ 50%',
-        );
     });
 
     it('renders uppercase components when called directly as functions', () => {
@@ -90,11 +71,15 @@ describe('Zero-JSX Functional Builder API', () => {
         const message = [
             bold('Order #1042'),
             br(2),
-            paragraph(['Customer: ', user(998877, 'John Doe')]),
-            ul({
-                children: [li(['Status: ', italic('Delivered')]), li(['Code: ', code('ABC-990')])],
-            }),
-            divider('—', 15),
+            'Customer: ',
+            user(998877, 'John Doe'),
+            br(),
+            'Status: ',
+            italic('Delivered'),
+            br(),
+            'Code: ',
+            code('ABC-990'),
+            br(2),
             link('https://example.com/orders/1042', 'View Details'),
         ];
 
@@ -113,18 +98,5 @@ describe('Zero-JSX Functional Builder API', () => {
         expect(html).toContain('<tg-time');
         expect(html).toContain(`unix="${unixSec}"`);
         expect(html).toContain('format="r"');
-    });
-
-    it('supports show and each functional helpers', () => {
-        const truthy = show({ when: true, children: bold('Visible') });
-        const falsy = show({ when: false, fallback: italic('Hidden') });
-        expect(renderHtml(truthy)).toBe('<b>Visible</b>');
-        expect(renderHtml(falsy)).toBe('<i>Hidden</i>');
-
-        const items = each({
-            items: ['Apple', 'Banana'],
-            render: (fruit) => bold(fruit),
-        });
-        expect(renderHtml(items)).toBe('<b>Apple</b>\n<b>Banana</b>');
     });
 });
