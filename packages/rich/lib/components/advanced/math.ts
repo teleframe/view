@@ -1,0 +1,16 @@
+/**
+ * @fileoverview Inline mathematical expression component (`<tg-math>`)
+ * @module @teleframe/view/rich/components/advanced/math
+ */
+
+import { createRichTag, type RichTagComponent } from '../shared';
+
+/**
+ * Inline LaTeX mathematical expression (`<tg-math>`). Formatting tags inside are forbidden.
+ */
+export const Math: RichTagComponent = createRichTag('tg-math');
+
+/**
+ * Functional helper for `<Math>`.
+ */
+export const math: RichTagComponent = Math;

@@ -1,0 +1,18 @@
+{
+    "$schema": "https://json.schemastore.org/tsconfig",
+    "extends": "../../tsconfig.json",
+    "compilerOptions": {
+        "jsxImportSource": "@teleframe/view/rich",
+        "paths": {
+            "@core": ["../core/lib/index.ts"],
+            "@core/*": ["../core/lib/*"],
+            "@rich": ["./lib/index.ts"],
+            "@rich/*": ["./lib/*"],
+            "@teleframe/view/rich": ["./lib/index.ts"],
+            "@teleframe/view/rich/*": ["./lib/*"],
+            "@teleframe/view/rich/jsx-runtime": ["./lib/jsx-runtime.ts"],
+            "@teleframe/view/rich/jsx-dev-runtime": ["./lib/jsx-dev-runtime.ts"]
+        }
+    },
+    "include": ["lib/**/*", "tests/**/*"]
+}

@@ -1,0 +1,48 @@
+{
+    "name": "@teleframe/view-rich",
+    "version": "0.2.4",
+    "private": true,
+    "description": "Telegram Bot API Rich Messages formatting module for @teleframe/view",
+    "type": "module",
+    "main": "./dist/index.js",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "deno": "./dist/index.js",
+            "bun": "./dist/bun/index.js",
+            "import": "./dist/index.js",
+            "default": "./dist/index.js"
+        },
+        "./jsx-runtime": {
+            "types": "./dist/jsx-runtime.d.ts",
+            "deno": "./dist/jsx-runtime.js",
+            "bun": "./dist/bun/jsx-runtime.js",
+            "import": "./dist/jsx-runtime.js",
+            "default": "./dist/jsx-runtime.js"
+        },
+        "./jsx-dev-runtime": {
+            "types": "./dist/jsx-dev-runtime.d.ts",
+            "deno": "./dist/jsx-dev-runtime.js",
+            "bun": "./dist/bun/jsx-dev-runtime.js",
+            "import": "./dist/jsx-dev-runtime.js",
+            "default": "./dist/jsx-dev-runtime.js"
+        }
+    },
+    "files": [
+        "dist",
+        "README.md",
+        "LICENSE"
+    ],
+    "scripts": {
+        "build": "bun ../../build.ts",
+        "check": "tsc --noEmit",
+        "check:deno": "deno check lib/index.ts",
+        "test": "bun test"
+    },
+    "license": "MIT",
+    "peerDependencies": {
+        "typescript": ">=5.0.0"
+    }
+}
