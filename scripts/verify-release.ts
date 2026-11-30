@@ -32,6 +32,7 @@ async function verifyRelease() {
         const pkg = await Bun.file(`${ROOT_DIR}/package.json`).json();
         const deno = await Bun.file(`${ROOT_DIR}/deno.json`).json();
         const nativePkg = await Bun.file(`${ROOT_DIR}/packages/native/package.json`).json();
+        const richPkg = await Bun.file(`${ROOT_DIR}/packages/rich/package.json`).json();
 
         if (pkg.version !== deno.version) {
             throw new Error(
@@ -41,6 +42,11 @@ async function verifyRelease() {
         if (pkg.version !== nativePkg.version) {
             throw new Error(
                 `Version mismatch: package.json (${pkg.version}) !== packages/native (${nativePkg.version})`,
+            );
+        }
+        if (pkg.version !== richPkg.version) {
+            throw new Error(
+                `Version mismatch: package.json (${pkg.version}) !== packages/rich (${richPkg.version})`,
             );
         }
 
@@ -102,9 +108,11 @@ async function verifyRelease() {
             await $`npm install ${tarballPath}`.cwd(tmpDir).quiet();
 
             const testScript = `
-import { Bold, Italic, renderToString, Native } from "@teleframe/view";
+import { Bold, Italic, renderToString, Native, Rich } from "@teleframe/view";
 import { bold, italic, render } from "@teleframe/view/native";
+import { P, render as renderRich, renderHtml as renderRichHtml } from "@teleframe/view/rich";
 import { jsx } from "@teleframe/view/jsx-runtime";
+import { jsx as richJsx } from "@teleframe/view/rich/jsx-runtime";
 
 // 1. Root JSX component rendering
 const html = renderToString(Bold({ children: ["Hello ", Italic({ children: "World" })] }));
@@ -114,14 +122,27 @@ if (html !== "<b>Hello <i>World</i></b>") throw new Error("Unexpected root HTML:
 const nsHtml = Native.renderToString(Native.bold("Namespaced works!"));
 if (nsHtml !== "<b>Namespaced works!</b>") throw new Error("Unexpected Native HTML: " + nsHtml);
 
-// 3. Subpath native functional builder & entity compilation
+// 3. Namespaced Rich export
+const richBlocks = Rich.render(Rich.P("Rich works!"));
+if (richBlocks.blocks.length !== 1 || richBlocks.blocks[0].type !== "paragraph") {
+    throw new Error("Unexpected Rich blocks: " + JSON.stringify(richBlocks));
+}
+
+// 4. Subpath native functional builder & entity compilation
 const { text, entities } = render(bold(["Subpath ", italic("native"), " works!"]));
 if (text !== "Subpath native works!" || entities.length !== 2) {
     throw new Error("Unexpected native entities: " + JSON.stringify(entities));
 }
 
-// 4. Subpath jsx-runtime
+// 5. Subpath rich functional builder & HTML output
+const richRes = renderRichHtml(P("Subpath rich works!"));
+if (richRes.html !== "<p>Subpath rich works!</p>") {
+    throw new Error("Unexpected rich HTML: " + richRes.html);
+}
+
+// 6. Subpath jsx-runtime & rich/jsx-runtime
 if (typeof jsx !== "function") throw new Error("jsx runtime export missing");
+if (typeof richJsx !== "function") throw new Error("rich jsx runtime export missing");
 `;
             await Bun.write(`${tmpDir}/test.mjs`, testScript);
             await $`node test.mjs`.cwd(tmpDir).quiet();

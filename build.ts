@@ -105,6 +105,32 @@ async function build() {
             await $`mkdir -p ${pkgDist}/bun`.quiet();
             await $`cp -r ${DIST_DIR}/bun/${pkg.name}/. ${pkgDist}/bun/`.quiet();
         }
+        if (options.emitTypes) {
+            const pkgCoreDist = `${pkgDist}/_core`;
+            await $`mkdir -p ${pkgCoreDist}`.quiet();
+            await $`cp -r ${DIST_DIR}/_core/. ${pkgCoreDist}/`.quiet().nothrow();
+
+            const { Glob } = await import('bun');
+            const { dirname, join, relative } = await import('node:path');
+            const glob = new Glob('**/*.d.ts');
+            for await (const relPath of glob.scan(pkgDist)) {
+                if (relPath.startsWith('_core/')) continue;
+                const filePath = join(pkgDist, relPath);
+                const fileDir = dirname(filePath);
+                const content = await Bun.file(filePath).text();
+                const updated = content.replace(
+                    /(['"])(?:\.\.\/)+_core([^'"]*)\1/g,
+                    (_, quote: string, subpath: string) => {
+                        let rel = relative(fileDir, `${pkgCoreDist}${subpath}`);
+                        if (!rel.startsWith('.')) rel = './' + rel;
+                        return `${quote}${rel}${quote}`;
+                    },
+                );
+                if (updated !== content) {
+                    await Bun.write(filePath, updated);
+                }
+            }
+        }
     }
 
     const elapsed = (performance.now() - start).toFixed(0);

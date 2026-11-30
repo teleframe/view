@@ -17,7 +17,7 @@ export const discoverPackages = async (rootDir: string): Promise<PackageTarget[]
     for await (const file of glob.scan(rootDir)) {
         const parts = file.split('/');
         const pkgName = parts[1];
-        if (!pkgName || seen.has(pkgName)) continue;
+        if (!pkgName || pkgName === 'core' || seen.has(pkgName)) continue;
         seen.add(pkgName);
 
         const dir = file.substring(0, file.lastIndexOf('/'));
