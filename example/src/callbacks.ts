@@ -21,12 +21,15 @@ import {
     renderTypographyPage,
     renderWidgetsPage,
 } from './pages';
+import { registerRichCallbacks } from './rich-callbacks';
 import { cancelLiveProgressTask, startLiveProgressTask } from './tasks';
 
 /**
  * Registers all interactive callbackQuery handlers onto the bot instance
  */
 export const registerCallbacks = (bot: Bot): void => {
+    registerRichCallbacks(bot);
+
     bot.callbackQuery('page_home', async (ctx) => {
         const html = renderStartPage({
             userId: ctx.from?.id ?? 0,

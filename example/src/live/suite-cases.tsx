@@ -6,41 +6,37 @@
 import {
     Blockquote,
     Bold,
+    Br,
     Code,
-    Divider,
     Italic,
-    Li,
     Link,
-    Paragraph,
     Pre,
-    ProgressBar,
     RawHtml,
     Spoiler,
     Strike,
     TELEGRAM_LIMITS,
     Time,
-    Ul,
     Underline,
     User,
 } from '@teleframe/view/native';
-import type { BenchmarkResult } from './types';
 
 export const createSuiteIntro = () => (
-    <Paragraph>
+    <>
         <Bold>🔬 Teleframe View — Production Stress &amp; Boundary Test Suite</Bold>
         <br />
         <Italic>Executing automated verification directly via Telegram Bot API:</Italic>
-        <Ul>
-            <Li marker="⚡ ">High-precision engine performance verification</Li>
-            <Li marker="🛡️ ">Bot API nesting matrix &amp; boundary tests</Li>
-            <Li marker="📏 ">Exact 4096-character limit enforcement</Li>
-            <Li marker="💎 ">Surrogate pairs &amp; multi-code-unit Unicode stability</Li>
-        </Ul>
-    </Paragraph>
+        <Br />⚡ High-precision engine performance verification
+        <Br />
+        🛡️ Bot API nesting matrix &amp; boundary tests
+        <Br />
+        📏 Exact 4096-character limit enforcement
+        <Br />
+        💎 Surrogate pairs &amp; multi-code-unit Unicode stability
+    </>
 );
 
 export const createExactSpanHtml = (targetChatId: number) => (
-    <Paragraph>
+    <>
         <Bold>🧱 Test: Identical Span Boundaries (HTML)</Bold>
         <br />
         1. Blockquote around Code (same range):
@@ -74,11 +70,11 @@ export const createExactSpanHtml = (targetChatId: number) => (
         <Bold>
             <Link href="https://example.com">Link inside Bold</Link>
         </Bold>
-    </Paragraph>
+    </>
 );
 
 export const createExactSpanEntities = (targetChatId: number) => (
-    <Paragraph>
+    <>
         <Bold>🎯 Test: Identical Span Boundaries (MessageEntity Mode)</Bold>
         <br />
         Outer containers sorted with lower depth ensure Telegram accepts identical boundaries:
@@ -99,7 +95,7 @@ export const createExactSpanEntities = (targetChatId: number) => (
         <Link href="https://github.com/teleframe/view">
             <Bold>teleframe/view (Entities)</Bold>
         </Link>
-    </Paragraph>
+    </>
 );
 
 export const createSevenLayerCascade = () => (
@@ -137,7 +133,7 @@ export const createExactLimitMessage = () => {
 };
 
 export const createUnicodeSurrogateTest = () => (
-    <Paragraph>
+    <>
         <Bold>💎 Test: Unicode Surrogate Pairs &amp; UTF-16 Offsets:</Bold>
         <br />
         🚀 <Bold>Rocket</Bold> 🌍 <Italic>Earth</Italic> ✨ <Underline>Sparkles</Underline> 🔥{' '}
@@ -149,11 +145,11 @@ export const createUnicodeSurrogateTest = () => (
             <Bold>Mathematical Symbols &amp; Asian Scripts:</Bold>
             <br />∫ f(x)dx = ∑ a_n · x^n | 東京 (Tokyo) | Привет мир! | مرحبا بالعالم
         </Blockquote>
-    </Paragraph>
+    </>
 );
 
 export const createRawHtmlEntitiesTest = () => (
-    <Paragraph>
+    <>
         <Bold>🔌 Test: RawHtml Preservation &amp; Numerical Entities:</Bold>
         <br />
         <RawHtml html="<b>Unescaped numerical entities: &#38; and &#x26; must remain literal &amp;#38;</b>" />
@@ -161,5 +157,5 @@ export const createRawHtmlEntitiesTest = () => (
         <Link href="https://example.com/api?param1=test&amp;param2=val&amp;sort=desc">
             URL with escaped ampersands in query parameters
         </Link>
-    </Paragraph>
+    </>
 );

@@ -8,16 +8,9 @@ import {
     Bold,
     Br,
     Code,
-    Each,
     Italic,
-    Li,
     Link,
-    P,
-    Paragraph,
-    ProgressBar,
-    Show,
     Time,
-    Ul,
     renderToString,
 } from '@teleframe/view/native';
 import type { ProfilePageProps } from './types';
@@ -37,66 +30,48 @@ export const ProfilePage = ({
     return (
         <>
             {/* Header */}
-            <Paragraph>
-                <Bold>👤 USER PROFILE CARD</Bold>
-            </Paragraph>
-
+            <Bold>👤 USER PROFILE CARD</Bold>
+            <Br count={2} />
             {/* Identity block */}
-            <P>
-                <Bold>Name:</Bold> {firstName} (<Link userId={userId}>open chat</Link>)
-                <Br />
-                <Bold>Username:</Bold> {username ? `@${username}` : <i>none</i>}
-                <Br />
-                <Bold>Telegram ID:</Bold> <Code>{userId}</Code>
-                <Br />
-                <Bold>Tier:</Bold>{' '}
-                <Show when={isVip} fallback={<i>🌱 Standard Community Member</i>}>
-                    <b>🌟 VIP Pro Subscriber</b>
-                </Show>
-            </P>
-
+            <Bold>Name:</Bold> {firstName} (<Link userId={userId}>open chat</Link>)
+            <Br />
+            <Bold>Username:</Bold> {username ? `@${username}` : <i>none</i>}
+            <Br />
+            <Bold>Telegram ID:</Bold> <Code>{userId}</Code>
+            <Br />
+            <Bold>Tier:</Bold>{' '}
+            {isVip ? <b>🌟 VIP Pro Subscriber</b> : <i>🌱 Standard Community Member</i>}
+            <Br count={2} />
             {/* Bio quote */}
             <Blockquote>
                 "Building fast, declarative, componentized Telegram bots with JSX and Bun."
             </Blockquote>
             <Br count={2} />
-
             {/* Registration Time */}
-            <P>
-                <Bold>Member Since:</Bold> <Time date={joinedAt} format="date-long" /> (
-                <Time date={joinedAt} relative />)
-            </P>
-
+            <Bold>Member Since:</Bold> <Time date={joinedAt} format="date-long" /> (
+            <Time date={joinedAt} relative />)
+            <Br count={2} />
             {/* Activity Summary List */}
             <Bold>📊 Activity Summary</Bold>
-            <Br />
-            <Ul bullet="dash">
-                <Li>
-                    <Bold>Messages:</Bold> 1,420 (Top 5%)
-                </Li>
-                <Li>
-                    <Bold>Karma:</Bold> +89 (High)
-                </Li>
-                <Li>
-                    <Bold>Streak:</Bold> 14 days (Active)
-                </Li>
-            </Ul>
-            <Br />
-
+            <Br />- <Bold>Messages:</Bold> 1,420 (Top 5%)
+            <Br />- <Bold>Karma:</Bold> +89 (High)
+            <Br />- <Bold>Streak:</Bold> 14 days (Active)
+            <Br count={2} />
             {/* Cloud Storage Quota Progress Bar */}
             <Bold>💾 Cloud Storage Quota (7.5 / 10 GB)</Bold>
             <Br />
-            <ProgressBar value={75} total={100} style="bar" showPercent mono />
+            <Code>[████████░░] 75%</Code>
             <Br count={2} />
-
-            {/* Badges / Skills list via Each */}
+            {/* Badges / Skills list */}
             <Bold>🏷️ Skill Badges</Bold>
             <Br />
-            <Each items={badges} separator=" • ">
-                {(badge: string) => <Code>{badge}</Code>}
-            </Each>
+            {badges.map((badge, i) => (
+                <>
+                    {i > 0 ? ' • ' : null}
+                    <Code>{badge}</Code>
+                </>
+            ))}
             <Br count={2} />
-
             {/* Live sync note */}
             <Italic>🔄 Profile data synchronized with Telegram Bot API in real time.</Italic>
         </>

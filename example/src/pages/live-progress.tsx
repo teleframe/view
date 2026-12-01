@@ -3,17 +3,20 @@
  * @module examples/src/pages/live-progress
  */
 
-import {
-    Bold,
-    Br,
-    Code,
-    Italic,
-    P,
-    Paragraph,
-    ProgressBar,
-    renderToString,
-} from '@teleframe/view/native';
+import { Bold, Br, Code, Italic, renderToString } from '@teleframe/view/native';
 import type { LiveProgressPageProps } from './types';
+
+function formatProgress(
+    value: number,
+    total: number,
+    length: number,
+    filledChar: string,
+    emptyChar: string,
+): string {
+    const ratio = total > 0 ? Math.min(1, Math.max(0, value / total)) : 0;
+    const filled = Math.round(ratio * length);
+    return `${filledChar.repeat(filled)}${emptyChar.repeat(length - filled)}`;
+}
 
 /**
  * Live Progress Task display component showcasing active message editing
@@ -31,34 +34,32 @@ export const LiveProgressPage = ({
               ? '🎉 Task Completed Successfully!'
               : '🛑 Task Cancelled';
 
+    const pct = Math.round(Math.min(100, Math.max(0, progress)));
+    const blockBar = `[${formatProgress(progress, 100, 10, '█', '░')}] ${pct}% (${progress}/100)`;
+    const emojiBar = formatProgress(progress, 100, 10, '🟩', '⬜');
+
     return (
         <>
             {/* Title */}
-            <Paragraph>
-                <Bold>🚀 Live Animated Progress Demonstration</Bold>
-            </Paragraph>
-
+            <Bold>🚀 Live Animated Progress Demonstration</Bold>
+            <Br count={2} />
             {/* Task status indicator */}
-            <P>
-                <Bold>Status:</Bold> {statusLabel}
-                <Br />
-                <Bold>Current Step:</Bold> <Code>{stage}</Code>
-                <Br />
-                <Bold>Elapsed Time:</Bold> {elapsedSeconds}s
-            </P>
-
+            <Bold>Status:</Bold> {statusLabel}
+            <Br />
+            <Bold>Current Step:</Bold> <Code>{stage}</Code>
+            <Br />
+            <Bold>Elapsed Time:</Bold> {elapsedSeconds}s
+            <Br count={2} />
             {/* Primary Block Progress Bar */}
             <Bold>System Deployment Progress:</Bold>
             <Br />
-            <ProgressBar value={progress} total={100} style="blocks" showPercent showValue mono />
+            <Code>{blockBar}</Code>
             <Br count={2} />
-
             {/* Secondary Emoji Style Bar */}
             <Bold>Visual Status:</Bold>
             <Br />
-            <ProgressBar value={progress} total={100} style="emoji" length={10} />
+            {emojiBar}
             <Br count={2} />
-
             {/* Technical Notice */}
             <Italic>
                 ⚡ Notice: This message is updating live in-place via Telegram Bot API

@@ -8,12 +8,8 @@ import {
     Bold,
     Br,
     Code,
-    CodeBlock,
-    Divider,
     Italic,
     Link,
-    P,
-    Paragraph,
     RawHtml,
     renderToString,
 } from '@teleframe/view/native';
@@ -29,15 +25,14 @@ export const SafetyPage = () => {
     return (
         <>
             {/* Header */}
-            <Paragraph>
-                <Bold>🛡️ Render Security &amp; Nesting Rules</Bold>
-            </Paragraph>
-            <P>
-                Dynamic user input is one of the primary sources of Telegram Bot API errors.
-                <Code>@teleframe/view/native</Code> guarantees pre-flight security and rule
-                verification.
-            </P>
-            <Divider char="─" length={28} />
+            <Bold>🛡️ Render Security &amp; Nesting Rules</Bold>
+            <Br count={2} />
+            Dynamic user input is one of the primary sources of Telegram Bot API errors.
+            <Code>@teleframe/view/native</Code> guarantees pre-flight security and rule
+            verification.
+            <Br />
+            {'─'.repeat(28)}
+            <Br />
             {/* 1. Dynamic Text Sanitization */}
             <Bold>1. Dynamic String Sanitization:</Bold>
             <Br />

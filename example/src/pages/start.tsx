@@ -3,18 +3,7 @@
  * @module example/src/pages/start
  */
 
-import {
-    Blockquote,
-    Bold,
-    Br,
-    Code,
-    Link,
-    P,
-    Paragraph,
-    Show,
-    User,
-    renderToString,
-} from '@teleframe/view/native';
+import { Blockquote, Bold, Br, Code, Link, User, renderToString } from '@teleframe/view/native';
 import type { StartPageProps } from './types';
 
 /**
@@ -30,18 +19,14 @@ export const StartPage = ({
     return (
         <>
             {/* Header title */}
-            <Paragraph>
-                <Bold>🚀 Welcome to Telegram Markup!</Bold>
-            </Paragraph>
-
+            <Bold>🚀 Welcome to Telegram Markup!</Bold>
+            <Br count={2} />
             {/* Personalized greeting & creator links */}
-            <P>
-                Hello, <User id={userId}>{firstName}</User>!
-                <Br />
-                Author &amp; Maintainer: <Link href="https://github.com/naylour">Naylour</Link>{' '}
-                (Telegram: <Link href="https://t.me/naylour">@naylour</Link>).
-            </P>
-
+            Hello, <User id={userId}>{firstName}</User>!
+            <Br />
+            Author &amp; Maintainer: <Link href="https://github.com/naylour">Naylour</Link>{' '}
+            (Telegram: <Link href="https://t.me/naylour">@naylour</Link>).
+            <Br count={2} />
             {/* Core philosophy quote */}
             <Blockquote expandable>
                 <Bold>💡 Concept: «A Message is a Page»</Bold>
@@ -52,28 +37,26 @@ export const StartPage = ({
                 strict type safety, and automatic escaping.
             </Blockquote>
             <Br count={2} />
-
             {/* Forum Topics Notice if in a forum supergroup */}
-            <Show when={isForum}>
-                <Blockquote>
-                    <Bold>🧵 Forum Supergroup Active</Bold>
-                    <Br />
-                    This chat uses Telegram Topics. The bot automatically manages and publishes
-                    screens in dedicated threads: <Code>Native Components</Code>,{' '}
-                    <Code>Rich Text</Code>, <Code>Interactive Widgets</Code>, and{' '}
-                    <Code>Telegraph Articles</Code>.
-                </Blockquote>
-                <Br count={2} />
-            </Show>
-
+            {isForum ? (
+                <>
+                    <Blockquote>
+                        <Bold>🧵 Forum Supergroup Active</Bold>
+                        <Br />
+                        This chat uses Telegram Topics. The bot automatically manages and publishes
+                        screens in dedicated threads: <Code>Native Components</Code>,{' '}
+                        <Code>Rich Text</Code>, <Code>Interactive Widgets</Code>, and{' '}
+                        <Code>Telegraph Articles</Code>.
+                    </Blockquote>
+                    <Br count={2} />
+                </>
+            ) : null}
             {/* Technology stack & navigation prompt */}
-            <P>
-                Stack: <Link href="https://bun.sh">Bun</Link> +{' '}
-                <Link href="https://grammy.dev">grammY</Link> + <Code>JSX / TSX</Code> +{' '}
-                <Code>Zero-JSX Functional API</Code>.
-                <Br />
-                Select a category below to explore the native markup engine:
-            </P>
+            Stack: <Link href="https://bun.sh">Bun</Link> +{' '}
+            <Link href="https://grammy.dev">grammY</Link> + <Code>JSX / TSX</Code> +{' '}
+            <Code>Zero-JSX Functional API</Code>.
+            <Br />
+            Select a category below to explore the native markup engine:
         </>
     );
 };

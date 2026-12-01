@@ -9,10 +9,7 @@ import {
     Br,
     Code,
     CodeBlock,
-    Divider,
     Italic,
-    P,
-    Paragraph,
     renderToString,
 } from '@teleframe/view/native';
 
@@ -24,14 +21,13 @@ export const LimitsPage = () => {
     return (
         <>
             {/* Header */}
-            <Paragraph>
-                <Bold>📏 Telegram Limits &amp; Validation</Bold>
-            </Paragraph>
-            <P>
-                Telegram Bot API returns <Code>400 Bad Request: message is too long</Code> whenever
-                a message or caption exceeds its character quota.
-            </P>
-            <Divider char="─" length={28} />
+            <Bold>📏 Telegram Limits &amp; Validation</Bold>
+            <Br count={2} />
+            Telegram Bot API returns <Code>400 Bad Request: message is too long</Code> whenever a
+            message or caption exceeds its character quota.
+            <Br />
+            {'────────────────────────────'}
+            <Br />
             {/* 1. Telegram Quota Limits */}
             <Bold>1. Standard Bot API Quotas:</Bold>
             <Br />• <Bold>Message Text</Bold>: 1 to 4,096 UTF-16 code units.

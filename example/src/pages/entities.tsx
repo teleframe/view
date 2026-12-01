@@ -9,14 +9,10 @@ import {
     Br,
     Code,
     CodeBlock,
-    Divider,
-    Each,
     Emoji,
     Fragment,
     Italic,
     Link,
-    P,
-    Paragraph,
     Spoiler,
     User,
     render,
@@ -44,38 +40,30 @@ export const EntitiesPage = () => {
     return (
         <>
             {/* Header */}
-            <Paragraph>
-                <Bold>🎯 Direct MessageEntity Compiler (render)</Bold>
-            </Paragraph>
-
-            <P>
-                Unlike traditional HTML string formatters, <Code>render()</Code> compiles the JSX
-                element tree directly into Telegram&apos;s native Bot API{' '}
-                <Code>{'{ text, entities }'}</Code> object in a single pass.
-            </P>
-
-            <Divider char="─" length={28} />
-
+            <Bold>🎯 Direct MessageEntity Compiler (render)</Bold>
+            <Br count={2} />
+            Unlike traditional HTML string formatters, <Code>render()</Code> compiles the JSX
+            element tree directly into Telegram&apos;s native Bot API{' '}
+            <Code>{'{ text, entities }'}</Code> object in a single pass.
+            <Br />
+            {'────────────────────────────'}
+            <Br />
             {/* 1. Compiled Plain Text */}
             <Bold>1. Stripped Plain Text Output:</Bold>
             <Br />
             <Code>{compiled.text}</Code>
             <Br count={2} />
-
             {/* 2. Compiled Entities Breakdown */}
             <Bold>2. Generated Bot API Entities ({compiled.entities.length}):</Bold>
             <Br />
-            <Each items={compiled.entities}>
-                {(ent: (typeof compiled.entities)[number]) => (
-                    <>
-                        • <Code>{ent.type}</Code>: offset <Code>{ent.offset}</Code>, length{' '}
-                        <Code>{ent.length}</Code>
-                        <Br />
-                    </>
-                )}
-            </Each>
+            {compiled.entities.map((ent) => (
+                <>
+                    • <Code>{ent.type}</Code>: offset <Code>{ent.offset}</Code>, length{' '}
+                    <Code>{ent.length}</Code>
+                    <Br />
+                </>
+            ))}
             <Br />
-
             {/* 3. UTF-16 Code Units Precision */}
             <Blockquote expandable>
                 <Bold>📐 UTF-16 Code Units Precision</Bold>
@@ -88,7 +76,6 @@ export const EntitiesPage = () => {
                 errors on Telegram servers.
             </Blockquote>
             <Br count={2} />
-
             {/* 4. Sending with grammY */}
             <Bold>3. Clean grammY Delivery (No parse_mode needed):</Bold>
             <CodeBlock language="typescript">

@@ -6,19 +6,15 @@
 import {
     Blockquote,
     Bold,
+    Br,
     Code,
     CodeBlock,
-    Divider,
     Italic,
-    Li,
     Link,
-    Paragraph,
-    ProgressBar,
     RawHtml,
     Spoiler,
     Strike,
     Time,
-    Ul,
     Underline,
     User,
     blockquote,
@@ -32,11 +28,11 @@ import {
 import { TARGET_CHAT_ID } from './runner';
 
 export const createAnnouncement = () => (
-    <Paragraph>
+    <>
         <Bold>🧪 Teleframe View — Production Smoke Test Suite</Bold>
         <br />
         <i>Running live verification of Bot API HTML &amp; Entities pipeline...</i>
-    </Paragraph>
+    </>
 );
 
 export const createTypographyCascade = () => (
@@ -61,16 +57,15 @@ export const createExpandableDocs = () => (
         <br />
         And an official link:{' '}
         <Link href="https://github.com/teleframe/view">GitHub Repository</Link>
-        <Divider char="─" length={24} />
-        <Ul>
-            <Li marker="✓ ">Zero-dependency runtime</Li>
-            <Li marker="✓ ">Bot API 9.0 compatible</Li>
-        </Ul>
+        <Br />
+        {'────────────────────────'}
+        <Br />✓ Zero-dependency runtime
+        <Br />✓ Bot API 9.0 compatible
     </Blockquote>
 );
 
 export const createCodeBlockDemo = () => (
-    <Paragraph>
+    <>
         <Bold>💻 Codeblock Component:</Bold>
         <br />
         <CodeBlock language="typescript">
@@ -80,11 +75,11 @@ export const createCodeBlockDemo = () => (
     isPremium: boolean;
 }`}
         </CodeBlock>
-    </Paragraph>
+    </>
 );
 
 export const createEscapingDemo = () => (
-    <Paragraph>
+    <>
         <Bold>🛡️ Special Characters &amp; Escaping Edge Cases:</Bold>
         <br />
         Characters: &lt;script&gt; &amp; "quotes" &amp; 'single'
@@ -95,11 +90,11 @@ export const createEscapingDemo = () => (
         </Link>
         <br />
         Raw literal entity strings: &amp;#38; and &amp;#x26; (should stay uninterpreted text)
-    </Paragraph>
+    </>
 );
 
 export const createBotApi9TimeDemo = () => (
-    <Paragraph>
+    <>
         <Bold>🕒 Bot API 9.0 Date/Time &amp; User Mention:</Bold>
         <br />
         Relative time:{' '}
@@ -113,19 +108,19 @@ export const createBotApi9TimeDemo = () => (
         </Time>
         <br />
         Mention by User ID: <User id={TARGET_CHAT_ID}>Шахриёр (You)</User>
-    </Paragraph>
+    </>
 );
 
 export const createRawHtmlDemo = () => (
-    <Paragraph>
+    <>
         <Bold>🔌 RawHtml Component:</Bold>
         <br />
         <RawHtml html="<b><i>Trusted Raw HTML Block</i></b> with <code>pre-escaped &amp; safe content</code>" />
-    </Paragraph>
+    </>
 );
 
 export const createEntitiesPipelineDemo = () => (
-    <Paragraph>
+    <>
         <Bold>🎯 MessageEntity Direct Compilation Mode</Bold>
         <br />
         <Italic>Sent without parse_mode via Telegram entities array!</Italic>
@@ -143,11 +138,11 @@ export const createEntitiesPipelineDemo = () => (
   "entities": true
 }`}
         </CodeBlock>
-    </Paragraph>
+    </>
 );
 
 export const createSurrogateEmojiDemo = () => (
-    <Paragraph>
+    <>
         <Bold>💎 Emoji UTF-16 Offset Test:</Bold>
         <br />
         🌍 <Bold>World</Bold> 🚀 <Italic>Rocket</Italic> ✨ <Underline>Sparkles</Underline> 🔥{' '}
@@ -156,7 +151,7 @@ export const createSurrogateEmojiDemo = () => (
         <Blockquote>
             👨‍👩‍👧‍👦 Complex ZWJ emoji sequence followed by <Bold>Bold Text inside Blockquote</Bold>!
         </Blockquote>
-    </Paragraph>
+    </>
 );
 
 export const createFunctionalBuilderDemo = () => [
@@ -174,21 +169,27 @@ export const createFunctionalBuilderDemo = () => [
     blockquote(['Quotation built via ', code('blockquote()'), ' helper!']),
 ];
 
-export const createSummaryReport = (successCount: number, totalCount: number) => (
-    <Paragraph>
-        <Bold>📋 Smoke Test Results:</Bold>
-        <br />
-        <ProgressBar value={successCount} total={totalCount} length={12} showPercent />
-        <br />
-        Passed:{' '}
-        <Bold>
-            {successCount} / {totalCount}
-        </Bold>{' '}
-        tests!
-        <br />
-        Status:{' '}
-        <Bold>
-            {successCount === totalCount ? '✅ ALL CHECKS PASSED' : '⚠️ SOME CHECKS FAILED'}
-        </Bold>
-    </Paragraph>
-);
+export const createSummaryReport = (successCount: number, totalCount: number) => {
+    const ratio = totalCount > 0 ? Math.min(1, Math.max(0, successCount / totalCount)) : 0;
+    const filled = Math.round(ratio * 12);
+    const bar = `[${'█'.repeat(filled)}${'░'.repeat(12 - filled)}] ${Math.round(ratio * 100)}%`;
+
+    return (
+        <>
+            <Bold>📋 Smoke Test Results:</Bold>
+            <br />
+            {bar}
+            <br />
+            Passed:{' '}
+            <Bold>
+                {successCount} / {totalCount}
+            </Bold>{' '}
+            tests!
+            <br />
+            Status:{' '}
+            <Bold>
+                {successCount === totalCount ? '✅ ALL CHECKS PASSED' : '⚠️ SOME CHECKS FAILED'}
+            </Bold>
+        </>
+    );
+};

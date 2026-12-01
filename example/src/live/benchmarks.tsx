@@ -6,17 +6,13 @@
 import {
     Blockquote,
     Bold,
+    Br,
     Code,
     CodeBlock,
-    Divider,
     Italic,
-    Li,
     Link,
-    Paragraph,
-    ProgressBar,
     Strike,
     Time,
-    Ul,
     Underline,
     User,
     render,
@@ -54,10 +50,10 @@ export function runBenchmarks(): void {
     console.log('================================================================================');
 
     const simpleJsx = (
-        <Paragraph>
+        <>
             <Bold>System Status:</Bold> All services <Italic>operational</Italic>.{' '}
             <Code>OK 200</Code>
-        </Paragraph>
+        </>
     );
     runBenchmark('1. Simple Message — renderToString() [HTML]', 10000, () => {
         renderToString(simpleJsx);
@@ -67,18 +63,18 @@ export function runBenchmarks(): void {
     });
 
     const complexJsx = (
-        <Paragraph>
+        <>
             <Bold>🚀 Deployment Notification</Bold>
             <br />
             Target: <Link href="https://example.com/deploy">Production Cluster EU-1</Link>
             <Blockquote expandable>
                 <Bold>Execution Log:</Bold>
-                <Ul>
-                    <Li marker="✓ ">Docker image built &amp; signed</Li>
-                    <Li marker="✓ ">Database migrations completed in 1.4s</Li>
-                    <Li marker="✓ ">Healthchecks verified (200 OK)</Li>
-                </Ul>
-                <Divider char="─" length={20} />
+                <Br />✓ Docker image built &amp; signed
+                <Br />✓ Database migrations completed in 1.4s
+                <Br />✓ Healthchecks verified (200 OK)
+                <Br />
+                {'────────────────────'}
+                <Br />
                 <CodeBlock language="typescript">{`const status = await cluster.verify();`}</CodeBlock>
             </Blockquote>
             <Time unix={1718000000} format="wdt">
@@ -87,8 +83,8 @@ export function runBenchmarks(): void {
             <br />
             <User id={TARGET_CHAT_ID}>Шахриёр (Release Lead)</User>
             <br />
-            <ProgressBar value={8} total={10} length={10} showPercent />
-        </Paragraph>
+            {'[████████░░] 80%'}
+        </>
     );
     runBenchmark('2. Real-world Rich Message — renderToString()', 5000, () => {
         renderToString(complexJsx);
@@ -121,14 +117,15 @@ export function runBenchmarks(): void {
 
     const chunkCount = 40;
     const items = Array.from({ length: chunkCount }, (_, idx) => (
-        <Li key={idx} marker="• ">
-            Item <Bold>#{idx}</Bold>: <Code>{`id_${idx * 1024}`}</Code> status <Italic>OK</Italic>
-        </Li>
+        <>
+            <Br />• Item <Bold>#{idx}</Bold>: <Code>{`id_${idx * 1024}`}</Code> status{' '}
+            <Italic>OK</Italic>
+        </>
     ));
     const maxPayloadTree = (
         <Blockquote>
             <Bold>📦 High-Density Message Structure (Bulk Entities)</Bold>
-            <Ul>{items}</Ul>
+            {items}
         </Blockquote>
     );
     runBenchmark('4. High-Density Bulk Payload — renderToString()', 1000, () => {
