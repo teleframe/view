@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [0.3.2](https://github.com/teleframe/view/compare/v0.3.1...v0.3.2) (2026-12-02)
+
+
+### 📚 Documentation
+
+* корректировка текстов, README, ROADMAP и примеры использования компонентов ([#19](https://github.com/teleframe/view/issues/19)) ([553d43f](https://github.com/teleframe/view/commit/553d43f4396daeff136c86a097da578e6f67558e))
+
 ## [0.3.1](https://github.com/teleframe/view/compare/v0.3.0...v0.3.1) (2026-12-02)
 
 
