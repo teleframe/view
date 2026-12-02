@@ -1,0 +1,125 @@
+# `@teleframe/view/rich`
+
+🌐 **English** | [Русский](./README.ru.md)
+
+[![npm version](https://img.shields.io/npm/v/@teleframe/view.svg)](https://www.npmjs.com/package/@teleframe/view)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
+Declarative JSX/TSX and zero-JSX markup engine for **Telegram Bot API Rich Messages** (`sendRichMessage`, `sendRichMessageDraft`, `InputRichMessage`), with zero external runtime dependencies.
+
+<!-- SCREENCAST / DEMO GIF PLACEHOLDER: replace the image path below with your recording -->
+
+> [!NOTE]
+> **Demo Screencast:**
+>
+> ![Rich Messages Demo](../../assets/rich-demo.gif)
+
+---
+
+## Why `@teleframe/view/rich`?
+
+Telegram Rich Messages introduce structured layouts (headings, tables with `colspan`/`rowspan`, collapsible `<details>`, LaTeX math, media collages, maps, inline button rows, and streaming `<tg-thinking>` drafts), along with strict limits and nesting rules.
+
+`@teleframe/view/rich` compiles your tree in a single pass through **Rich IR** so you get:
+
+- **Two output targets from one tree:**
+    - `render(tree, options?)` -> `InputRichMessage` (`blocks[]`) for direct Bot API JSON without server-side HTML parsing.
+    - `renderHtml(tree, options?)` -> `{ html, media? }` with automatic `fileId` deduplication (`tg://<type>?id=<index>`).
+    - `renderToString(tree, options?)` -> `string` HTML (throws `RichValidationError` if `fileId` attachments are present).
+- **Three authoring styles:** JSX components (`<H1>`, `<Button>`), typed lowercase intrinsic tags (`<h1>`, `<tg-button>`), or zero-JSX functions (`h1()`, `button()`).
+- **Local pre-flight validation:** Catches invalid nesting, `draft` violations, unsafe URLs, and limit overflows (`32,768` UTF-8 bytes, `500` blocks, `16` nesting levels, `50` media items, `20` table columns) before sending.
+
+---
+
+## Quick Start
+
+```tsx
+/** @jsxImportSource @teleframe/view/rich */
+import { Bold, Button, ButtonRow, H1, P, Thinking, render, renderHtml } from '@teleframe/view/rich';
+
+const draftView = (
+    <>
+        <Thinking>
+            <P>Checking inventory and calculating totals...</P>
+        </Thinking>
+        <H1>Order #1042</H1>
+        <P>
+            Status: <Bold>Confirmed</Bold>
+        </P>
+        <ButtonRow align="center">
+            <Button type="url" style="primary" url="https://t.me">
+                Open Telegram
+            </Button>
+        </ButtonRow>
+    </>
+);
+
+// Streaming draft (Thinking block allowed only when draft: true)
+const draftPayload = render(draftView, { draft: true });
+
+// Rich HTML + media[]
+const htmlPayload = renderHtml(draftView, { draft: true });
+```
+
+### Using Lowercase Intrinsic Tags (No Wrapper Components)
+
+Every Rich tag is typed in `JSX.IntrinsicElements` under `@teleframe/view/rich`:
+
+```tsx
+/** @jsxImportSource @teleframe/view/rich */
+import { renderHtml } from '@teleframe/view/rich';
+
+const { html } = renderHtml(
+    <>
+        <h1>Report</h1>
+        <p>
+            Water: H<sub>2</sub>O, highlight: <mark>99.9%</mark>
+        </p>
+        <table bordered>
+            <caption>Metrics</caption>
+            <tr>
+                <th>Metric</th>
+                <th>Value</th>
+            </tr>
+            <tr>
+                <td>Latency</td>
+                <td>12 ms</td>
+            </tr>
+        </table>
+        <tg-button-row align="right">
+            <tg-button type="callback_data" data="refresh" style="primary">
+                Refresh
+            </tg-button>
+        </tg-button-row>
+    </>,
+);
+```
+
+---
+
+## Component Reference
+
+| Category             | Components                                                                                                                       | Lowercase Helpers                                                                                                                                                            | Intrinsic Tag(s)                                                                                                                     |
+| :------------------- | :------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------- |
+| **Headings & Text**  | `H1`–`H6`, `P`, `Hr`, `Footer`, `Blockquote`, `Aside`, `Cite`, `Ul`, `Ol`, `Li`, `Mark`, `Sub`, `Sup`                            | `h1`–`h6`, `p`, `hr`, `footer`, `blockquote`, `aside`, `cite`, `ul`, `ol`, `li`, `mark`, `sub`, `sup`                                                                        | `<h1>`–`<h6>`, `<p>`, `<hr>`, `<footer>`, `<blockquote>`, `<aside>`, `<cite>`, `<ul>`, `<ol>`, `<li>`, `<mark>`, `<sub>`, `<sup>`    |
+| **Core Inline**      | `Bold`, `Italic`, `Underline`, `Strike`, `Spoiler`, `Code`, `Pre`, `CodeBlock`, `Emoji`, `Time`, `User`, `Link`, `Br`, `RawHtml` | `bold`/`b`, `italic`/`i`, `underline`/`u`, `strike`/`s`/`del`, `spoiler`, `code`, `pre`, `codeBlock`/`codeblock`, `emoji`, `time`, `user`, `link`/`a`, `br`, `rawHtml`/`raw` | `<b>`, `<i>`, `<u>`, `<s>`, `<tg-spoiler>`, `<code>`, `<pre>`, `<tg-emoji>`, `<tg-time>`, `<a>`, `<br>`                              |
+| **Media**            | `Img`, `Video`, `Audio`, `Voice`, `Animation`, `Document`, `Figure`, `Figcaption`                                                | `img`, `video`, `audio`, `voice`, `animation`, `tgDocument`, `figure`, `figcaption`                                                                                          | `<img>`, `<video>`, `<audio>`, `<tg-voice>`, `<tg-animation>`, `<tg-document>`, `<figure>`, `<figcaption>`                           |
+| **Buttons & Drafts** | `ButtonRow`, `Button`, `Thinking`                                                                                                | `buttonRow`, `button`, `thinking`                                                                                                                                            | `<tg-button-row>`, `<tg-button>`, `<tg-thinking>`                                                                                    |
+| **Tables**           | `Table`, `Tr`, `Th`, `Td`, `Caption`                                                                                             | `table`, `tr`, `th`, `td`, `caption`                                                                                                                                         | `<table>`, `<tr>`, `<th>`, `<td>`, `<caption>`                                                                                       |
+| **Advanced**         | `Details`, `Summary`, `Math`, `MathBlock`, `Collage`, `Slideshow`, `Map`, `Anchor`, `Reference`                                  | `details`, `summary`, `math`, `mathBlock`, `collage`, `slideshow`, `map`, `anchor`, `reference`                                                                              | `<details>`, `<summary>`, `<tg-math>`, `<tg-math-block>`, `<tg-collage>`, `<tg-slideshow>`, `<tg-map>`, `<a name>`, `<tg-reference>` |
+
+---
+
+## Limits & Validation
+
+| Limit                 | Value                                             | Error                              |
+| :-------------------- | :------------------------------------------------ | :--------------------------------- |
+| Max UTF-8 payload     | `32,768` bytes                                    | `RichLimitError` (`utf8_bytes`)    |
+| Max blocks            | `500` blocks                                      | `RichLimitError` (`blocks`)        |
+| Max nesting depth     | `16` levels                                       | `RichLimitError` (`nesting`)       |
+| Max media attachments | `50` items (`url` + unique `(mediaType, fileId)`) | `RichLimitError` (`media`)         |
+| Max table columns     | `20` columns (including `colspan` / `rowspan`)    | `RichLimitError` (`table_columns`) |
+
+- **`RawHtml`:** Supported in `renderHtml()` / `renderToString()` as a trusted escape hatch (counted toward the `32,768` byte limit). Forbidden in `render()` (`blocks` mode, throws `RichValidationError`).
+- **`Thinking`:** Allowed only at top-level when `{ draft: true }` is passed.
+- **URLs:** `<Link>` allows `http:`, `https:`, `tg:`, `mailto:`, `tel:`, and `#anchor` fragments; `javascript:`, `data:`, and `vbscript:` throw `RichValidationError`. Media `url` allows only `http:` and `https:`.

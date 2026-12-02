@@ -1,11 +1,20 @@
 # Teleframe View — Native Engine (`@teleframe/view/native`)
 
+🌐 **English** | [Русский](./README.ru.md)
+
 [![npm version](https://img.shields.io/npm/v/@teleframe/view.svg)](https://www.npmjs.com/package/@teleframe/view)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Bun](https://img.shields.io/badge/Bun-1.4+-black.svg)](https://bun.sh)
 [![Tests](https://img.shields.io/badge/Tests-Passing-brightgreen.svg)](https://github.com/teleframe/view)
 
 > Native Telegram Bot API markup module for `@teleframe/view`. Compiles declarative JSX/TSX components and zero-JSX functional trees directly into Telegram `MessageEntity[]` data structures and sanitized HTML.
+
+<!-- SCREENCAST / DEMO GIF PLACEHOLDER: replace the image path below with your recording -->
+
+> [!NOTE]
+> **Demo Screencast:**
+>
+> ![Native Messages Demo](../../assets/native-demo.gif)
 
 ---
 
