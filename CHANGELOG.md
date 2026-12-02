@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [0.4.0](https://github.com/teleframe/view/compare/v0.3.2...v0.4.0) (2026-12-02)
+
+
+### ✨ Features
+
+* **rich:** Bot API 10.5 alignment, standalone &lt;Checkbox&gt;, and validation fixes ([#21](https://github.com/teleframe/view/issues/21)) ([5e26782](https://github.com/teleframe/view/commit/5e267820a4729f84d2d63247c76ec9e55cfae71d))
+
 ## [0.3.2](https://github.com/teleframe/view/compare/v0.3.1...v0.3.2) (2026-12-02)
 
 
