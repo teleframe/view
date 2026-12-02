@@ -1,6 +1,6 @@
 {
     "name": "@teleframe/view-rich",
-    "version": "0.3.2",
+    "version": "0.4.0",
     "private": true,
     "description": "Telegram Bot API Rich Messages formatting module for @teleframe/view",
     "type": "module",
