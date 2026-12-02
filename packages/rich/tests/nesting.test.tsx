@@ -30,6 +30,7 @@ import {
 describe('packages/rich invalid nesting matrix', () => {
     it('rejects root-level child-only tags and empty Figure', () => {
         expect(() => render(<Li>Orphan</Li>)).toThrow(RichValidationError);
+        expect(() => render(<checkbox checked />)).toThrow(RichValidationError);
         expect(() => render(<Tr />)).toThrow(RichValidationError);
         expect(() => render(<Caption>Orphan</Caption>)).toThrow(RichValidationError);
         expect(() => render(<Summary>Orphan</Summary>)).toThrow(RichValidationError);

@@ -5,8 +5,10 @@ import {
     Blockquote,
     Button,
     ButtonRow,
+    Cite,
     Img,
     P,
+    render,
     renderHtml,
     renderToString,
     RichValidationError,
@@ -43,5 +45,49 @@ describe('packages/rich HTML renderer', () => {
 
     it('throws RichValidationError in renderToString when fileId media is present', () => {
         expect(() => renderToString(<Img fileId="abc_123" />)).toThrow(RichValidationError);
+    });
+
+    it('renders task list <checkbox> intrinsic into <input type="checkbox"> and preserves <cite> formatting', () => {
+        const tree = (
+            <>
+                <ul>
+                    <li>
+                        <checkbox checked />
+                        Done
+                    </li>
+                    <li>
+                        <checkbox />
+                        Todo
+                    </li>
+                </ul>
+                <Blockquote>
+                    <P>Quote</P>
+                    <Cite>
+                        <b>Author</b>
+                    </Cite>
+                </Blockquote>
+            </>
+        );
+
+        const ast = render(tree);
+        expect(ast.blocks?.[0]).toEqual({
+            type: 'list',
+            items: [
+                {
+                    blocks: [{ type: 'paragraph', text: 'Done' }],
+                    has_checkbox: true,
+                    is_checked: true,
+                },
+                {
+                    blocks: [{ type: 'paragraph', text: 'Todo' }],
+                    has_checkbox: true,
+                },
+            ],
+        });
+
+        const html = renderToString(tree);
+        expect(html).toContain('<li><input type="checkbox" checked>Done</li>');
+        expect(html).toContain('<li><input type="checkbox">Todo</li>');
+        expect(html).toContain('<cite><b>Author</b></cite>');
     });
 });

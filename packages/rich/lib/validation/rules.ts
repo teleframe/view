@@ -111,7 +111,7 @@ export const isTagAllowedInParent = (parentTag: string | null, childTag: string)
         if (childTag === 'caption' || childTag === 'summary' || childTag === 'figcaption') {
             return false;
         }
-        if (childTag === 'tg-button') return false;
+        if (childTag === 'tg-button' || childTag === 'checkbox') return false;
         return true;
     }
 
@@ -135,6 +135,7 @@ export const isTagAllowedInParent = (parentTag: string | null, childTag: string)
                 childTag === 'ul' ||
                 childTag === 'ol' ||
                 childTag === 'p' ||
+                childTag === 'checkbox' ||
                 INLINE_FORMATTING_TAGS.has(childTag)
             );
         case 'footer':

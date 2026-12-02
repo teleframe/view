@@ -8,9 +8,9 @@ import type { RichChildren, RichLiTagProps } from '../../jsx-types';
 import { isPropsObject } from '../shared';
 
 /**
- * List item (`<li>`) inside `<Ul>` or `<Ol>`. Supports `value`, `type`, and `checked` (task lists).
+ * List item (`<li>`) inside `<Ul>` or `<Ol>`. Supports `value`, `type`, `checked`, or a child `<checkbox checked? />` element for task lists.
  *
- * @param props - Item options (`value`, `type`, `checked`) and inline or nested list children
+ * @param props - Item options (`value`, `type`, `checked`) and inline, `<checkbox>`, or nested list children
  * @returns Teleframe element representing `<li>`
  */
 export function Li(props: RichLiTagProps): TeleframeElement;

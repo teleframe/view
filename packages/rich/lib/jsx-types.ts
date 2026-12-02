@@ -103,6 +103,14 @@ export interface RichOlTagProps extends RichBaseTagProps {
     reversed?: boolean;
 }
 
+/** Props for `<checkbox>` intrinsic element inside `<li>` / `<Li>`. */
+export interface RichCheckboxTagProps {
+    /** Whether the task checkbox is checked */
+    checked?: boolean;
+    /** Optional JSX reconciliation key */
+    key?: string | number | null;
+}
+
 /** Props for `<li>` / `<Li>` list item elements. */
 export interface RichLiTagProps extends RichBaseTagProps {
     /** Explicit ordinal value override for ordered lists */
@@ -262,6 +270,8 @@ export namespace JSX {
         ol: RichOlTagProps;
         /** List item (`<li>`). Equivalent to `<Li>` / `li()`. @example `<li>Item</li>` */
         li: RichLiTagProps;
+        /** Task list checkbox (`<checkbox>`). Compiled into `<input type="checkbox">` inside `<li>`. @example `<li><checkbox checked />Done</li>` */
+        checkbox: RichCheckboxTagProps;
         /** Photo attachment (`<img>`). Equivalent to `<Img>` / `img()`. @example `<img url="https://example.com/photo.jpg" />` */
         img: RichMediaTagProps;
         /** Video attachment (`<video>`). Equivalent to `<Video>` / `video()`. @example `<video url="https://example.com/clip.mp4" />` */

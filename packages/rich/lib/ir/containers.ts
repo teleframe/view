@@ -4,6 +4,7 @@
  */
 
 import { escapeAttr, type ResolvedNode, type TeleframeElement } from '@core';
+import { RichValidationError } from '../errors';
 import type {
     InputRichBlock,
     InputRichBlockList,
@@ -72,8 +73,26 @@ export const buildListBlock = (
         const nestedLists: InputRichBlockList[] = [];
         let nestedHtml = '';
 
+        let hasCheckbox = liProps.checked !== undefined;
+        let isChecked = Boolean(liProps.checked);
+        let checkboxSeen = false;
+
         for (const lc of liChildren) {
             if (
+                isElement(lc) &&
+                typeof lc.type === 'string' &&
+                lc.type.toLowerCase() === 'checkbox'
+            ) {
+                if (checkboxSeen || liProps.checked !== undefined) {
+                    throw new RichValidationError(
+                        '<li> may specify at most one <checkbox> (and cannot combine it with li checked prop).',
+                        { tagPath: 'li > checkbox' },
+                    );
+                }
+                checkboxSeen = true;
+                hasCheckbox = true;
+                isChecked = Boolean(lc.props?.checked);
+            } else if (
                 isElement(lc) &&
                 typeof lc.type === 'string' &&
                 (lc.type.toLowerCase() === 'ul' || lc.type.toLowerCase() === 'ol')
@@ -98,18 +117,22 @@ export const buildListBlock = (
         } else if (ordered && props.type !== undefined) {
             item.type = String(props.type) as InputRichBlockListItem['type'];
         }
-        if (liProps.checked !== undefined) {
+        if (hasCheckbox) {
             item.has_checkbox = true;
-            if (liProps.checked) item.is_checked = true;
+            if (isChecked) item.is_checked = true;
         }
         items.push(item);
 
         const attrs: string[] = [];
         if (liProps.value !== undefined) attrs.push(`value="${escapeAttr(liProps.value)}"`);
         if (liProps.type !== undefined) attrs.push(`type="${escapeAttr(liProps.type)}"`);
-        if (liProps.checked === true) attrs.push('checked');
         const attrStr = attrs.length > 0 ? ` ${attrs.join(' ')}` : '';
-        htmlItems.push(`<li${attrStr}>${inlineHtml}${nestedHtml}</li>`);
+        const checkboxHtml = hasCheckbox
+            ? isChecked
+                ? '<input type="checkbox" checked>'
+                : '<input type="checkbox">'
+            : '';
+        htmlItems.push(`<li${attrStr}>${checkboxHtml}${inlineHtml}${nestedHtml}</li>`);
     }
 
     const tag = ordered ? 'ol' : 'ul';
