@@ -11,6 +11,9 @@ import type { NativeSpoilerProps } from './types';
  * Supports both JSX usage `<Spoiler>text</Spoiler>` and functional usage `Spoiler('text')`.
  */
 export function Spoiler(props: NativeSpoilerProps): TelegramNativeElement;
+/**
+ * Functional overload rendering `<tg-spoiler>` from child nodes directly.
+ */
 export function Spoiler(children: NativeChildren): TelegramNativeElement;
 export function Spoiler(
     propsOrChildren: NativeSpoilerProps | NativeChildren,

@@ -11,6 +11,9 @@ import type { NativeItalicProps } from './types';
  * Supports both JSX usage `<Italic>text</Italic>` and functional usage `Italic('text')`.
  */
 export function Italic(props: NativeItalicProps): TelegramNativeElement;
+/**
+ * Functional overload rendering `<i>` from child nodes directly.
+ */
 export function Italic(children: NativeChildren): TelegramNativeElement;
 export function Italic(propsOrChildren: NativeItalicProps | NativeChildren): TelegramNativeElement {
     if (

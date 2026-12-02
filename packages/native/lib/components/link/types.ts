@@ -5,8 +5,13 @@
 
 import type { NativeChildren } from '../../tags/base';
 
-interface BaseLinkProps {
+/**
+ * Base properties shared by link and user-mention variants of `<Link>`.
+ */
+export interface BaseLinkProps {
+    /** Link or mention label content */
     children?: NativeChildren;
+    /** Optional JSX reconciliation key */
     key?: string | number | null;
 }
 

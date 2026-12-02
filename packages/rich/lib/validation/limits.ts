@@ -13,16 +13,23 @@ import type {
     RichTextNode,
 } from '../types';
 
+/** Maximum UTF-8 byte length permitted across all Rich Message text fields (32 KiB). */
 export const MAX_RICH_UTF8_BYTES = 32_768;
+/** Maximum total number of blocks permitted in a single Rich Message (500). */
 export const MAX_RICH_BLOCKS = 500;
+/** Maximum nested block depth permitted in a Rich Message tree (16). */
 export const MAX_RICH_NESTING_DEPTH = 16;
+/** Maximum total media attachments permitted in a Rich Message (50). */
 export const MAX_RICH_MEDIA = 50;
+/** Maximum number of columns permitted in a Rich Message `<table>` (20). */
 export const MAX_TABLE_COLUMNS = 20;
 
 const textEncoder = new TextEncoder();
 
+/** Computes exact UTF-8 byte length of a string. */
 export const utf8ByteLength = (str: string): number => textEncoder.encode(str).length;
 
+/** Throws `RichLimitError` when `actual` exceeds `MAX_RICH_UTF8_BYTES`. */
 export const assertUtf8ByteLimit = (actual: number, contextTag?: string): void => {
     if (actual > MAX_RICH_UTF8_BYTES) {
         throw new RichLimitError(
@@ -35,6 +42,7 @@ export const assertUtf8ByteLimit = (actual: number, contextTag?: string): void =
     }
 };
 
+/** Throws `RichLimitError` when `actual` exceeds `MAX_RICH_BLOCKS`. */
 export const assertBlockLimit = (actual: number): void => {
     if (actual > MAX_RICH_BLOCKS) {
         throw new RichLimitError(
@@ -46,6 +54,7 @@ export const assertBlockLimit = (actual: number): void => {
     }
 };
 
+/** Throws `RichLimitError` when `actual` exceeds `MAX_RICH_MEDIA`. */
 export const assertMediaLimit = (actual: number): void => {
     if (actual > MAX_RICH_MEDIA) {
         throw new RichLimitError(
@@ -57,6 +66,7 @@ export const assertMediaLimit = (actual: number): void => {
     }
 };
 
+/** Throws `RichLimitError` when `depth` exceeds `MAX_RICH_NESTING_DEPTH`. */
 export const assertNestingLimit = (depth: number, tagPath: string): void => {
     if (depth > MAX_RICH_NESTING_DEPTH) {
         throw new RichLimitError(
@@ -106,6 +116,7 @@ const captionBytes = (cap?: RichBlockCaption): number => {
 
 const buttonBytes = (btn: RichMessageButton): number => richTextBytes(btn.text);
 
+/** Recursively counts total Rich Message blocks and UTF-8 text bytes across a block tree. */
 export const countBlockStats = (
     blocks: InputRichBlock[],
 ): { blockCount: number; utf8Bytes: number } => {
@@ -187,6 +198,7 @@ export const countBlockStats = (
     return { blockCount, utf8Bytes };
 };
 
+/** Computes total media attachment count combining URL-based and deduplicated `file_id` media. */
 export const countTotalMedia = (
     urlMediaCount: number,
     dedupedMedia: InputRichMessageMedia[],

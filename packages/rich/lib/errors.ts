@@ -5,15 +5,25 @@
 
 import { TeleframeError, type TeleframeErrorDetails } from '@core';
 
+/** Category of size, count, or depth limit exceeded in a Rich Message. */
 export type RichLimitType = 'utf8_bytes' | 'blocks' | 'nesting' | 'media' | 'table_columns';
 
+/** Diagnostic metadata attached to Rich Message errors. */
 export interface RichErrorContext extends Omit<TeleframeErrorDetails, 'scope' | 'code'> {}
 
+/**
+ * Error thrown when a Rich Message exceeds Telegram Bot API payload limits
+ * (UTF-8 bytes, block count, nesting depth, media attachments, or table columns).
+ */
 export class RichLimitError extends TeleframeError {
+    /** Specific limit category that was exceeded. */
     readonly limitType: RichLimitType;
+    /** Measured value that exceeded the limit. */
     override readonly actual: number;
+    /** Maximum permitted value. */
     override readonly limit: number;
 
+    /** Creates a `RichLimitError` with `code: 'LIMIT:<TYPE>'`. */
     constructor(
         message: string,
         limitType: RichLimitType,
@@ -35,7 +45,11 @@ export class RichLimitError extends TeleframeError {
     }
 }
 
+/**
+ * Error thrown when a Rich Message JSX tree violates structural, nesting, media, or URL rules.
+ */
 export class RichValidationError extends TeleframeError {
+    /** Creates a `RichValidationError` with `code: 'VALIDATION'`. */
     constructor(message: string, context?: RichErrorContext) {
         super(message, {
             scope: 'Telegram Rich',

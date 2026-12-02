@@ -40,14 +40,14 @@ export const realWorldTree = (
             Monday, June 10, 2024
         </Time>
         <br />
-        <User id={2202303388}>Шахриёр (Lead SRE)</User>
+        <User id={2202303388}>Alex (Lead SRE)</User>
         <br />
         {'[███████████░] 95%'}
     </>
 );
 
 export function runNestedScenarios(): void {
-    console.log('\n📂 2. ВЛОЖЕННЫЕ СООБЩЕНИЯ (Nested Messages / Deep Chains & Cascades):');
+    console.log('\n📂 2. NESTED MESSAGES (Deep Chains & Cascades):');
     console.log(
         '------------------------------------------------------------------------------------------------',
     );
@@ -116,7 +116,7 @@ export function runNestedScenarios(): void {
                 </Time>
             </Blockquote>
             <Blockquote>
-                <User id={2202303388}>Шахриёр</User>
+                <User id={2202303388}>Alex</User>
             </Blockquote>
             <Link href="https://example.com">
                 <Bold>Bold Link</Bold>

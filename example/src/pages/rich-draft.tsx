@@ -35,12 +35,12 @@ export interface RichDraftProps {
 export const RichDraftPage = ({ step, thinkingSteps, answerText, isFinal }: RichDraftProps) => {
     return (
         <>
-            <H2>{isFinal ? '✅ Финальный Rich-ответ' : '🤖 Стриминг Rich-черновика...'}</H2>
+            <H2>{isFinal ? '✅ Final Rich Answer' : '🤖 Streaming Rich Draft...'}</H2>
             {!isFinal
                 ? Thinking({
                       children: [
                           <P key="title">
-                              <Bold>Ход рассуждений (шаг {step}):</Bold>
+                              <Bold>Reasoning Trace (step {step}):</Bold>
                           </P>,
                           <Ul key="steps">
                               {thinkingSteps.map((s, idx) => (
@@ -56,18 +56,18 @@ export const RichDraftPage = ({ step, thinkingSteps, answerText, isFinal }: Rich
             {isFinal ? (
                 <ButtonRow align="center">
                     <Button type="callback_data" style="primary" data="rich_draft_start">
-                        🔄 Запустить заново
+                        🔄 Run Again
                     </Button>
                     <Button type="callback_data" style="link" data="rich_overview">
-                        ⬅️ Обзор Rich
+                        ⬅️ Rich Overview
                     </Button>
                 </ButtonRow>
             ) : null}
             <Footer>
                 <Italic>
                     {isFinal
-                        ? 'Сохранено через sendRichMessage() (draft: false)'
-                        : 'Временный предпросмотр через sendRichMessageDraft() (draft: true)'}
+                        ? 'Persisted via sendRichMessage() (draft: false)'
+                        : 'Ephemeral preview via sendRichMessageDraft() (draft: true)'}
                 </Italic>
             </Footer>
         </>

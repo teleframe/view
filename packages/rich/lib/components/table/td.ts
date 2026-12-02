@@ -14,6 +14,7 @@ import { isPropsObject } from '../shared';
  * @returns Teleframe element representing `<td>`
  */
 export function Td(props: RichTableCellTagProps): TeleframeElement;
+/** Functional overload rendering `<td>` from inline children directly. */
 export function Td(children: RichChildren): TeleframeElement;
 export function Td(propsOrChildren: RichTableCellTagProps | RichChildren): TeleframeElement {
     if (

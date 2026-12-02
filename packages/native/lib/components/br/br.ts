@@ -11,6 +11,7 @@ import type { NativeBrProps } from './types';
  * Supports both JSX usage `<Br count={2} />` and functional usage `Br(2)` or `Br()`.
  */
 export function Br(props?: NativeBrProps): TelegramNativeElement;
+/** Line break component accepting a line count directly. */
 export function Br(count?: number): TelegramNativeElement;
 export function Br(propsOrCount?: NativeBrProps | number): TelegramNativeElement {
     if (typeof propsOrCount === 'number') {
@@ -36,21 +37,21 @@ export const br = (count?: number | NativeBrProps): TelegramNativeElement => {
 /**
  * Alias for `<Br>`.
  */
-export const Break = Br;
+export const Break: typeof Br = Br;
 
 /**
  * Functional alias for `br`.
  */
-export const breakLine = br;
+export const breakLine: typeof br = br;
 
 /**
  * Alias for `<Br>`.
  */
-export const NewLine = Br;
+export const NewLine: typeof Br = Br;
 
 /**
  * Functional alias for `br`.
  */
-export const newLine = br;
+export const newLine: typeof br = br;
 
 export default Br;

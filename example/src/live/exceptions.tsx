@@ -15,8 +15,8 @@ import {
     Time,
     User,
     renderToString,
-    validateEntitiesOverlap,
 } from '@teleframe/view/native';
+import { validateEntitiesOverlap } from '../../../packages/native/lib/entities/validation';
 import type { ExceptionTestResult } from './types';
 
 export const exceptionResults: ExceptionTestResult[] = [];

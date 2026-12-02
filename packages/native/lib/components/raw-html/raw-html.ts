@@ -16,6 +16,9 @@ export { RAW_HTML_TYPE };
  * @warning Bypasses automatic HTML entity escaping. Only use with trusted inputs.
  */
 export function RawHtml(props: NativeRawHtmlProps): TelegramNativeElement;
+/**
+ * Functional overload rendering trusted raw HTML from a string directly.
+ */
 export function RawHtml(html: string): TelegramNativeElement;
 export function RawHtml(propsOrHtml: NativeRawHtmlProps | string): TelegramNativeElement {
     const html = typeof propsOrHtml === 'string' ? propsOrHtml : propsOrHtml.html;

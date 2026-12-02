@@ -7,14 +7,21 @@ import { TelegramSecurityError } from '../errors';
 import type { TeleframeElement } from '../tree';
 import type { PrimitiveChildren } from './shared';
 
+/** Properties for `<Emoji>` custom animated emoji primitive. */
 export interface EmojiProps {
+    /** Numeric Telegram custom emoji identifier */
     id?: string | number | bigint;
+    /** Alias for `id` */
     emojiId?: string | number | bigint;
+    /** Fallback Unicode emoji displayed on unsupported clients */
     children?: PrimitiveChildren;
+    /** Optional reconciliation key */
     key?: string | number | null;
 }
 
+/** Custom animated emoji component (`<tg-emoji>`). */
 export function Emoji(props: EmojiProps): TeleframeElement;
+/** Custom animated emoji component accepting an ID and fallback character directly. */
 export function Emoji(id: string | number | bigint, fallback?: PrimitiveChildren): TeleframeElement;
 export function Emoji(
     propsOrId: EmojiProps | string | number | bigint,
@@ -48,4 +55,5 @@ export function Emoji(
         props: { 'emoji-id': strId, children },
     };
 }
-export const emoji = Emoji;
+/** Functional helper for `<Emoji>`. */
+export const emoji: typeof Emoji = Emoji;

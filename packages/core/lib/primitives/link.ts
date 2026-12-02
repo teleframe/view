@@ -8,15 +8,23 @@ import type { TeleframeElement } from '../tree';
 import type { PrimitiveChildren } from './shared';
 import { User } from './user';
 
+/** Properties for `<Link>` hyperlink, user mention, or anchor primitive. */
 export interface LinkProps {
+    /** Target URL (`http:`, `https:`, `tg:`, `mailto:`, `tel:`, or `#anchor`) */
     href?: string;
+    /** Alias for `href` */
     url?: string;
+    /** Telegram numeric user ID for inline user mentions (`tg://user?id=...`) */
     userId?: number | string | bigint;
+    /** Named anchor target identifier (`<a name="...">`) */
     name?: string;
+    /** Link label content */
     children?: PrimitiveChildren;
 }
 
+/** Hyperlink, user mention, or named anchor component (`<a>`). */
 export function Link(props: LinkProps): TeleframeElement;
+/** Hyperlink or user mention component accepting a target URL or numeric user ID directly. */
 export function Link(
     target: string | number | bigint,
     children?: PrimitiveChildren,
@@ -71,5 +79,7 @@ export function Link(
         tagPath: 'a',
     });
 }
-export const link = Link;
-export const a = Link;
+/** Functional helper for `<Link>`. */
+export const link: typeof Link = Link;
+/** HTML `<a>` alias for `<Link>`. */
+export const a: typeof Link = Link;

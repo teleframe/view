@@ -26,8 +26,14 @@ const INTRINSIC_TAG_ALIASES: Record<string, string> = {
     reference: 'tg-reference',
 };
 
+/**
+ * Fragment wrapper returning its inner children directly.
+ */
 export const Fragment = (props: { children?: unknown }): unknown => props?.children ?? null;
 
+/**
+ * Creates and normalizes a Telegram Rich Message virtual JSX element.
+ */
 export const jsx = (
     type: unknown,
     props: Record<string, unknown> | null,
@@ -56,5 +62,12 @@ export const jsx = (
     };
 };
 
-export const jsxs = jsx;
-export const jsxDEV = jsx;
+/**
+ * Creates static children JSX elements (aliased to `jsx`).
+ */
+export const jsxs: typeof jsx = jsx;
+
+/**
+ * Development JSX element factory (aliased to `jsx`).
+ */
+export const jsxDEV: typeof jsx = jsx;

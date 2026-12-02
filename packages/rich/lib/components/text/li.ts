@@ -14,6 +14,7 @@ import { isPropsObject } from '../shared';
  * @returns Teleframe element representing `<li>`
  */
 export function Li(props: RichLiTagProps): TeleframeElement;
+/** Functional overload rendering `<li>` from child nodes directly. */
 export function Li(children: RichChildren): TeleframeElement;
 export function Li(propsOrChildren: RichLiTagProps | RichChildren): TeleframeElement {
     if (

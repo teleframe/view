@@ -5,9 +5,11 @@
 
 import type { TeleframeElement } from '@core';
 
+/** Properties for `<Anchor>` named target block component. */
 export interface AnchorProps {
     /** Unique anchor identifier targeted by `#name` links or `<Reference name="...">` */
     name: string;
+    /** Optional reconciliation key */
     key?: string | number | null;
 }
 
@@ -32,4 +34,4 @@ export function Anchor(props: AnchorProps | string): TeleframeElement {
 /**
  * Functional helper for `<Anchor>`.
  */
-export const anchor = Anchor;
+export const anchor: typeof Anchor = Anchor;

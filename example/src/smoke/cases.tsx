@@ -107,7 +107,7 @@ export const createBotApi9TimeDemo = () => (
             June 10, 2024
         </Time>
         <br />
-        Mention by User ID: <User id={TARGET_CHAT_ID}>Шахриёр (You)</User>
+        Mention by User ID: <User id={TARGET_CHAT_ID}>Alex (You)</User>
     </>
 );
 
@@ -130,7 +130,7 @@ export const createEntitiesPipelineDemo = () => (
         <br />
         Link to author: <Link href="https://github.com/naylour">naylour</Link>
         <br />
-        User Mention: <User id={TARGET_CHAT_ID}>Шахриёр</User>
+        User Mention: <User id={TARGET_CHAT_ID}>Alex</User>
         <br />
         <CodeBlock language="json">
             {`{

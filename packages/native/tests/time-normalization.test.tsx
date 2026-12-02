@@ -3,7 +3,8 @@
  */
 
 import { describe, expect, test } from 'bun:test';
-import { normalizeTimeFormat, normalizeTimestamp, render, renderToString, Time } from '../lib';
+import { render, renderToString, Time } from '../lib';
+import { normalizeTimeFormat, normalizeTimestamp } from '../lib/tags/time';
 
 describe('Date & Time Normalization (Stage 7)', () => {
     test('normalizes JavaScript Date instance to Unix seconds', () => {

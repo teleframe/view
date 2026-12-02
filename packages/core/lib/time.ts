@@ -55,6 +55,9 @@ export const TIME_FORMAT_ALIASES = {
     full: 'wDT',
 } as const;
 
+/**
+ * Human-readable alias key from `TIME_FORMAT_ALIASES`.
+ */
 export type TimeFormatAlias = keyof typeof TIME_FORMAT_ALIASES;
 
 /**

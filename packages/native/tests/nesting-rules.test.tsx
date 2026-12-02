@@ -8,7 +8,6 @@ import {
     Bold,
     Code,
     Emoji,
-    isEntityNestingAllowed,
     Italic,
     Link,
     Pre,
@@ -20,8 +19,8 @@ import {
     Time,
     Underline,
     User,
-    validateEntitiesOverlap,
 } from '../lib';
+import { isEntityNestingAllowed, validateEntitiesOverlap } from '../lib/entities/validation';
 
 describe('Telegram Nesting Validation - Entity Overlap & Forbidden Content', () => {
     test('validates message entity pairing compatibility directly via validateEntitiesOverlap and isEntityNestingAllowed', () => {

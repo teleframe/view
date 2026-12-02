@@ -11,6 +11,7 @@ import type { NativeMonoProps } from './types';
  * Supports both JSX usage `<Mono>text</Mono>` and functional usage `Mono('text')`.
  */
 export function Mono(props: NativeMonoProps): TelegramNativeElement;
+/** Inline monospace component accepting plain text children directly. */
 export function Mono(children: CodeChildren): TelegramNativeElement;
 export function Mono(propsOrChildren: NativeMonoProps | CodeChildren): TelegramNativeElement {
     if (
@@ -35,7 +36,9 @@ export function Mono(propsOrChildren: NativeMonoProps | CodeChildren): TelegramN
  */
 export const mono = (children: CodeChildren): TelegramNativeElement => Mono(children);
 
-export const Monospace = Mono;
-export const monospace = mono;
+/** Alias for `<Mono>`. */
+export const Monospace: typeof Mono = Mono;
+/** Functional alias for `mono`. */
+export const monospace: typeof mono = mono;
 
 export default Mono;

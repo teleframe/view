@@ -19,7 +19,7 @@ import { measureScenario } from './runner';
 import { realWorldTree } from './scenarios-nested';
 
 export function runEdgeScenarios() {
-    console.log('\n📂 3. ГРАНИЧНЫЕ СООБЩЕНИЯ (Boundary Messages / Limits & Encodings):');
+    console.log('\n📂 3. BOUNDARY MESSAGES (Limits & Encodings):');
     console.log(
         '------------------------------------------------------------------------------------------------',
     );
@@ -145,7 +145,7 @@ export function runEdgeScenarios() {
 }
 
 export function runValidationScenarios() {
-    console.log('\n📂 4. ОВЕРХЕД ВАЛИДАЦИИ (Validation Overhead Analysis):');
+    console.log('\n📂 4. VALIDATION OVERHEAD ANALYSIS:');
     console.log(
         '------------------------------------------------------------------------------------------------',
     );

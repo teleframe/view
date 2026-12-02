@@ -12,6 +12,9 @@ import type { NativeCodeProps } from './types';
  * Supports both JSX usage `<Code>text</Code>` and functional usage `Code('text')`.
  */
 export function Code(props: NativeCodeProps): TelegramNativeElement;
+/**
+ * Functional overload rendering `<code>` from plain text children directly.
+ */
 export function Code(children: CodeChildren): TelegramNativeElement;
 export function Code(propsOrChildren: NativeCodeProps | CodeChildren): TelegramNativeElement {
     if (

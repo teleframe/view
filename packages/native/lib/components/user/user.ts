@@ -12,6 +12,9 @@ import type { NativeUserProps } from './types';
  * Supports both JSX usage `<User id={123}>Name</User>` and functional usage `user(123, 'Name')`.
  */
 export function User(props: NativeUserProps): TelegramNativeElement;
+/**
+ * Functional overload rendering `<user>` from a Telegram user ID and optional label.
+ */
 export function User(
     id: number | string | bigint,
     children?: NativeChildren,

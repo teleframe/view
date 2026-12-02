@@ -5,6 +5,7 @@
 
 import { TeleframeError } from '@core';
 
+/** Telegram Bot API message and caption UTF-16 length boundaries. */
 export const TELEGRAM_LIMITS = {
     MESSAGE_MIN_LENGTH: 1,
     MESSAGE_MAX_LENGTH: 4096,
@@ -12,11 +13,16 @@ export const TELEGRAM_LIMITS = {
     CAPTION_MAX_LENGTH: 1024,
 } as const;
 
+/** Error thrown when a rendered message or caption violates Telegram Bot API length limits. */
 export class TelegramLimitError extends TeleframeError {
+    /** Whether the violation occurred on a `'message'` or `'caption'` */
     public readonly limitType: 'message' | 'caption';
+    /** Measured UTF-16 code unit length */
     public readonly actualLength: number;
+    /** Permitted minimum or maximum UTF-16 code unit length */
     public readonly limitLength: number;
 
+    /** Creates a `TelegramLimitError` with structured limit metadata. */
     constructor(
         message: string,
         limitType: 'message' | 'caption',
@@ -83,6 +89,7 @@ const extractText = (value: string | { text: string }): string => {
     return typeof value === 'string' ? value : value.text;
 };
 
+/** Options controlling message and caption length validation. */
 export interface LimitValidationOptions {
     /** Allow empty string without throwing validation error */
     allowEmpty?: boolean;

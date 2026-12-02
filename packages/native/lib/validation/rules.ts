@@ -5,11 +5,16 @@
 
 import { TeleframeError, type TeleframeErrorDetails } from '@core';
 
+/** Error thrown when an element tree violates Telegram Bot API tag nesting rules. */
 export class TelegramNestingError extends TeleframeError {
+    /** Disallowed ancestor tag identifier */
     public readonly parentTag: string;
+    /** Offending nested child tag identifier */
     public readonly childTag: string;
+    /** Formatted tag hierarchy path where the violation occurred */
     public readonly path: string;
 
+    /** Creates a `TelegramNestingError` with parent, child, and path metadata. */
     constructor(
         message: string,
         parentTag: string,

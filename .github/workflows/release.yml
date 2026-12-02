@@ -69,12 +69,14 @@ jobs:
                   PKG_VERSION=$(node -p "require('./package.json').version")
                   DENO_VERSION=$(node -p "require('./deno.json').version")
                   NATIVE_VERSION=$(node -p "require('./packages/native/package.json').version")
+                  RICH_VERSION=$(node -p "require('./packages/rich/package.json').version")
                   MANIFEST_VERSION=$(node -p "require('./.release-please-manifest.json')['.']")
 
                   echo "Target Tag:          ${TAG:-None (manual run)}"
                   echo "package.json:        $PKG_VERSION"
                   echo "deno.json:           $DENO_VERSION"
                   echo "packages/native:     $NATIVE_VERSION"
+                  echo "packages/rich:       $RICH_VERSION"
                   echo "manifest:            $MANIFEST_VERSION"
 
                   if [ "$PKG_VERSION" != "$DENO_VERSION" ]; then
@@ -84,6 +86,11 @@ jobs:
 
                   if [ "$PKG_VERSION" != "$NATIVE_VERSION" ]; then
                     echo "::error::package.json version ($PKG_VERSION) does not match packages/native ($NATIVE_VERSION)"
+                    exit 1
+                  fi
+
+                  if [ "$PKG_VERSION" != "$RICH_VERSION" ]; then
+                    echo "::error::package.json version ($PKG_VERSION) does not match packages/rich ($RICH_VERSION)"
                     exit 1
                   fi
 

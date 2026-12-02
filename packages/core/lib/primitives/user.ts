@@ -7,12 +7,17 @@ import { TelegramSecurityError } from '../errors';
 import type { TeleframeElement } from '../tree';
 import type { PrimitiveChildren } from './shared';
 
+/** Properties for `<User>` inline Telegram user mention primitive. */
 export interface UserProps {
+    /** Positive safe-integer Telegram user identifier */
     id: number | string | bigint;
+    /** Mention display text */
     children?: PrimitiveChildren;
 }
 
+/** Inline Telegram user mention component (`<a href="tg://user?id=...">`). */
 export function User(props: UserProps): TeleframeElement;
+/** Inline Telegram user mention component accepting a user ID and label directly. */
 export function User(id: number | string | bigint, children?: PrimitiveChildren): TeleframeElement;
 export function User(
     propsOrId: UserProps | number | string | bigint,
@@ -46,4 +51,5 @@ export function User(
         props: { href: `tg://user?id=${numId}`, children: c },
     };
 }
-export const user = User;
+/** Functional helper for `<User>`. */
+export const user: typeof User = User;

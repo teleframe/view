@@ -14,6 +14,7 @@ import { isPropsObject } from '../shared';
  * @returns Teleframe element representing `<blockquote>`
  */
 export function Blockquote(props: RichBlockquoteTagProps): TeleframeElement;
+/** Functional overload rendering `<blockquote>` from child nodes directly. */
 export function Blockquote(children: RichChildren): TeleframeElement;
 export function Blockquote(
     propsOrChildren: RichBlockquoteTagProps | RichChildren,

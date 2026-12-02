@@ -7,22 +7,37 @@ import { normalizeTimeFormat, normalizeTimestamp, type TimeFormat } from '../tim
 import type { TeleframeElement } from '../tree';
 import type { PrimitiveChildren } from './shared';
 
+/** Properties for `<Time>` formatted date/time primitive. */
 export interface TimeProps {
+    /** Unix timestamp in seconds or milliseconds */
     unix?: Date | number | string | bigint;
+    /** `Date` instance or timestamp alias for `unix` */
     date?: Date | number | string | bigint;
+    /** Telegram date/time format string or human-readable alias */
     format?: TimeFormat;
+    /** Render as relative time (`'r'`) */
     relative?: boolean;
+    /** Include day of week (`'w'`) */
     weekday?: boolean;
+    /** Short date format (`'d'`) */
     dateShort?: boolean;
+    /** Long date format (`'D'`) */
     dateLong?: boolean;
+    /** Short time without seconds (`'t'`) */
     timeShort?: boolean;
+    /** Long time with seconds (`'T'`) */
     timeLong?: boolean;
+    /** Locale passed to `Date.prototype.toLocaleString` for fallback generation */
     locale?: string;
+    /** Custom fallback string or formatter callback for older Telegram clients */
     fallback?: string | ((date: Date) => string);
+    /** Explicit fallback text children */
     children?: PrimitiveChildren;
 }
 
+/** Formatted date/time component (`<tg-time>`). */
 export function Time(props: TimeProps): TeleframeElement;
+/** Formatted date/time component accepting a date/timestamp, format, and fallback directly. */
 export function Time(
     dateOrUnix: Date | number | string | bigint,
     format?: TimeFormat,
@@ -102,6 +117,7 @@ export function Time(
     };
 }
 
+/** Functional helper for `<Time>`. */
 export const time = (
     dateOrUnixOrProps: Date | number | string | bigint | TimeProps,
     format?: TimeFormat,

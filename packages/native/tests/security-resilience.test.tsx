@@ -3,7 +3,8 @@
  */
 
 import { describe, expect, test } from 'bun:test';
-import { Br, normalizeInteger, render, renderToString } from '../lib';
+import { Br, render, renderToString } from '../lib';
+import { normalizeInteger } from '../lib/sanitizer';
 
 describe('Integer Parameter Normalization & Resilience', () => {
     test('normalizeInteger handles edge cases and clamps to safe bounds', () => {
