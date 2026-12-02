@@ -32,8 +32,8 @@
 
 ## В планах: `@teleframe/view/widgets` (Telegram Bot API 10.4 HTML Widgets)
 
-Отдельный движок для **Telegram HTML Widgets (Interactive Bubbles)** — интерактивных мини-сайтов прямо внутри сообщений Telegram, с переносом и развитием компилятора и минификаторов из `@ipsadt/tg-widgets` в единую архитектуру `@teleframe/view`:
+Отдельный движок для **Telegram HTML Widgets (Interactive Bubbles)** — интерактивных мини-страниц внутри сообщений Telegram, с переносом компилятора и минификаторов из `@ipsadt/tg-widgets` в `@teleframe/view`:
 
-1. **Zero-Runtime TSX-компилятор и агрессивный минификатор:** преобразует JSX-дерево в компактный HTML со встроенным CSS и сжимает HTML/CSS/JS так, чтобы укладываться в жёсткий лимит Telegram **`deflate level 9 <= 4096 байт`** (`inspectWidgetSize`).
+1. **Zero-Runtime TSX-компилятор и минификатор:** преобразует JSX-дерево в компактный HTML со встроенным CSS и сжимает HTML/CSS/JS под лимит Telegram **`deflate level 9 <= 4096 байт`** (`inspectWidgetSize`).
 2. **UI-кит с поддержкой тем Telegram:** набор готовых компонентов (`WidgetLayout`, `Card`, `Button`, `Stepper`, `Switch`, `Checkbox`, `Radio`, `Table`, `Accordion`, `Alert`, `ProgressBar`) на нативных CSS-переменных `--tg-theme-*`.
 3. **Типизированная клиентская гидратация:** `<Script fn={...} args={[...]} />` сериализует типизированные TypeScript-функции в компактные IIFE для `window.TelegramWidget`.

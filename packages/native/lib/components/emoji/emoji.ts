@@ -10,6 +10,12 @@ import type { NativeEmojiProps } from './types';
 /**
  * Custom animated emoji component rendering `<tg-emoji>`.
  * Supports both JSX usage `<Emoji id="...">👍</Emoji>` and functional usage `emoji(id, fallback)`.
+ *
+ * @example
+ * ```tsx
+ * <Emoji id="5368324170671202286">👍</Emoji>
+ * emoji('5368324170671202286', '👍')
+ * ```
  */
 export function Emoji(props: NativeEmojiProps): TelegramNativeElement;
 /**

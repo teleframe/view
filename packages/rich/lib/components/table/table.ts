@@ -11,6 +11,21 @@ import { isPropsObject } from '../shared';
  * Table block component (`<table>`).
  * Accepts `Tr` rows and an optional `Caption` child (or `caption` prop), emitted first in HTML.
  *
+ * @example
+ * ```tsx
+ * <Table bordered striped>
+ *     <Caption>Service Latency</Caption>
+ *     <Tr>
+ *         <Th>Service</Th>
+ *         <Th align="right">p95</Th>
+ *     </Tr>
+ *     <Tr>
+ *         <Td>API</Td>
+ *         <Td align="right">12 ms</Td>
+ *     </Tr>
+ * </Table>
+ * ```
+ *
  * @param props - Table styling flags (`bordered`, `striped`, `compact`), optional `caption`, and rows
  * @returns Teleframe element representing `<table>`
  */

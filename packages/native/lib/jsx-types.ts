@@ -50,58 +50,121 @@ export namespace JSX {
      * Intrinsic HTML tags recognized by Telegram Bot API HTML formatting mode.
      */
     export interface IntrinsicElements {
-        /** Bold text (`<b>`) */
+        /**
+         * Bold text (`<b>`). Equivalent to `<Bold>` / `bold()`.
+         * @example `<b>Important</b>`
+         */
         b: NativeBTagProps;
-        /** Strong bold text (`<strong>`) */
+        /**
+         * Bold text alias (`<strong>`). Equivalent to `<b>` / `<Bold>`.
+         * @example `<strong>Important</strong>`
+         */
         strong: NativeStrongTagProps;
 
-        /** Italic text (`<i>`) */
+        /**
+         * Italic text (`<i>`). Equivalent to `<Italic>` / `italic()`.
+         * @example `<i>Note</i>`
+         */
         i: NativeITagProps;
-        /** Emphasized italic text (`<em>`) */
+        /**
+         * Italic text alias (`<em>`). Equivalent to `<i>` / `<Italic>`.
+         * @example `<em>Note</em>`
+         */
         em: NativeEmTagProps;
 
-        /** Underlined text (`<u>`) */
+        /**
+         * Underlined text (`<u>`). Equivalent to `<Underline>` / `underline()`.
+         * @example `<u>Underlined</u>`
+         */
         u: NativeUTagProps;
-        /** Inserted underlined text (`<ins>`) */
+        /**
+         * Underlined text alias (`<ins>`). Equivalent to `<u>` / `<Underline>`.
+         * @example `<ins>Added</ins>`
+         */
         ins: NativeInsTagProps;
 
-        /** Strikethrough text (`<s>`) */
+        /**
+         * Strikethrough text (`<s>`). Equivalent to `<Strike>` / `strike()`.
+         * @example `<s>Deprecated</s>`
+         */
         s: NativeSTagProps;
-        /** Legacy strikethrough text (`<strike>`) */
+        /**
+         * Strikethrough text alias (`<strike>`). Equivalent to `<s>` / `<Strike>`.
+         * @example `<strike>Old price</strike>`
+         */
         strike: NativeStrikeTagProps;
-        /** Deleted strikethrough text (`<del>`) */
+        /**
+         * Strikethrough text alias (`<del>`). Equivalent to `<s>` / `<Strike>`.
+         * @example `<del>Removed</del>`
+         */
         del: NativeDelTagProps;
 
-        /** Spoiler text (`<tg-spoiler>`) */
+        /**
+         * Spoiler text (`<tg-spoiler>`). Equivalent to `<Spoiler>` / `spoiler()`.
+         * @example `<tg-spoiler>Secret</tg-spoiler>`
+         */
         'tg-spoiler': NativeTgSpoilerTagProps;
-        /** Legacy spoiler span (`<span class="tg-spoiler">`) */
+        /**
+         * Legacy spoiler span (`<span class="tg-spoiler">`). Equivalent to `<tg-spoiler>` / `<Spoiler>`.
+         * @example `<span class="tg-spoiler">Secret</span>`
+         */
         span: NativeSpoilerSpanTagProps;
 
-        /** Hyperlink (`<a href="...">`) */
+        /**
+         * Hyperlink (`<a href="...">`). Equivalent to `<Link>` / `link()`.
+         * @example `<a href="https://example.com">Docs</a>`
+         */
         a: NativeDefaultLinkTagProps;
-        /** Inline user mention (`<user id="...">`) */
+        /**
+         * Inline user mention (`<user id="...">`). Equivalent to `<User>` / `user()`.
+         * @example `<user id={123456789}>Alice</user>`
+         */
         user: NativeUserLinkTagProps;
 
-        /** Custom animated emoji (`<tg-emoji>`) */
+        /**
+         * Custom animated emoji (`<tg-emoji>`). Equivalent to `<Emoji>` / `emoji()`.
+         * @example `<tg-emoji emoji-id="5368324170671202286">👍</tg-emoji>`
+         */
         'tg-emoji': NativeEmojiTagProps;
 
-        /** Formatted date and time (`<tg-time>`) */
+        /**
+         * Formatted date and time (`<tg-time>`). Equivalent to `<Time>` / `time()`.
+         * @example `<tg-time unix={1718000000} format="r">today</tg-time>`
+         */
         'tg-time': NativeTgTimeTagProps;
 
-        /** Inline monospace text (`<mono>`) */
+        /**
+         * Inline monospace text (`<mono>`). Equivalent to `<Mono>` / `mono()`.
+         * @example `<mono>API_KEY</mono>`
+         */
         mono: NativeMonoTagProps;
 
-        /** Inline code (`<code>`) */
+        /**
+         * Inline code (`<code>`). Equivalent to `<Code>` / `code()`.
+         * @example `<code>npm test</code>`
+         */
         code: NativeCodeTagProps;
-        /** Multi-line code block (`<codeblock>`) */
+        /**
+         * Multi-line code block (`<codeblock>`). Equivalent to `<CodeBlock>` / `codeblock()`.
+         * @example `<codeblock language="ts">const x = 1;</codeblock>`
+         */
         codeblock: NativeCodeblockTagProps;
-        /** Preformatted block (`<pre>`) */
+        /**
+         * Preformatted block (`<pre>`). Equivalent to `<Pre>` / `pre()`.
+         * @example `<pre><code class="language-ts">const x = 1;</code></pre>`
+         */
         pre: NativePreTagProps;
 
-        /** Block quotation (`<blockquote>`) */
+        /**
+         * Block quotation (`<blockquote>`). Equivalent to `<Blockquote>` / `blockquote()`.
+         * @example `<blockquote expandable>Quoted text</blockquote>`
+         */
         blockquote: NativeBlockquoteTagProps;
 
-        /** Line break (`<br>`) */
+        /**
+         * Line break (`<br>`). Equivalent to `<Br>` / `br()`.
+         * @example `<br count={2} />`
+         */
         br: NativeBrTagProps;
     }
 }

@@ -18,7 +18,7 @@
 
 ## Зачем нужен `@teleframe/view/rich`?
 
-В Telegram Rich Messages появились структурированные блоки (заголовки, таблицы с `colspan`/`rowspan`, раскрывающиеся `<details>`, LaTeX-формулы, медиа-коллажи, карты, ряды встроенных кнопок и потоковые черновики `<tg-thinking>`), а вместе с ними — жёсткие лимиты и правила вложенности.
+В Telegram Rich Messages появились структурированные блоки (заголовки, таблицы с `colspan`/`rowspan`, раскрывающиеся `<details>`, LaTeX-формулы, медиа-коллажи, карты, ряды встроенных кнопок и потоковые черновики `<tg-thinking>`) со своими лимитами и правилами вложенности.
 
 `@teleframe/view/rich` компилирует дерево за один проход через **Rich IR**:
 
@@ -107,6 +107,45 @@ const { html } = renderHtml(
 | **Кнопки и черновики** | `ButtonRow`, `Button`, `Thinking`                                                                                                | `buttonRow`, `button`, `thinking`                                                                                                                                            | `<tg-button-row>`/`<button-row>`, `<tg-button>`/`<button>`, `<tg-thinking>`/`<thinking>`                                                                                                                     |
 | **Таблицы**            | `Table`, `Tr`, `Th`, `Td`, `Caption`                                                                                             | `table`, `tr`, `th`, `td`, `caption`                                                                                                                                         | `<table>`, `<tr>`, `<th>`, `<td>`, `<caption>`                                                                                                                                                               |
 | **Расширенные**        | `Details`, `Summary`, `Math`, `MathBlock`, `Collage`, `Slideshow`, `Map`, `Anchor`, `Reference`                                  | `details`, `summary`, `math`, `mathBlock`, `collage`, `slideshow`, `map`, `anchor`, `reference`                                                                              | `<details>`, `<summary>`, `<tg-math>`/`<math>`, `<tg-math-block>`/`<math-block>`, `<tg-collage>`/`<collage>`, `<tg-slideshow>`/`<slideshow>`, `<tg-map>`/`<map>`, `<a name>`, `<tg-reference>`/`<reference>` |
+
+### Сопоставление тегов Telegram (`tg-*`), коротких алиасов и компонентов
+
+Для каждого тега `tg-*` в JSX доступен короткий intrinsic-алиас без префикса `tg-`:
+
+| Тег Telegram      | Короткий алиас в JSX | Компонент     | Функция        |
+| :---------------- | :------------------- | :------------ | :------------- |
+| `<tg-button-row>` | `<button-row>`       | `<ButtonRow>` | `buttonRow()`  |
+| `<tg-button>`     | `<button>`           | `<Button>`    | `button()`     |
+| `<tg-thinking>`   | `<thinking>`         | `<Thinking>`  | `thinking()`   |
+| `<tg-spoiler>`    | `<spoiler>`          | `<Spoiler>`   | `spoiler()`    |
+| `<tg-emoji>`      | `<emoji>`            | `<Emoji>`     | `emoji()`      |
+| `<tg-time>`       | `<time>`             | `<Time>`      | `time()`       |
+| `<tg-voice>`      | `<voice>`            | `<Voice>`     | `voice()`      |
+| `<tg-animation>`  | `<animation>`        | `<Animation>` | `animation()`  |
+| `<tg-document>`   | `<document>`         | `<Document>`  | `tgDocument()` |
+| `<tg-math>`       | `<math>`             | `<Math>`      | `math()`       |
+| `<tg-math-block>` | `<math-block>`       | `<MathBlock>` | `mathBlock()`  |
+| `<tg-collage>`    | `<collage>`          | `<Collage>`   | `collage()`    |
+| `<tg-slideshow>`  | `<slideshow>`        | `<Slideshow>` | `slideshow()`  |
+| `<tg-map>`        | `<map>`              | `<Map>`       | `map()`        |
+| `<tg-reference>`  | `<reference>`        | `<Reference>` | `reference()`  |
+
+```tsx
+// 1. JSX-компоненты
+<ButtonRow align="center">
+    <Button type="callback_data" data="ok" style="success">Подтвердить</Button>
+</ButtonRow>
+
+// 2. Теги Telegram (tg-*)
+<tg-button-row align="center">
+    <tg-button type="callback_data" data="ok" style="success">Подтвердить</tg-button>
+</tg-button-row>
+
+// 3. Короткие intrinsic-алиасы без tg-
+<button-row align="center">
+    <button type="callback_data" data="ok" style="success">Подтвердить</button>
+</button-row>
+```
 
 ---
 

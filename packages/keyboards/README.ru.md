@@ -5,7 +5,7 @@
 Декларативный JSX/TSX и функциональный движок клавиатур для Telegram: **Inline-клавиатуры** (`InlineKeyboardMarkup`) и **Reply-клавиатуры** (`ReplyKeyboardMarkup`, `ReplyKeyboardRemove`, `ForceReply`), без внешних runtime-зависимостей.
 
 > [!NOTE]
-> Этот модуль — следующий в [Дорожной карте](../../ROADMAP.ru.md) после `@teleframe/view/rich`.
+> Следующий модуль в [Дорожной карте](../../ROADMAP.ru.md) после `@teleframe/view/rich`.
 
 ---
 
@@ -30,7 +30,7 @@
 
 ### 2. Сеточный `<InlineKeyboard>` по умолчанию и `<Button span={n}>`
 
-`<InlineKeyboard>` работает как адаптивная сетка по умолчанию — без лишнего тега `<Grid>`. Атрибуты `columns` и `maxCharsPerRow` передаются прямо в `<InlineKeyboard>`, а растягивание кнопок задаётся через `span` у `<Button>`:
+`<InlineKeyboard>` работает как адаптивная сетка по умолчанию, без лишнего тега `<Grid>`. Атрибуты `columns` и `maxCharsPerRow` передаются прямо в `<InlineKeyboard>`, а растягивание кнопок задаётся через `span` у `<Button>`:
 
 ```tsx
 /** @jsxImportSource @teleframe/view/keyboards */
@@ -51,7 +51,7 @@ const markup = renderInline(
 ```
 
 - Автоматический перенос строк по `columns` или по суммарной длине текста `maxCharsPerRow` (удобно при локализации на разные языки).
-- Поддержка `span={n}` у `<Button>` для растягивания ключевых кнопок на несколько колонок или весь ряд (а при необходимости явного разрыва доступен `<Row>`).
+- Поддержка `span={n}` у `<Button>` для растягивания кнопок на несколько колонок или весь ряд (а при необходимости явного разрыва доступен `<Row>`).
 
 ### 3. Типизированные контракты `callback_data` (`defineCallback`)
 

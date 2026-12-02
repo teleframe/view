@@ -11,6 +11,19 @@ import { isPropsObject } from '../shared';
  * Collapsible disclosure block (`<details>`).
  * Accepts an optional `<Summary>` child or `summary` prop, emitted first in HTML.
  *
+ * @example
+ * ```tsx
+ * <Details open>
+ *     <Summary>Build Output</Summary>
+ *     <P>Compiled 14 modules in 420 ms.</P>
+ * </Details>
+ *
+ * // Or via summary prop:
+ * <Details summary="Build Output">
+ *     <P>Compiled 14 modules in 420 ms.</P>
+ * </Details>
+ * ```
+ *
  * @param props - `open` state, optional `summary`, and nested block children
  * @returns Teleframe element representing `<details>`
  */

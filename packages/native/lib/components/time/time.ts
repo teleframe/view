@@ -11,6 +11,13 @@ import type { NativeTimeProps } from './types';
 /**
  * Formatted Date & Time component for Telegram Bot API 9.0 `<tg-time>`.
  * Supports both JSX `<Time date={d} />` and functional `time(new Date(), 'relative')`.
+ *
+ * @example
+ * ```tsx
+ * <Time date={new Date()} format="r" />
+ * <Time unix={1718000000} shortDate shortTime locale="en-US">Jun 10</Time>
+ * time(new Date(), 'wDt')
+ * ```
  */
 export function Time(props: NativeTimeProps): TelegramNativeElement;
 /**

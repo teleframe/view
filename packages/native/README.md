@@ -27,7 +27,7 @@
     - [Path 3: Mixed Files in Web Apps (Per-file Pragma)](#path-3-mixed-files-per-file-pragma)
     - [Path 4: Zero-JSX Functional Builder API (Vanilla TS/JS)](#path-4-zero-jsx-functional-builder-api-vanilla-tsjs)
     - [💡 Best Practice: Mixing Lowercase Helpers inside JSX](#-best-practice-mixing-lowercase-helpers-inside-jsx)
-- [Comprehensive Component & Function Reference](#comprehensive-component--function-reference)
+- [Component & Function Reference](#component--function-reference)
     - [1. Typography & Inline Styles](#1-typography--inline-styles)
     - [2. Layout, Spacing & Dividers](#2-layout-spacing--dividers)
     - [3. Lists & Data Iteration](#3-lists--data-iteration)
@@ -204,7 +204,7 @@ const screen = (
 
 ---
 
-## Comprehensive Component & Function Reference
+## Component & Function Reference
 
 All components support:
 
@@ -328,6 +328,38 @@ import { RawHtml } from '@teleframe/view/native';
 
 ---
 
+### Telegram Tag, Intrinsic JSX & Component Mapping
+
+Every formatting primitive can be written as a Telegram HTML intrinsic tag, a JSX alias, a PascalCase component, or a lowercase function call:
+
+| Telegram HTML                       | Intrinsic JSX (and aliases)                 | JSX Component          | Function                   |
+| :---------------------------------- | :------------------------------------------ | :--------------------- | :------------------------- |
+| `<b>` / `<strong>`                  | `<b>`, `<strong>`                           | `<Bold>`               | `bold()`, `b()`            |
+| `<i>` / `<em>`                      | `<i>`, `<em>`                               | `<Italic>`             | `italic()`, `i()`          |
+| `<u>` / `<ins>`                     | `<u>`, `<ins>`                              | `<Underline>`          | `underline()`, `u()`       |
+| `<s>` / `<strike>` / `<del>`        | `<s>`, `<strike>`, `<del>`                  | `<Strike>`             | `strike()`, `s()`, `del()` |
+| `<tg-spoiler>`                      | `<tg-spoiler>`, `<span class="tg-spoiler">` | `<Spoiler>`            | `spoiler()`                |
+| `<a href="...">`                    | `<a href="...">`                            | `<Link>`               | `link()`, `a()`            |
+| `<a href="tg://user?id=...">`       | `<user id={...}>`                           | `<User>`               | `user()`                   |
+| `<tg-emoji emoji-id="...">`         | `<tg-emoji emoji-id="...">`                 | `<Emoji>`              | `emoji()`                  |
+| `<tg-time unix="..." format="...">` | `<tg-time unix={...} format="...">`         | `<Time>`               | `time()`                   |
+| `<code>`                            | `<code>`, `<mono>`                          | `<Code>`, `<Mono>`     | `code()`, `mono()`         |
+| `<pre><code class="language-...">`  | `<pre>`, `<codeblock language="...">`       | `<Pre>`, `<CodeBlock>` | `pre()`, `codeblock()`     |
+| `<blockquote>`                      | `<blockquote>`                              | `<Blockquote>`         | `blockquote()`             |
+
+```tsx
+// 1. JSX components
+<><Bold>Order #42</Bold> — <Italic>confirmed</Italic></>
+
+// 2. Intrinsic HTML tags
+<><strong>Order #42</strong> — <em>confirmed</em></>
+
+// 3. Functional helpers (no JSX)
+[bold('Order #42'), ' — ', italic('confirmed')]
+```
+
+---
+
 ## Strict Telegram Rules: What is ALLOWED vs What is FORBIDDEN
 
 Telegram Bot API enforces formatting rules. The package validates supported component nesting during rendering; length checks are opt-in, and `RawHtml` contents bypass structural validation.
@@ -402,7 +434,7 @@ Telegram Bot API enforces strict character count limits:
 > This means that:
 >
 > - HTML tags (`<b>`, `</b>`, `<pre>`, `<blockquote expandable>`, etc.) **do not consume** message length limits.
-> - Link URLs (e.g. `<a href="https://example.com/very/long/url">label</a>`) **do not consume** message length limits — only the label text counts!
+> - Link URLs (e.g. `<a href="https://example.com/very/long/url">label</a>`) **do not consume** message length limits; only the label text counts!
 > - HTML entity escapes (e.g. `&amp;`) count as **1 character** (`&`), not 5!
 >
 > When you pass `validate: 'message'` or `validate: 'caption'` to `renderToString()` or `render()`, the package checks the resulting text length. HTML mode uses a lightweight tag/entity stripper for this calculation, not a full HTML parser. Use `RawHtml` only for trusted, well-formed Telegram HTML.

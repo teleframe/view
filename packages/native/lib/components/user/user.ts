@@ -10,6 +10,12 @@ import type { NativeUserProps } from './types';
 /**
  * User mention component rendering `<user id="...">`.
  * Supports both JSX usage `<User id={123}>Name</User>` and functional usage `user(123, 'Name')`.
+ *
+ * @example
+ * ```tsx
+ * <User id={123456789}>Alice</User>
+ * user(123456789, 'Alice')
+ * ```
  */
 export function User(props: NativeUserProps): TelegramNativeElement;
 /**

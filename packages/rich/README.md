@@ -108,6 +108,45 @@ const { html } = renderHtml(
 | **Tables**           | `Table`, `Tr`, `Th`, `Td`, `Caption`                                                                                             | `table`, `tr`, `th`, `td`, `caption`                                                                                                                                         | `<table>`, `<tr>`, `<th>`, `<td>`, `<caption>`                                                                                       |
 | **Advanced**         | `Details`, `Summary`, `Math`, `MathBlock`, `Collage`, `Slideshow`, `Map`, `Anchor`, `Reference`                                  | `details`, `summary`, `math`, `mathBlock`, `collage`, `slideshow`, `map`, `anchor`, `reference`                                                                              | `<details>`, `<summary>`, `<tg-math>`, `<tg-math-block>`, `<tg-collage>`, `<tg-slideshow>`, `<tg-map>`, `<a name>`, `<tg-reference>` |
 
+### Telegram `tg-*` Tags vs. Intrinsic JSX Aliases & Components
+
+Every `tg-*` tag in Rich Messages also has a short unprefixed intrinsic alias in JSX:
+
+| Telegram Tag      | Intrinsic JSX Alias | JSX Component | Function       |
+| :---------------- | :------------------ | :------------ | :------------- |
+| `<tg-button-row>` | `<button-row>`      | `<ButtonRow>` | `buttonRow()`  |
+| `<tg-button>`     | `<button>`          | `<Button>`    | `button()`     |
+| `<tg-thinking>`   | `<thinking>`        | `<Thinking>`  | `thinking()`   |
+| `<tg-spoiler>`    | `<spoiler>`         | `<Spoiler>`   | `spoiler()`    |
+| `<tg-emoji>`      | `<emoji>`           | `<Emoji>`     | `emoji()`      |
+| `<tg-time>`       | `<time>`            | `<Time>`      | `time()`       |
+| `<tg-voice>`      | `<voice>`           | `<Voice>`     | `voice()`      |
+| `<tg-animation>`  | `<animation>`       | `<Animation>` | `animation()`  |
+| `<tg-document>`   | `<document>`        | `<Document>`  | `tgDocument()` |
+| `<tg-math>`       | `<math>`            | `<Math>`      | `math()`       |
+| `<tg-math-block>` | `<math-block>`      | `<MathBlock>` | `mathBlock()`  |
+| `<tg-collage>`    | `<collage>`         | `<Collage>`   | `collage()`    |
+| `<tg-slideshow>`  | `<slideshow>`       | `<Slideshow>` | `slideshow()`  |
+| `<tg-map>`        | `<map>`             | `<Map>`       | `map()`        |
+| `<tg-reference>`  | `<reference>`       | `<Reference>` | `reference()`  |
+
+```tsx
+// 1. JSX components
+<ButtonRow align="center">
+    <Button type="callback_data" data="ok" style="success">Confirm</Button>
+</ButtonRow>
+
+// 2. Telegram tg-* intrinsic tags
+<tg-button-row align="center">
+    <tg-button type="callback_data" data="ok" style="success">Confirm</tg-button>
+</tg-button-row>
+
+// 3. Short unprefixed intrinsic aliases
+<button-row align="center">
+    <button type="callback_data" data="ok" style="success">Confirm</button>
+</button-row>
+```
+
 ---
 
 ## Limits & Validation

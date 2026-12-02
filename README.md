@@ -1,6 +1,6 @@
 # Teleframe View
 
-🌐 **English** | [Русский](./README.ru.md)
+**English** | [Русский](./README.ru.md)
 
 [![npm version](https://img.shields.io/npm/v/@teleframe/view.svg)](https://www.npmjs.com/package/@teleframe/view)
 [![JSR](https://jsr.io/badges/@teleframe/view)](https://jsr.io/@teleframe/view)
@@ -8,26 +8,26 @@
 [![Bun](https://img.shields.io/badge/Bun-1.4+-black.svg)](https://bun.sh)
 [![Tests](https://img.shields.io/badge/Tests-Passing-brightgreen.svg)](https://github.com/teleframe/view)
 
-Declarative JSX/TSX and zero-JSX markup engine for Telegram bots. Write messages as components, and compile them into Telegram Bot API `MessageEntity[]`, sanitized HTML, or structured **Rich Messages** (`InputRichMessage` / Rich HTML) with zero external runtime dependencies.
+JSX/TSX and functional markup engine for Telegram bots. Write messages as components and compile them into Telegram Bot API `MessageEntity[]`, sanitized HTML, or **Rich Messages** (`InputRichMessage` / Rich HTML) with zero runtime dependencies.
 
 ---
 
 ## Why `@teleframe/view`?
 
-Formatting Telegram messages by hand breaks easily:
+Formatting Telegram messages by hand breaks on edge cases:
 
-- **UTF-16 offset bugs:** Telegram counts `MessageEntity` offsets in UTF-16 code units, so emojis and non-BMP characters shift manual slices.
-- **HTML parse crashes:** Unescaped `<`, `>`, or `&` in user data triggers `400 Bad Request: can't parse entities`.
-- **Silent limit failures:** Telegram rejects messages over 4,096 UTF-16 chars (or 32,768 UTF-8 bytes / 500 blocks / 20 table columns in Rich Messages) and invalid tag nesting.
+- **UTF-16 offset bugs:** Telegram counts `MessageEntity` offsets in UTF-16 code units, so emojis and non-BMP characters shift manual string slices.
+- **HTML parse errors:** Unescaped `<`, `>`, or `&` in user data triggers `400 Bad Request: can't parse entities`.
+- **Silent limit rejections:** Telegram rejects messages over 4,096 UTF-16 characters (or 32,768 UTF-8 bytes, 500 blocks, and 20 table columns in Rich Messages) and invalid tag nesting.
 
-`@teleframe/view` solves this locally before any network request:
+`@teleframe/view` checks these constraints locally before any network request:
 
-1. **Two focused engines in one package:**
-    - **`@teleframe/view` / `@teleframe/view/native`** — classic `sendMessage` (`MessageEntity[]` and Telegram HTML).
-    - **`@teleframe/view/rich`** — Bot API 10.1/10.2 **Rich Messages** (`sendRichMessage`, `sendRichMessageDraft`: headings, tables, collages, math, buttons, collapsible details, streaming `<Thinking>` drafts).
-2. **JSX, intrinsic tags, or plain functions:** Use `<Bold>`, `<b>`, or `bold(...)`—and mix them freely.
-3. **Pre-flight validation & escaping:** All text, attributes, and URL schemes (`http:`, `https:`, `tg:`, `mailto:`, `tel:`) are checked locally.
-4. **Zero runtime dependencies:** Works in Bun, Node.js, and Deno.
+1. **Two engines in one package:**
+    - `@teleframe/view` / `@teleframe/view/native`: classic `sendMessage` (`MessageEntity[]` and Telegram HTML).
+    - `@teleframe/view/rich`: Bot API 10.1/10.2 **Rich Messages** (`sendRichMessage`, `sendRichMessageDraft`: headings, tables, collages, math, buttons, collapsible details, and streaming `<Thinking>` drafts).
+2. **JSX, intrinsic tags, or plain functions:** Use `<Bold>`, `<b>`, or `bold(...)`, and mix them freely.
+3. **Pre-flight validation and escaping:** Text, attributes, and URL schemes (`http:`, `https:`, `tg:`, `mailto:`, `tel:`) are validated locally.
+4. **Zero runtime dependencies:** Runs on Bun, Node.js, and Deno.
 
 ---
 
@@ -40,7 +40,7 @@ Formatting Telegram messages by hand breaks easily:
 | **`keyboards`** | `@teleframe/view/keyboards`                   | 🚧 _Planned:_ Declarative Inline & Reply keyboards with auto-grid & typed actions | [Keyboards Docs](./packages/keyboards/README.md) |
 | **`widgets`**   | `@teleframe/view/widgets`                     | 🚧 _Planned:_ Interactive Bot API 10.4 HTML Widgets (`<= 4096B deflate`)          | [Widgets Docs](./packages/widgets/README.md)     |
 
-See the full [ROADMAP.md](./ROADMAP.md) for upcoming modules (`keyboards`, `widgets`).
+See [ROADMAP.md](./ROADMAP.md) for upcoming modules (`keyboards`, `widgets`).
 
 You can also import both side by side without name collisions:
 
