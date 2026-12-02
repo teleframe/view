@@ -10,15 +10,11 @@ import {
     Break,
     Code,
     CodeBlock,
-    Divider,
     Emoji,
-    Hr,
     Italic,
     Link,
     Mono,
     NewLine,
-    P,
-    Paragraph,
     Pre,
     Spoiler,
     Strike,
@@ -101,29 +97,5 @@ describe('Typography Components', () => {
         expect(renderToString(<Br />)).toBe('\n');
         expect(renderToString(<Break count={2} />)).toBe('\n\n');
         expect(renderToString(<NewLine lines={3} />)).toBe('\n\n\n');
-    });
-
-    test('Divider and Hr components', () => {
-        expect(renderToString(<Divider />)).toBe('\n————————————————————\n');
-        expect(renderToString(<Hr char="=" length={5} before={0} after={1} />)).toBe('=====\n');
-    });
-
-    test('Paragraph and P components', () => {
-        expect(renderToString(<Paragraph>First paragraph</Paragraph>)).toBe('First paragraph\n\n');
-        expect(renderToString(<P>Shorthand paragraph</P>)).toBe('Shorthand paragraph\n\n');
-        expect(renderToString(<Paragraph spacing={1}>Single newline</Paragraph>)).toBe(
-            'Single newline\n',
-        );
-        expect(renderToString(<Paragraph lines={3}>Triple newline</Paragraph>)).toBe(
-            'Triple newline\n\n\n',
-        );
-        expect(
-            renderToString(
-                <Paragraph before={1} after={1}>
-                    Padded paragraph
-                </Paragraph>,
-            ),
-        ).toBe('\nPadded paragraph\n');
-        expect(renderToString(<Paragraph after={0}>No trailing</Paragraph>)).toBe('No trailing');
     });
 });

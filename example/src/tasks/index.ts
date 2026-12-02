@@ -4,3 +4,5 @@
  */
 
 export * from './progress-live';
+export * from './rich-delivery';
+export * from './rich-draft-stream';

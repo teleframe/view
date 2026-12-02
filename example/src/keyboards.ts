@@ -27,10 +27,32 @@ export const getMenuKeyboard = (): InlineKeyboard => {
         .text('👤 User Profile', 'page_profile')
         .row()
         .text('⏳ Live Progress', 'page_live_progress')
-        .text('📖 Manifesto', 'page_manifesto')
+        .text('💎 Rich Messages', 'rich_overview')
         .row()
+        .text('📖 Manifesto', 'page_manifesto')
         .text('🔄 Refresh', 'page_refresh')
+        .row()
         .text('🏠 Home Hub', 'page_home');
+};
+
+/**
+ * Constructs the interactive navigation keyboard for Rich Messages demos.
+ */
+export const getRichMenuKeyboard = (): InlineKeyboard => {
+    return new InlineKeyboard()
+        .text('💎 Overview', 'rich_overview')
+        .text('📊 Tables & Details', 'rich_tables')
+        .row()
+        .text('🖼️ Media, Math & Map', 'rich_media_math')
+        .text('🎛️ Rich Buttons Lab', 'rich_buttons_hub')
+        .row()
+        .text('🧭 Interactive Wizard', 'rich_wizard')
+        .text('🤖 Streaming Draft', 'rich_draft_start')
+        .row()
+        .text('⚡ Zero-JSX Rich', 'rich_functional')
+        .text('🔍 IR Inspector', 'rich_inspect_payload')
+        .row()
+        .text('🏠 Native Home Hub', 'page_home');
 };
 
 /**

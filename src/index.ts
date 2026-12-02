@@ -1,24 +1,16 @@
 /**
  * @fileoverview Root entrypoint for @teleframe/view
- * Re-exports the native Telegram Bot API formatting engine.
+ * Re-exports the native Telegram Bot API formatting engine and Native/Rich namespaces.
  * @module @teleframe/view
  */
 
 import * as native from '../packages/native/lib';
+import * as rich from '../packages/rich/lib';
 
 /**
- * Namespaced export for Native Bot API formatting engine.
- * Allows collision-free usage across multi-package setups:
- *
- * @example
- * ```tsx
- * import { Native } from '@teleframe/view';
- *
- * const screen = <Native.Bold>Hello</Native.Bold>;
- * const { text, entities } = Native.render(screen);
- * ```
+ * Namespaced exports for Native and Rich Bot API formatting engines.
  */
-export { native, native as Native };
+export { native, native as Native, rich, rich as Rich };
 
-// Direct flat re-exports for convenience and quick start
+// Direct flat re-exports of Native for backward compatibility
 export * from '../packages/native/lib';

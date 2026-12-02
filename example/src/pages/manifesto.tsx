@@ -3,16 +3,7 @@
  * @module example/src/pages/manifesto
  */
 
-import {
-    Blockquote,
-    Bold,
-    Br,
-    Code,
-    Link,
-    P,
-    Paragraph,
-    renderToString,
-} from '@teleframe/view/native';
+import { Blockquote, Bold, Br, Code, Link, renderToString } from '@teleframe/view/native';
 
 /**
  * Manifesto page component explaining the core philosophy, the evolution from tg-widgets,
@@ -22,15 +13,11 @@ export const ManifestoPage = () => {
     return (
         <>
             {/* Header */}
-            <Paragraph>
-                <Bold>📖 Manifesto: «A Message is a Page»</Bold>
-            </Paragraph>
-
-            <P>
-                Author: <Link href="https://github.com/naylour">Naylour</Link> (Telegram:{' '}
-                <Link href="https://t.me/naylour">@naylour</Link>)
-            </P>
-
+            <Bold>📖 Manifesto: «A Message is a Page»</Bold>
+            <Br count={2} />
+            Author: <Link href="https://github.com/naylour">Naylour</Link> (Telegram:{' '}
+            <Link href="https://t.me/naylour">@naylour</Link>)
+            <Br count={2} />
             {/* Core philosophy quote */}
             <Blockquote expandable>
                 <Bold>Where did the concept come from?</Bold>
@@ -46,7 +33,6 @@ export const ManifestoPage = () => {
                 familiar, type-safe JSX/TSX.
             </Blockquote>
             <Br count={2} />
-
             {/* Why JSX */}
             <Blockquote expandable>
                 <Bold>Why JSX instead of Svelte or Astro?</Bold>
@@ -57,7 +43,6 @@ export const ManifestoPage = () => {
                 bloated runtime dependencies.
             </Blockquote>
             <Br count={2} />
-
             {/* Documentation link */}
             <Link href="https://github.com/teleframe/view/blob/main/PHILOSOPHY.md">
                 Read the full philosophy in PHILOSOPHY.md

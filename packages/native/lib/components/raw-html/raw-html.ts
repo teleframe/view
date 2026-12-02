@@ -3,10 +3,11 @@
  * @module @teleframe/view/native/components/raw-html/raw-html
  */
 
+import { RAW_HTML_TYPE } from '@core';
 import type { TelegramNativeElement } from '../../tags/base';
 import type { NativeRawHtmlProps } from './types';
 
-export const RAW_HTML_TYPE = 'telegram:raw_html';
+export { RAW_HTML_TYPE };
 
 /**
  * Explicit escape hatch for pre-sanitized or author-provided raw HTML.

@@ -3,14 +3,16 @@
  * @module example/smoke/runner
  */
 
-import { bot } from '../bot';
 import { render, renderToString } from '@teleframe/view/native';
+import type { InputRichMessage, RichHtmlResult } from '@teleframe/view/rich';
+import { bot } from '../bot';
+import { sendRawRichMessage, sendRawRichMessageDraft } from '../tasks/rich-delivery';
 
 export const TARGET_CHAT_ID = 2202303388;
 
 export interface TestReport {
     name: string;
-    mode: 'HTML' | 'ENTITIES';
+    mode: 'HTML' | 'ENTITIES' | 'RICH' | 'RICH_DRAFT';
     messageId?: number;
     success: boolean;
     error?: string;
@@ -66,5 +68,62 @@ export async function sendEntityTest(name: string, jsxTree: any): Promise<void> 
             error: err.description || err.message,
         });
         console.error(`✗ [ENTITIES] ${name} -> ERROR:`, err.description || err.message);
+    }
+}
+
+export async function sendRichTest(
+    name: string,
+    blocksMsg: InputRichMessage,
+    _htmlResult?: RichHtmlResult,
+): Promise<void> {
+    try {
+        const res = (await sendRawRichMessage(bot.api, TARGET_CHAT_ID, blocksMsg)) as {
+            message_id?: number;
+        };
+        const blockCount = blocksMsg.blocks?.length ?? 0;
+        reports.push({
+            name,
+            mode: 'RICH',
+            messageId: res?.message_id,
+            success: true,
+            entitiesCount: blockCount,
+        });
+        console.log(
+            `✓ [RICH] ${name} -> msg_id: ${res?.message_id ?? 'ok'} (blocks: ${blockCount})`,
+        );
+    } catch (err: any) {
+        reports.push({
+            name,
+            mode: 'RICH',
+            success: false,
+            error: err.description || err.message,
+        });
+        console.error(`✗ [RICH] ${name} -> ERROR:`, err.description || err.message);
+    }
+}
+
+export async function sendRichDraftTest(
+    name: string,
+    draftId: number,
+    blocksMsg: InputRichMessage,
+): Promise<void> {
+    try {
+        await sendRawRichMessageDraft(bot.api, TARGET_CHAT_ID, draftId, blocksMsg);
+        const blockCount = blocksMsg.blocks?.length ?? 0;
+        reports.push({
+            name,
+            mode: 'RICH_DRAFT',
+            success: true,
+            entitiesCount: blockCount,
+        });
+        console.log(`✓ [RICH_DRAFT] ${name} -> ok (blocks: ${blockCount})`);
+    } catch (err: any) {
+        reports.push({
+            name,
+            mode: 'RICH_DRAFT',
+            success: false,
+            error: err.description || err.message,
+        });
+        console.error(`✗ [RICH_DRAFT] ${name} -> ERROR:`, err.description || err.message);
     }
 }

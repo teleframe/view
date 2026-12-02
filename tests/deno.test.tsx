@@ -19,15 +19,7 @@ if (typeof Deno !== 'undefined') {
         CodeBlock,
         Pre,
         Br,
-        Divider,
-        Paragraph,
-        Ul,
-        Ol,
-        Li,
-        Show,
-        Each,
         RawHtml,
-        ProgressBar,
         Time,
         renderToString,
         render,
@@ -95,32 +87,6 @@ if (typeof Deno !== 'undefined') {
         const block = renderToString(<CodeBlock language="typescript">const x = 42;</CodeBlock>);
         if (block !== '<pre><code class="language-typescript">const x = 42;</code></pre>') {
             throw new Error(`CodeBlock failed: ${block}`);
-        }
-    });
-
-    Deno.test('Deno: control flow components (Show, Each)', () => {
-        const visible = renderToString(
-            <Show when={true} fallback="Hidden">
-                Visible
-            </Show>,
-        );
-        if (visible !== 'Visible') throw new Error('Show when=true failed');
-
-        const hidden = renderToString(
-            <Show when={false} fallback="Fallback">
-                Visible
-            </Show>,
-        );
-        if (hidden !== 'Fallback') throw new Error('Show when=false failed');
-
-        const items = ['Deno', 'Bun', 'Node'];
-        const list = renderToString(
-            <Each items={items} as="ul" marker="• ">
-                {(item: string) => item}
-            </Each>,
-        );
-        if (list !== '• Deno\n• Bun\n• Node\n') {
-            throw new Error(`Each / List failed: ${list}`);
         }
     });
 

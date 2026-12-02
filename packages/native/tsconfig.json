@@ -3,6 +3,8 @@
     "extends": "../../tsconfig.json",
     "compilerOptions": {
         "paths": {
+            "@core": ["../core/lib/index.ts"],
+            "@core/*": ["../core/lib/*"],
             "@native": ["./lib/index.ts"],
             "@native/*": ["./lib/*"],
             "@components": ["./lib/components/index.ts"],

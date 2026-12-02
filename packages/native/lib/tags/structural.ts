@@ -3,13 +3,7 @@
  * @module @teleframe/view/native/tags/structural
  */
 
-import type {
-    BaseNativeTagProps,
-    CodeChildren,
-    EmojiChildren,
-    NativeChildren,
-    TimeChildren,
-} from './base';
+import type { CodeChildren, EmojiChildren, NativeChildren, TimeChildren } from './base';
 import type { Language } from './languages';
 import type { TimeFormat } from './time';
 
@@ -75,24 +69,4 @@ export interface NativeBrTagProps {
     count?: number;
     lines?: number;
     as?: 'newline' | 'br';
-}
-
-export interface NativeHrTagProps {
-    char?: string;
-    length?: number;
-    before?: number;
-    after?: number;
-}
-
-export interface NativeLiTagProps extends BaseNativeTagProps {
-    marker?: string;
-    indent?: number;
-}
-
-export interface NativeParagraphTagProps extends BaseNativeTagProps {
-    spacing?: number;
-    lines?: number;
-    count?: number;
-    after?: number;
-    before?: number;
 }

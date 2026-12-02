@@ -7,8 +7,24 @@ import type { Context } from 'grammy';
 import { bot } from './bot';
 import { registerCallbacks } from './callbacks';
 import { env } from './env';
-import { getMenuKeyboard } from './keyboards';
+import { getMenuKeyboard, getRichMenuKeyboard } from './keyboards';
 import {
+    DEFAULT_RICH_BUTTONS_STATE,
+    DEFAULT_RICH_WIZARD_STATE,
+    compileRichButtonsBlocks,
+    compileRichButtonsHtml,
+    compileRichFunctionalBlocks,
+    compileRichFunctionalHtml,
+    compileRichInspectorBlocks,
+    compileRichInspectorHtml,
+    compileRichMediaMathBlocks,
+    compileRichMediaMathHtml,
+    compileRichOverviewBlocks,
+    compileRichOverviewHtml,
+    compileRichTablesBlocks,
+    compileRichTablesHtml,
+    compileRichWizardBlocks,
+    compileRichWizardHtml,
     renderCodePage,
     renderDatesPage,
     renderEntitiesPage,
@@ -22,7 +38,7 @@ import {
     renderTypographyPage,
     renderWidgetsPage,
 } from './pages';
-import { startLiveProgressTask } from './tasks';
+import { deliverRichMessage, runRichDraftStream, startLiveProgressTask } from './tasks';
 import { TOPIC_SPECS, ensureForumTopics, renameTopic } from './topics';
 import type { ChatForumTopics, TopicCategory } from './topics/types';
 
@@ -48,7 +64,12 @@ const initializeNewTopics = async (
         await ctx.api.sendMessage(chatId, html, {
             message_thread_id: topic.threadId,
             parse_mode: 'HTML',
-            reply_markup: category === 'native' ? getMenuKeyboard() : undefined,
+            reply_markup:
+                category === 'native'
+                    ? getMenuKeyboard()
+                    : category === 'rich-text'
+                      ? getRichMenuKeyboard()
+                      : undefined,
         });
     }
 };
@@ -164,6 +185,71 @@ bot.command('manifesto', async (ctx) => {
     });
 });
 
+bot.command(['rich', 'rich_overview'], async (ctx) => {
+    const firstName = ctx.from?.first_name ?? 'Explorer';
+    await deliverRichMessage(
+        ctx,
+        compileRichOverviewBlocks({ firstName }),
+        compileRichOverviewHtml({ firstName }),
+        { title: 'Rich Messages Overview' },
+    );
+});
+
+bot.command('rich_tables', async (ctx) => {
+    await deliverRichMessage(ctx, compileRichTablesBlocks(), compileRichTablesHtml(), {
+        title: 'Rich Tables, Details & Footnotes',
+    });
+});
+
+bot.command(['rich_media', 'rich_math'], async (ctx) => {
+    await deliverRichMessage(ctx, compileRichMediaMathBlocks(), compileRichMediaMathHtml(), {
+        title: 'Rich Media, LaTeX Math & Map',
+    });
+});
+
+bot.command('rich_buttons', async (ctx) => {
+    await deliverRichMessage(
+        ctx,
+        compileRichButtonsBlocks(DEFAULT_RICH_BUTTONS_STATE),
+        compileRichButtonsHtml(DEFAULT_RICH_BUTTONS_STATE),
+        { title: 'Rich Buttons & Interaction Lab' },
+    );
+});
+
+bot.command('rich_wizard', async (ctx) => {
+    await deliverRichMessage(
+        ctx,
+        compileRichWizardBlocks(DEFAULT_RICH_WIZARD_STATE),
+        compileRichWizardHtml(DEFAULT_RICH_WIZARD_STATE),
+        { title: 'Interactive Rich Configurator' },
+    );
+});
+
+bot.command('rich_draft', async (ctx) => {
+    await runRichDraftStream(ctx);
+});
+
+bot.command('rich_functional', async (ctx) => {
+    await deliverRichMessage(ctx, compileRichFunctionalBlocks(), compileRichFunctionalHtml(), {
+        title: 'Zero-JSX Functional Rich Builder',
+    });
+});
+
+bot.command('rich_inspect', async (ctx) => {
+    const props = {
+        target: 'overview' as const,
+        mode: 'blocks' as const,
+        compiledBlocks: compileRichOverviewBlocks(),
+        compiledHtml: compileRichOverviewHtml(),
+    };
+    await deliverRichMessage(
+        ctx,
+        compileRichInspectorBlocks(props),
+        compileRichInspectorHtml(props),
+        { title: 'Rich IR & Payload Inspector' },
+    );
+});
+
 // -----------------------------------------------------------------------------
 // 2. Interactive Navigation Callbacks
 // -----------------------------------------------------------------------------
@@ -175,6 +261,10 @@ registerCallbacks(bot);
 // -----------------------------------------------------------------------------
 
 console.log(`🤖 Starting bot in ${env.isTestEnv ? 'TEST' : 'PRODUCTION'} environment...`);
+
+await bot.api.deleteWebhook({
+    drop_pending_updates: true,
+});
 
 bot.start({
     onStart: (info) => {

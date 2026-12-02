@@ -91,22 +91,6 @@ describe('Intrinsic HTML Tags and Transforms', () => {
         expect(renderToString(<br count={3} as="br" />)).toBe('<br><br><br>');
     });
 
-    test('renders <hr> horizontal rule', () => {
-        expect(renderToString(<hr char="—" length={5} before={1} after={1} />)).toBe('\n—————\n');
-    });
-
-    test('renders virtual <p> tag with auto line breaks', () => {
-        expect(renderToString(<p>Virtual paragraph</p>)).toBe('Virtual paragraph\n\n');
-        expect(renderToString(<p count={1}>Single break</p>)).toBe('Single break\n');
-        expect(
-            renderToString(
-                <p before={2} count={1}>
-                    Two before one after
-                </p>,
-            ),
-        ).toBe('\n\nTwo before one after\n');
-    });
-
     test('renders Fragments properly', () => {
         const el = (
             <>
@@ -129,17 +113,17 @@ describe('Intrinsic HTML Tags and Transforms', () => {
     });
 
     test('seamlessly embeds functional helpers inside JSX trees', () => {
-        const { br, divider, emoji, mono, time, user } = require('../lib');
+        const { br, emoji, mono, time, user } = require('../lib');
         const now = new Date('2025-01-01T00:00:00Z');
 
         const tree = (
-            <p>
+            <>
                 Welcome, {user(12345, 'Alex')}! {emoji('5368324170671202286', '👍')}
                 {br(2)}
                 Since: {time(now, 'relative')}
-                {divider('—', 10)}
+                {'\n——————————\n'}
                 Token: {mono('auth_tok_xyz')}
-            </p>
+            </>
         );
 
         const html = renderToString(tree);

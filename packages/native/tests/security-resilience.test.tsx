@@ -3,17 +3,7 @@
  */
 
 import { describe, expect, test } from 'bun:test';
-import {
-    Br,
-    Divider,
-    Li,
-    List,
-    normalizeInteger,
-    Paragraph,
-    ProgressBar,
-    render,
-    renderToString,
-} from '../lib';
+import { Br, normalizeInteger, render, renderToString } from '../lib';
 
 describe('Integer Parameter Normalization & Resilience', () => {
     test('normalizeInteger handles edge cases and clamps to safe bounds', () => {
@@ -35,77 +25,16 @@ describe('Integer Parameter Normalization & Resilience', () => {
     });
 
     test('resilient against Infinity, NaN, and huge numbers without RangeError', () => {
-        // Divider
-        expect(() => {
-            renderToString(
-                <Divider length={Infinity} before={-10} after={NaN} spacing={100_000} />,
-            );
-            render(<Divider length={Infinity} before={-10} after={NaN} spacing={100_000} />);
-        }).not.toThrow();
-
-        // ProgressBar
-        expect(() => {
-            renderToString(<ProgressBar value={50} total={Infinity} length={Infinity} />);
-            render(<ProgressBar value={50} total={Infinity} length={Infinity} />);
-            renderToString(<ProgressBar value={-10} total={-5} length={-20} />);
-            render(<ProgressBar value={-10} total={-5} length={-20} />);
-        }).not.toThrow();
-
-        // List
-        expect(() => {
-            renderToString(
-                <List spacing={Infinity} indent={-5}>
-                    <Li>Item 1</Li>
-                    <Li>Item 2</Li>
-                </List>,
-            );
-            render(
-                <List spacing={Infinity} indent={-5}>
-                    <Li>Item 1</Li>
-                    <Li>Item 2</Li>
-                </List>,
-            );
-        }).not.toThrow();
-
-        // Paragraph
-        expect(() => {
-            renderToString(
-                <Paragraph count={Infinity} before={-5}>
-                    Text
-                </Paragraph>,
-            );
-            render(
-                <Paragraph count={Infinity} before={-5}>
-                    Text
-                </Paragraph>,
-            );
-        }).not.toThrow();
-
         // Br
         expect(() => {
             renderToString(<Br count={Infinity} />);
             render(<Br count={Infinity} />);
         }).not.toThrow();
 
-        // Virtual elements: <br>, <hr>, <p>, <li>
+        // Intrinsic <br>
         expect(() => {
             renderToString(<br count={Infinity as any} />);
-            renderToString(<hr length={Infinity as any} before={-5 as any} after={NaN as any} />);
-            renderToString(
-                <p count={Infinity as any} before={-5 as any}>
-                    P text
-                </p>,
-            );
-            renderToString(<li indent={Infinity as any}>Li text</li>);
-
             render(<br count={Infinity as any} />);
-            render(<hr length={Infinity as any} before={-5 as any} after={NaN as any} />);
-            render(
-                <p count={Infinity as any} before={-5 as any}>
-                    P text
-                </p>,
-            );
-            render(<li indent={Infinity as any}>Li text</li>);
         }).not.toThrow();
     });
 });

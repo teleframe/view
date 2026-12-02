@@ -8,11 +8,8 @@ import {
     Bold,
     Br,
     Code,
-    Divider,
     Italic,
     Link,
-    P,
-    Paragraph,
     Time,
     renderToString,
 } from '@teleframe/view/native';
@@ -28,14 +25,13 @@ export const DatesPage = () => {
     return (
         <>
             {/* Header */}
-            <Paragraph>
-                <Bold>🕒 Bot API 9.0 Date &amp; Time Formatting</Bold>
-            </Paragraph>
-            <P>
-                Telegram Bot API 9.0 introduces native interactive timestamps rendered by Telegram
-                clients (v11.4+) into the user&apos;s local device time and preferred format.
-            </P>
-            <Divider char="─" length={28} />
+            <Bold>🕒 Bot API 9.0 Date &amp; Time Formatting</Bold>
+            <Br count={2} />
+            Telegram Bot API 9.0 introduces native interactive timestamps rendered by Telegram
+            clients (v11.4+) into the user&apos;s local device time and preferred format.
+            <Br />
+            {'────────────────────────────'}
+            <Br />
             {/* 1. Relative Time Presets */}
             <Bold>1. Relative Countdown &amp; Elapsed Time:</Bold>
             <Br />

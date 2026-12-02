@@ -46,8 +46,8 @@ export const TypographyPage = () => {
             <Br />
             • Full Localized DateTime: <Time date={new Date()} format="full" /> (
             <Code>{'<Time format="full" />'}</Code>)
-            <Br />• Paragraphs: <Code>{'<Paragraph>'}</Code> or <Code>{'<P>'}</Code> (semantic line
-            break separation)
+            <Br />• Line breaks: <Code>{'<Br />'}</Code> or <Code>{'<Br count={2} />'}</Code>{' '}
+            (newline separation)
             <Br count={2} />
             {/* In-place update indicator */}
             <Italic>

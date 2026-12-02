@@ -1,7 +1,7 @@
 {
     "name": "@teleframe/view",
     "version": "0.2.4",
-    "description": "Declarative JSX/TSX view engine for Telegram bots (Native Text, Rich Messages, HTML Widgets, Telegraph)",
+    "description": "Declarative JSX/TSX view engine for Telegram bots (Native Text, Rich Messages, Keyboards, HTML Widgets)",
     "type": "module",
     "main": "./dist/index.js",
     "module": "./dist/index.js",
@@ -34,6 +34,27 @@
             "bun": "./dist/bun/native/jsx-dev-runtime.js",
             "import": "./dist/native/jsx-dev-runtime.js",
             "default": "./dist/native/jsx-dev-runtime.js"
+        },
+        "./rich": {
+            "types": "./dist/rich/index.d.ts",
+            "deno": "./dist/rich/index.js",
+            "bun": "./dist/bun/rich/index.js",
+            "import": "./dist/rich/index.js",
+            "default": "./dist/rich/index.js"
+        },
+        "./rich/jsx-runtime": {
+            "types": "./dist/rich/jsx-runtime.d.ts",
+            "deno": "./dist/rich/jsx-runtime.js",
+            "bun": "./dist/bun/rich/jsx-runtime.js",
+            "import": "./dist/rich/jsx-runtime.js",
+            "default": "./dist/rich/jsx-runtime.js"
+        },
+        "./rich/jsx-dev-runtime": {
+            "types": "./dist/rich/jsx-dev-runtime.d.ts",
+            "deno": "./dist/rich/jsx-dev-runtime.js",
+            "bun": "./dist/bun/rich/jsx-dev-runtime.js",
+            "import": "./dist/rich/jsx-dev-runtime.js",
+            "default": "./dist/rich/jsx-dev-runtime.js"
         },
         "./jsx-runtime": {
             "types": "./dist/jsx-runtime.d.ts",

@@ -1,0 +1,16 @@
+/**
+ * @fileoverview Level-4 section heading component (`<h4>`)
+ * @module @teleframe/view/rich/components/text/h4
+ */
+
+import { createRichTag, type RichTagComponent } from '../shared';
+
+/**
+ * Level-4 section heading (`<h4>`), compiled to `InputRichBlockSectionHeading` (`level: 4`).
+ */
+export const H4: RichTagComponent = createRichTag('h4');
+
+/**
+ * Functional helper for `<H4>`.
+ */
+export const h4: RichTagComponent = H4;

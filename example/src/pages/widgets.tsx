@@ -3,14 +3,19 @@
  * @module examples/native/src/pages/widgets
  */
 
-import { Bold, Br, Divider, Italic, ProgressBar, Show, render } from '@teleframe/view/native';
+import { Bold, Br, Code, Italic, render } from '@teleframe/view/native';
+
+const renderBar = (value: number, total: number, size: number, filled: string, empty: string) => {
+    const ratio = Math.max(0, Math.min(1, value / total));
+    const count = Math.round(ratio * size);
+    return `${filled.repeat(count)}${empty.repeat(size - count)} ${Math.round(ratio * 100)}%`;
+};
 
 /**
  * Progress widgets demonstration component.
- * Demonstrates visual progress bars, dividers, and declarative conditional rendering.
+ * Demonstrates text-based visual progress bars and conditional rendering.
  */
 export const WidgetsPage = () => {
-    // Dynamic system metric values
     const diskUsage = 73;
     const isServerOnline = true;
 
@@ -20,48 +25,38 @@ export const WidgetsPage = () => {
             <Bold>📊 Visual Progress &amp; Control Widgets</Bold>
             <Br />
             <Italic>Native visual components designed for Telegram messages</Italic>
-            <Divider char="─" length={26} />
+            <Br />
+            {'─'.repeat(26)}
+            <Br />
             {/* 1. Progress Bars */}
-            <Bold>1. Visual Progress Bars (ProgressBar):</Bold>
+            <Bold>1. Visual Progress Bars:</Bold>
             <Br />
             Colored Emoji Preset:
             <Br />
-            <ProgressBar value={7} total={10} style="emoji" showPercent showValue />
+            {renderBar(7, 10, 10, '🟩', '⬜')} (7/10)
             <Br count={2} />
             Smooth Fill Bar:
             <Br />
-            <ProgressBar value={diskUsage} total={100} size={15} style="bar" showPercent />
+            {renderBar(diskUsage, 100, 15, '█', '░')}
             <Br count={2} />
             Classic Block Characters with Prefix &amp; Suffix:
             <Br />
-            <ProgressBar
-                value={85}
-                total={100}
-                style="blocks"
-                prefix="CPU: "
-                suffix=" OK"
-                mono
-                showPercent
-            />
+            <Code>CPU: {renderBar(85, 100, 12, '▓', '░')} OK</Code>
             <Br count={2} />
             Circle Dots Preset:
             <Br />
-            <ProgressBar value={6} total={10} style="circle" showPercent />
-            <Br count={2} />
-            Slider Control with Thumb:
+            {renderBar(6, 10, 10, '●', '○')}
             <Br />
-            <ProgressBar value={60} style="slider" size={12} />
+            {'─'.repeat(26)}
             <Br />
-            <Divider char="─" length={26} />
-            {/* 2. Declarative Conditional Rendering (<Show>) */}
-            <Bold>2. Declarative Conditional Rendering (Show):</Bold>
+            {/* 2. Conditional Rendering */}
+            <Bold>2. Conditional Rendering:</Bold>
             <Br />
-            <Show
-                when={isServerOnline}
-                fallback={<Italic>🔴 Server is currently undergoing maintenance</Italic>}
-            >
+            {isServerOnline ? (
                 <Bold>🟢 All cluster nodes are operating normally</Bold>
-            </Show>
+            ) : (
+                <Italic>🔴 Server is currently undergoing maintenance</Italic>
+            )}
         </>
     );
 };

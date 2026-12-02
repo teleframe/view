@@ -1,0 +1,47 @@
+/**
+ * @fileoverview Ordered list block component (`<ol>`)
+ * @module @teleframe/view/rich/components/text/ol
+ */
+
+import type { TeleframeElement } from '@core';
+import type { RichChildren, RichOlTagProps } from '../../jsx-types';
+import { isPropsObject } from '../shared';
+
+/**
+ * Ordered list block (`<ol>`), compiled to `InputRichBlockList` (`ordered: true`).
+ * Supports `start`, `type` (`'1' | 'a' | 'A' | 'i' | 'I'`), and `reversed`.
+ *
+ * @param props - List numbering options and `<Li>` children
+ * @returns Teleframe element representing `<ol>`
+ */
+export function Ol(props: RichOlTagProps): TeleframeElement;
+export function Ol(children: RichChildren): TeleframeElement;
+export function Ol(propsOrChildren: RichOlTagProps | RichChildren): TeleframeElement {
+    if (
+        isPropsObject<RichOlTagProps>(propsOrChildren, [
+            'children',
+            'start',
+            'type',
+            'reversed',
+            'key',
+        ])
+    ) {
+        const { children, start, type, reversed, key } = propsOrChildren;
+        return {
+            type: 'ol',
+            props: {
+                ...(start !== undefined ? { start } : {}),
+                ...(type !== undefined ? { type } : {}),
+                ...(reversed !== undefined ? { reversed } : {}),
+                children,
+            },
+            ...(key !== undefined ? { key } : {}),
+        };
+    }
+    return { type: 'ol', props: { children: propsOrChildren } };
+}
+
+/**
+ * Functional helper for `<Ol>`.
+ */
+export const ol = Ol;

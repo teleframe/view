@@ -3,22 +3,12 @@
  * @module examples/native/src/pages/lists
  */
 
-import {
-    Bold,
-    Br,
-    Divider,
-    Each,
-    Italic,
-    Li,
-    Ol,
-    Ul,
-    renderToString,
-} from '@teleframe/view/native';
+import { Bold, Br, Italic, renderToString } from '@teleframe/view/native';
 
 /**
  * Lists demonstration component.
  * Demonstrates unordered bullet/dash lists, ordered numeric lists with styles,
- * Roman numerals, and high-DX collection mapping using `<Each>`.
+ * Roman numerals, and collection mapping using `.map()`.
  */
 export const ListsPage = () => {
     // Sample primitive collection for bullet list demonstration
@@ -40,86 +30,81 @@ export const ListsPage = () => {
     return (
         <>
             {/* Title & Subtitle */}
-            <Bold>📋 Lists &amp; Collection Mapping (Lists &amp; Each)</Bold>
+            <Bold>📋 Lists &amp; Collection Mapping</Bold>
             <Br />
-            <Italic>Declarative list formatting with automated line-break handling</Italic>
-            <Divider char="─" length={26} />
-
+            <Italic>Declarative list formatting with manual line breaks</Italic>
+            <Br />
+            {'──────────────────────────'}
+            <Br />
             {/* 1. Unordered Dash List */}
-            <Bold>1. Unordered List with Dash Bullet (Ul &amp; Li):</Bold>
-            <Br />
-            <Ul bullet="dash">
-                <Li>Primary infrastructure feature</Li>
-                <Li>Secondary optimization item</Li>
-                <Li marker="⭐ ">Special highlighted item with custom marker</Li>
-            </Ul>
-
-            {/* 2. Ordered Numbered List with Parenthesis */}
-            <Bold>2. Ordered Numbered List (Ol paren):</Bold>
-            <Br />
-            <Ol start={1} numberStyle="paren">
-                <Li>Project initialization</Li>
-                <Li>Component composition</Li>
-                <Li>Production deployment</Li>
-            </Ol>
-
-            {/* 3. Ordered List with Roman Numerals */}
-            <Bold>3. Roman Numerals (Ol roman):</Bold>
-            <Br />
-            <Ol start={1} numberStyle="roman">
-                <Li>Architecture &amp; Data Modeling</Li>
-                <Li>HTML Tree Serialization</Li>
-            </Ol>
-
-            <Divider char="─" length={26} />
-
-            {/* 4. Collection Mapping: Unordered List */}
-            <Bold>4. Collection Mapping (Each as=&quot;ul&quot;):</Bold>
-            <Br />
-            <Each items={fruits} as="ul" marker="•">
-                {(fruit: string) => fruit}
-            </Each>
-
-            {/* 5. Collection Mapping: Ordered List with Typed Item Callback */}
-            <Bold>5. Collection Mapping (Each as=&quot;ol&quot;):</Bold>
-            <Br />
-            <Each items={steps} as="ol" start={1}>
-                {(step: (typeof steps)[number]) => (
-                    <>
-                        <Bold>{step.title}</Bold> — <Italic>{step.duration}</Italic>
-                    </>
-                )}
-            </Each>
-
-            {/* 6. Inline Delimiter Collection */}
-            <Bold>6. Inline Hashtags (Each with separator):</Bold>
-            <Br />
-            <Each items={tags} separator=" • ">
-                {(tag: string) => `#${tag}`}
-            </Each>
+            <Bold>1. Unordered List with Dash Bullet:</Bold>
+            <Br />- Primary infrastructure feature
+            <Br />- Secondary optimization item
+            <Br />⭐ Special highlighted item with custom marker
             <Br count={2} />
-
+            {/* 2. Ordered Numbered List with Parenthesis */}
+            <Bold>2. Ordered Numbered List:</Bold>
+            <Br />
+            1) Project initialization
+            <Br />
+            2) Component composition
+            <Br />
+            3) Production deployment
+            <Br count={2} />
+            {/* 3. Ordered List with Roman Numerals */}
+            <Bold>3. Roman Numerals:</Bold>
+            <Br />
+            I. Architecture &amp; Data Modeling
+            <Br />
+            II. HTML Tree Serialization
+            <Br />
+            {'──────────────────────────'}
+            <Br />
+            {/* 4. Collection Mapping: Unordered List */}
+            <Bold>4. Collection Mapping (bullet list):</Bold>
+            {fruits.map((fruit) => (
+                <>
+                    <Br />• {fruit}
+                </>
+            ))}
+            <Br count={2} />
+            {/* 5. Collection Mapping: Ordered List */}
+            <Bold>5. Collection Mapping (numbered list):</Bold>
+            {steps.map((step, i) => (
+                <>
+                    <Br />
+                    {i + 1}. <Bold>{step.title}</Bold> — <Italic>{step.duration}</Italic>
+                </>
+            ))}
+            <Br count={2} />
+            {/* 6. Inline Delimiter Collection */}
+            <Bold>6. Inline Hashtags:</Bold>
+            <Br />
+            {tags.map((tag, i) => (
+                <>
+                    {i > 0 ? ' • ' : null}#{tag}
+                </>
+            ))}
+            <Br count={2} />
             {/* 7. Empty Collection with Fallback */}
             <Bold>7. Empty State Fallback Handling:</Bold>
             <Br />
-            <Each items={emptyCart} fallback={<Italic>⚠️ Your cart is currently empty</Italic>}>
-                {(item: string) => item}
-            </Each>
+            {emptyCart.length > 0 ? (
+                emptyCart.map((item) => <>{item}</>)
+            ) : (
+                <Italic>⚠️ Your cart is currently empty</Italic>
+            )}
             <Br count={2} />
-
-            {/* 8. Nested Indentation & Multiline Alignment */}
-            <Bold>8. Nested Indentation (Li.indent &amp; List.indentMultiline):</Bold>
+            {/* 8. Nested Indentation */}
+            <Bold>8. Nested Indentation:</Bold>
+            <Br />• Root category A
             <Br />
-            <Ul indentMultiline>
-                <Li indent={0}>Root category A</Li>
-                <Li indent={1}>Sub-item A.1 with child hierarchy</Li>
-                <Li indent={2}>Deeply nested leaf node A.1.a</Li>
-                <Li indent={0}>
-                    Multiline entry with automated indentation:
-                    <Br />
-                    Subsequent lines preserve clean margin alignment
-                </Li>
-            </Ul>
+            {'  '}• Sub-item A.1 with child hierarchy
+            <Br />
+            {'    '}• Deeply nested leaf node A.1.a
+            <Br />• Multiline entry with manual indentation:
+            <Br />
+            {'  '}Subsequent lines preserve clean margin alignment
         </>
     );
 };

@@ -14,8 +14,8 @@ export type TextOnlyChild = string | number | boolean | null | undefined;
  * @template P - Element props type
  */
 export interface TelegramNativeElement<P = any> {
-    /** Tag name string (e.g., 'b', 'code') or component function */
-    type: string | ((props: P) => unknown);
+    /** Tag name string (e.g., 'b', 'code'), symbol marker, or component function */
+    type: string | symbol | ((props: P) => unknown);
     /** Component properties */
     props: P;
     /** Optional key for list rendering */
@@ -46,7 +46,7 @@ export type NativeChild = TextOnlyChild | TelegramNativeElement | ((...args: any
 /**
  * Single or nested array of acceptable children in Telegram JSX.
  */
-export type NativeChildren = NativeChild | NativeChild[];
+export type NativeChildren = NativeChild | NativeChildren[];
 
 /**
  * Base properties shared by standard native Telegram tags.

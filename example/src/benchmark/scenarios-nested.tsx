@@ -6,18 +6,14 @@
 import {
     Blockquote,
     Bold,
+    Br,
     Code,
     CodeBlock,
-    Divider,
     Italic,
-    Li,
     Link,
-    Paragraph,
     Pre,
-    ProgressBar,
     Strike,
     Time,
-    Ul,
     Underline,
     User,
     render,
@@ -26,24 +22,18 @@ import {
 import { measureScenario } from './runner';
 
 export const realWorldTree = (
-    <Paragraph>
+    <>
         <Bold>🚀 Production Cluster Status</Bold>
         <br />
         Cluster: <Link href="https://example.com/cluster">EU-Central-1</Link>
         <Blockquote expandable>
             <Bold>Service Checks:</Bold>
-            <Ul>
-                <Li marker="✓ ">
-                    API Gateway: <Code>active</Code>
-                </Li>
-                <Li marker="✓ ">
-                    Auth Service: <Code>active</Code>
-                </Li>
-                <Li marker="✓ ">
-                    Database Cluster: <Code>synced</Code>
-                </Li>
-            </Ul>
-            <Divider char="─" length={22} />
+            <Br />✓ API Gateway: <Code>active</Code>
+            <Br />✓ Auth Service: <Code>active</Code>
+            <Br />✓ Database Cluster: <Code>synced</Code>
+            <Br />
+            {'──────────────────────'}
+            <Br />
             <CodeBlock language="typescript">{`const clusterHealth = await cluster.getHealth();`}</CodeBlock>
         </Blockquote>
         <Time unix={1718000000} format="wdt">
@@ -52,8 +42,8 @@ export const realWorldTree = (
         <br />
         <User id={2202303388}>Шахриёр (Lead SRE)</User>
         <br />
-        <ProgressBar value={95} total={100} length={12} showPercent />
-    </Paragraph>
+        {'[███████████░] 95%'}
+    </>
 );
 
 export function runNestedScenarios(): void {
@@ -113,7 +103,7 @@ export function runNestedScenarios(): void {
     );
 
     const identicalSpanTree = (
-        <Paragraph>
+        <>
             <Blockquote>
                 <Code>const identicalSpan = true;</Code>
             </Blockquote>
@@ -131,7 +121,7 @@ export function runNestedScenarios(): void {
             <Link href="https://example.com">
                 <Bold>Bold Link</Bold>
             </Link>
-        </Paragraph>
+        </>
     );
     measureScenario(
         'Nested Messages',

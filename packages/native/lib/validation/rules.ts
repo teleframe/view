@@ -3,13 +3,26 @@
  * @module @teleframe/view/native/validation/rules
  */
 
-export class TelegramNestingError extends Error {
+import { TeleframeError, type TeleframeErrorDetails } from '@core';
+
+export class TelegramNestingError extends TeleframeError {
     public readonly parentTag: string;
     public readonly childTag: string;
     public readonly path: string;
 
-    constructor(message: string, parentTag: string, childTag: string, path: string) {
-        super(message);
+    constructor(
+        message: string,
+        parentTag: string,
+        childTag: string,
+        path: string,
+        details?: Omit<TeleframeErrorDetails, 'scope' | 'code' | 'tagPath'>,
+    ) {
+        super(message, {
+            scope: 'Telegram Markup',
+            code: 'NESTING',
+            tagPath: path,
+            ...details,
+        });
         this.name = 'TelegramNestingError';
         this.parentTag = parentTag;
         this.childTag = childTag;
@@ -60,13 +73,6 @@ const COMPONENT_TAG_MAP: Record<string, string> = {
     br: 'br',
     break: 'br',
     newline: 'br',
-    divider: 'hr',
-    hr: 'hr',
-    paragraph: 'p',
-    p: 'p',
-    li: 'li',
-    ul: 'ul',
-    ol: 'ol',
 };
 
 /**

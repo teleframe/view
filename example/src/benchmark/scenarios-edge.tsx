@@ -8,7 +8,6 @@ import {
     Bold,
     Italic,
     Link,
-    Paragraph,
     RawHtml,
     Spoiler,
     TELEGRAM_LIMITS,
@@ -84,14 +83,14 @@ export function runEdgeScenarios() {
     );
 
     const unicodeTree = (
-        <Paragraph>
+        <>
             🚀 <Bold>Rocket</Bold> 🌍 <Italic>Earth</Italic> ✨ <Underline>Sparkles</Underline> 🔥{' '}
             <Spoiler>Fire</Spoiler>
             <br />
             Complex family emoji (ZWJ): 👨‍👩‍👧‍👦 | Flag sequences: 🇺🇳 🇬🇧 🇯🇵
             <br />
             Math &amp; Multilingual scripts: ∫ f(x)dx = ∑ a_n · x^n | 東京 | Привет мир! | مرحبا
-        </Paragraph>
+        </>
     );
     measureScenario(
         'Boundary Messages',
@@ -115,13 +114,13 @@ export function runEdgeScenarios() {
     );
 
     const rawHtmlTree = (
-        <Paragraph>
+        <>
             <RawHtml html='<span class="tg-spoiler">Numerical entities: &#38; and &#x26;</span>' />
             <br />
             <Link href="https://example.com/search?q=telegram&amp;category=bots&amp;sort=asc">
                 Escaped ampersands in query parameters
             </Link>
-        </Paragraph>
+        </>
     );
     measureScenario(
         'Boundary Messages',

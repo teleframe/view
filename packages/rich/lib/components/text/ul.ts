@@ -1,0 +1,16 @@
+/**
+ * @fileoverview Unordered list block component (`<ul>`)
+ * @module @teleframe/view/rich/components/text/ul
+ */
+
+import { createRichTag, type RichTagComponent } from '../shared';
+
+/**
+ * Unordered list block (`<ul>`), compiled to `InputRichBlockList` (`ordered: false`).
+ */
+export const Ul: RichTagComponent = createRichTag('ul');
+
+/**
+ * Functional helper for `<Ul>`.
+ */
+export const ul: RichTagComponent = Ul;

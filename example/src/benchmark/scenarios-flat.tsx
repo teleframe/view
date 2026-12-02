@@ -3,16 +3,7 @@
  * @module example/benchmark/scenarios-flat
  */
 
-import {
-    Bold,
-    Code,
-    Italic,
-    Li,
-    Paragraph,
-    Ul,
-    render,
-    renderToString,
-} from '@teleframe/view/native';
+import { Bold, Br, Code, Italic, render, renderToString } from '@teleframe/view/native';
 import { measureScenario } from './runner';
 
 export function runFlatScenarios(): void {
@@ -22,10 +13,10 @@ export function runFlatScenarios(): void {
     );
 
     const simpleFlatTree = (
-        <Paragraph>
+        <>
             <Bold>Status:</Bold> Server is <Italic>healthy</Italic> and responding{' '}
             <Code>200 OK</Code>.
-        </Paragraph>
+        </>
     );
     measureScenario(
         'Flat Messages',
@@ -49,12 +40,13 @@ export function runFlatScenarios(): void {
     );
 
     const mediumFlatItems = Array.from({ length: 20 }, (_, idx) => (
-        <Li key={idx} marker="• ">
-            Node <Bold>#{idx}</Bold>: latency <Code>{`${idx * 2 + 5}ms`}</Code> (
+        <>
+            • Node <Bold>#{idx}</Bold>: latency <Code>{`${idx * 2 + 5}ms`}</Code> (
             <Italic>nominal</Italic>)
-        </Li>
+            <Br />
+        </>
     ));
-    const mediumFlatTree = <Ul>{mediumFlatItems}</Ul>;
+    const mediumFlatTree = <>{mediumFlatItems}</>;
     measureScenario(
         'Flat Messages',
         '1.2 Medium Flat List (40 disjoint entities)',
@@ -77,11 +69,12 @@ export function runFlatScenarios(): void {
     );
 
     const denseFlatItems = Array.from({ length: 80 }, (_, idx) => (
-        <Li key={idx} marker="• ">
-            Task <Bold>#{idx}</Bold>: key <Code>{`k_${idx}`}</Code>
-        </Li>
+        <>
+            • Task <Bold>#{idx}</Bold>: key <Code>{`k_${idx}`}</Code>
+            <Br />
+        </>
     ));
-    const denseFlatTree = <Ul>{denseFlatItems}</Ul>;
+    const denseFlatTree = <>{denseFlatItems}</>;
     measureScenario(
         'Flat Messages',
         '1.3 Dense Bulk Flat List (160 entities)',

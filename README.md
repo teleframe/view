@@ -1,429 +1,242 @@
 # Teleframe View
 
+🌐 **English** | [Русский](./README.ru.md)
+
 [![npm version](https://img.shields.io/npm/v/@teleframe/view.svg)](https://www.npmjs.com/package/@teleframe/view)
+[![JSR](https://jsr.io/badges/@teleframe/view)](https://jsr.io/@teleframe/view)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Bun](https://img.shields.io/badge/Bun-1.4+-black.svg)](https://bun.sh)
 [![Tests](https://img.shields.io/badge/Tests-Passing-brightgreen.svg)](https://github.com/teleframe/view)
 
-> **"A Message is a Page"**  
-> Declarative JSX/TSX markup and message rendering engine for Telegram bots.
+Declarative JSX/TSX and zero-JSX markup engine for Telegram bots. Write messages as components, and compile them into Telegram Bot API `MessageEntity[]`, sanitized HTML, or structured **Rich Messages** (`InputRichMessage` / Rich HTML) with zero external runtime dependencies.
 
 ---
 
-## Architecture & Modules
+## Why `@teleframe/view`?
 
-`@teleframe/view` is a single, unified package distributed on npm and JSR, composed of focused modules:
+Formatting Telegram messages by hand breaks easily:
 
-| Module          | Import Path                                   | Status                  | Description                                             |
-| :-------------- | :-------------------------------------------- | :---------------------- | :------------------------------------------------------ |
-| **`native`**    | `@teleframe/view` or `@teleframe/view/native` | **✅ Production Ready** | Native Bot API `MessageEntity` & HTML formatting engine |
-| **`richtext`**  | `@teleframe/view/richtext`                    | ⏳ _Planned_            | Multi-block structured rich messages and cards          |
-| **`widgets`**   | `@teleframe/view/widgets`                     | ⏳ _Planned_            | Interactive inline pagination, calendars, keyboards     |
-| **`telegraph`** | `@teleframe/view/telegraph`                   | ⏳ _Planned_            | Declarative Telegraph article builder and publisher     |
-| **`grammy`**    | `@teleframe/view` (Plugin)                    | ⏳ _Planned_            | Native grammY plugin for automated context rendering    |
+- **UTF-16 offset bugs:** Telegram counts `MessageEntity` offsets in UTF-16 code units, so emojis and non-BMP characters shift manual slices.
+- **HTML parse crashes:** Unescaped `<`, `>`, or `&` in user data triggers `400 Bad Request: can't parse entities`.
+- **Silent limit failures:** Telegram rejects messages over 4,096 UTF-16 chars (or 32,768 UTF-8 bytes / 500 blocks / 20 table columns in Rich Messages) and invalid tag nesting.
 
-> [!NOTE]
-> All modules listed above are distributed together within the **`@teleframe/view`** package.
->
-> At present, the core **`native`** module is fully available and production-ready. All native components, JSX elements, and lowercase functions can be imported in any of these ways:
->
-> - **Directly from root:** `import { Bold, link, render } from '@teleframe/view'`
-> - **From the native subpath:** `import { Bold, link, render } from '@teleframe/view/native'`
-> - **Via collision-free namespace:** `import { Native } from '@teleframe/view'` (e.g. `<Native.Bold>`, `Native.render()`)
->
-> 📖 **For exhaustive details on all components, props, nesting constraints, and security guarantees, see the dedicated [Native Module Documentation](https://github.com/teleframe/view/blob/main/packages/native/README.md)**.
+`@teleframe/view` solves this locally before any network request:
+
+1. **Two focused engines in one package:**
+    - **`@teleframe/view` / `@teleframe/view/native`** — classic `sendMessage` (`MessageEntity[]` and Telegram HTML).
+    - **`@teleframe/view/rich`** — Bot API 10.1/10.2 **Rich Messages** (`sendRichMessage`, `sendRichMessageDraft`: headings, tables, collages, math, buttons, collapsible details, streaming `<Thinking>` drafts).
+2. **JSX, intrinsic tags, or plain functions:** Use `<Bold>`, `<b>`, or `bold(...)`—and mix them freely.
+3. **Pre-flight validation & escaping:** All text, attributes, and URL schemes (`http:`, `https:`, `tg:`, `mailto:`, `tel:`) are checked locally.
+4. **Zero runtime dependencies:** Works in Bun, Node.js, and Deno.
 
 ---
 
-## What the Native Engine Provides
+## Modules
 
-The `native` engine powers low-level Telegram Bot API message formatting with bulletproof reliability:
+| Module          | Import Path                                   | Purpose                                                                           | Docs                                             |
+| :-------------- | :-------------------------------------------- | :-------------------------------------------------------------------------------- | :----------------------------------------------- |
+| **`native`**    | `@teleframe/view` or `@teleframe/view/native` | Classic `MessageEntity[]` and Telegram HTML                                       | [Native Docs](./packages/native/README.md)       |
+| **`rich`**      | `@teleframe/view/rich`                        | Structured `InputRichMessage` blocks & Rich HTML                                  | [Rich Docs](./packages/rich/README.md)           |
+| **`keyboards`** | `@teleframe/view/keyboards`                   | 🚧 _Planned:_ Declarative Inline & Reply keyboards with auto-grid & typed actions | [Keyboards Docs](./packages/keyboards/README.md) |
+| **`widgets`**   | `@teleframe/view/widgets`                     | 🚧 _Planned:_ Interactive Bot API 10.4 HTML Widgets (`<= 4096B deflate`)          | [Widgets Docs](./packages/widgets/README.md)     |
 
-- **Componentized Screens**: Write messages using clean, readable JSX/TSX components (`<Bold>`, `<Italic>`, `<Link>`, `<Ul>`, `<Li>`, `<Br>`, `<Time>`, `<ProgressBar>`).
-- **Direct MessageEntity Compiler (`render`)**: Compiles JSX directly into Telegram's native `{ text, entities }` data structure in a single pass with exact UTF-16 code unit offset calculations—zero HTML parsing needed on Telegram's side!
-- **Sanitized HTML Mode (`renderToString` / `renderHtml`)**: Generates safe, strictly escaped Telegram HTML for `parse_mode: 'HTML'`.
-- **Zero-JSX Functional API**: Call lowercase helpers (`bold()`, `italic()`, `user()`, `br()`, `divider()`, etc.) directly without any JSX compiler or tsconfig setup, or mix them seamlessly inside JSX trees (`{user(id, name)}`, `{emoji(id, fallback)}`, `{time(d, 'relative')}`).
-- **Automatic Dynamic Text Sanitization**: User inputs, list markers, and dividers are treated as literal text, neutralizing XSS and entity parsing crashes (`400 Bad Request: can't parse entities`).
-- **Pre-flight Error Interception**: Catches illegal tag nesting and message length overflow (1–4096 for messages, 0–1024 for captions) locally before making network requests.
-- **Bot API 9.0 `<Time>`**: Declarative timestamps with relative countdowns, format aliases (`date-long`, `time-short`, `full`), and client-side localization.
+See the full [ROADMAP.md](./ROADMAP.md) for upcoming modules (`keyboards`, `widgets`).
+
+You can also import both side by side without name collisions:
+
+```tsx
+import { Native, Rich } from '@teleframe/view';
+```
 
 ---
 
-## Installation & Quick Setup
+## Quick Start
 
-### 1. Install the Package
+### 1. Install
 
 ```bash
-# Using Bun (Recommended)
+# Bun
 bun add @teleframe/view
 
-# Using npm
+# npm
 npm install @teleframe/view
 
-# Using pnpm
-pnpm add @teleframe/view
-
-# Using Deno
-deno add npm:@teleframe/view
-
-# Using Yarn
-yarn add @teleframe/view
+# Deno / JSR
+deno add jsr:@teleframe/view
 ```
 
----
+### 2. Configure JSX (optional)
 
-### 2. Choose Your Integration Path
-
-`@teleframe/view` offers 4 flexible integration styles designed to fit any architecture—from standalone bots to complex monorepos and zero-JSX scripts.
-
-#### 🚀 Path 1: Dedicated Telegram Bot (Recommended for Bot Projects)
-
-For projects whose primary purpose is a Telegram bot. Configure `tsconfig.json` once and use clean JSX across all `.tsx` files without any pragmas:
+For TypeScript JSX/TSX, set `jsxImportSource` in `tsconfig.json` (or per-file with `/** @jsxImportSource @teleframe/view/rich */`):
 
 ```json
 {
     "compilerOptions": {
-        "target": "ESNext",
-        "module": "ESNext",
-        "moduleResolution": "bundler",
         "jsx": "react-jsx",
-        "jsxImportSource": "@teleframe/view",
-        "strict": true
+        "jsxImportSource": "@teleframe/view"
     }
 }
 ```
 
-Usage in `.tsx` files:
+> No JSX? Skip `tsconfig.json` and call lowercase helpers (`bold()`, `link()`, `p()`, `button()`) directly in `.ts` or `.js` files.
+
+---
+
+## Usage Examples
+
+### Native Messages (`@teleframe/view/native`)
 
 ```tsx
-import { Bold, Italic, Link, render } from '@teleframe/view';
+import { Blockquote, Bold, Br, Code, Link, render, renderToString } from '@teleframe/view/native';
 
-const { text, entities } = render(
-    <Bold>
-        Hello, <Italic>Telegram!</Italic>
-    </Bold>,
+const message = (
+    <>
+        <Bold>Deployment Complete</Bold>
+        <Br count={2} />
+        Service: <Code>api-gateway</Code>
+        <Br />
+        <Blockquote expandable>All 12 healthchecks passed in 1.4s.</Blockquote>
+        <Br />
+        <Link href="https://status.example.com">View Dashboard</Link>
+    </>
 );
-```
 
-#### 🏢 Path 2: Monorepo / Multi-Project (React/Vue/Solid alongside Telegram Bot)
-
-If you have a monorepo containing a web frontend (React, Next.js) and a Telegram bot backend (`apps/bot` or `packages/bot`), keep your root `tsconfig.json` intact for React and configure `apps/bot/tsconfig.json`:
-
-```json
-// apps/bot/tsconfig.json
-{
-    "extends": "../../tsconfig.json",
-    "compilerOptions": {
-        "jsx": "react-jsx",
-        "jsxImportSource": "@teleframe/view"
-    },
-    "include": ["src/**/*"]
-}
-```
-
-This isolates the Telegram markup JSX runtime exclusively to your bot directory, eliminating any JSX typing conflicts with React, Solid, or Vue.
-
-#### 🔀 Path 3: Mixed Files in Existing Web Project (Per-File Pragma)
-
-If bot message templates live directly inside an existing React application and you cannot alter `tsconfig.json`, simply add a single pragma line at the top of your bot template files:
-
-```tsx
-/** @jsxImportSource @teleframe/view */
-import { Bold, Italic, render } from '@teleframe/view';
-
-export function makeNotification(username: string) {
-    return render(<Bold>Welcome, {username}!</Bold>);
-}
-```
-
-Only files with this pragma use Teleframe View's JSX runtime; all other files continue using React.
-
-#### ⚡ Path 4: Zero-JSX Functional Builder API (Vanilla TS/JS, Zero Configuration)
-
-Don't want to configure `tsconfig.json`, configure JSX transforms, or use `.tsx` files?
-Every component in `@teleframe/view` can be called directly as a function in vanilla `.ts` or `.js` files using intuitive lowercase helpers (`bold`, `italic`, `link`, `user`, `emoji`, `time`, `br`, `divider`, `paragraph`, `codeblock`, `ul`, `ol`, `li`, `show`, `each`, `progress`, etc.) or uppercase constructors (`Bold('text')`, `Italic('text')`):
-
-```ts
-import {
-    bold,
-    italic,
-    link,
-    user,
-    br,
-    divider,
-    paragraph,
-    ul,
-    li,
-    renderHtml,
-    render,
-} from '@teleframe/view';
-
-// Pure functional composition with zero JSX compilation needed!
-const message = [
-    bold('📦 Order #1042 Updated'),
-    br(2),
-    paragraph(['Customer: ', user(12345678, 'Alex')]),
-    ul({
-        children: [li(['Status: ', italic('In Transit')]), li(['ETA: ', bold('Today, 18:00')])],
-    }),
-    divider('—', 20),
-    link('https://track.example.com/1042', 'Track Live Location'),
-];
-
-// Delivery Method 1: Sanitized HTML string
-const html = renderHtml(message);
-
-// Delivery Method 2: Native MessageEntity
+// 1. Direct MessageEntity[] (no parse_mode needed)
 const { text, entities } = render(message);
+await bot.api.sendMessage(chatId, text, { entities });
+
+// 2. Sanitized Telegram HTML
+const html = renderToString(message);
+await bot.api.sendMessage(chatId, html, { parse_mode: 'HTML' });
 ```
 
-#### 🦕 Path 5: Deno Projects (`deno.json`)
-
-`@teleframe/view` has **zero external runtime dependencies** and works out of the box in **Deno 2+**.
-
-Configure your `deno.json`:
-
-```json
-{
-    "compilerOptions": {
-        "jsx": "react-jsx",
-        "jsxImportSource": "@teleframe/view"
-    }
-}
-```
-
-Usage in `.tsx` files (e.g. with [grammY](https://grammy.dev)):
+### Rich Messages (`@teleframe/view/rich`)
 
 ```tsx
-import { Bot } from 'npm:grammy';
-import { Bold, Italic, render } from '@teleframe/view';
-
-const bot = new Bot(Deno.env.get('TELEGRAM_BOT_TOKEN')!);
-
-bot.command('start', async (ctx) => {
-    const { text, entities } = render(
-        <Bold>
-            Hello from <Italic>Deno!</Italic>
-        </Bold>,
-    );
-    await ctx.reply(text, { entities });
-});
-
-bot.start();
-```
-
-#### 🛡️ Collision-Free Namespaced Imports
-
-When mixing multiple markup paradigms or future subpackages (`native`, `richtext`, `widget`), import via the `Native` / `native` namespace:
-
-```tsx
-import { Native } from '@teleframe/view';
-
-const screen = (
-    <Native.Bold>
-        System Status: <Native.Italic>Operational</Native.Italic>
-    </Native.Bold>
-);
-
-const { text, entities } = Native.render(screen);
-```
-
----
-
-## Quick Start Example
-
-Here is a complete, working example using [grammY](https://grammy.dev):
-
-```tsx
-import { Bot } from 'grammy';
+/** @jsxImportSource @teleframe/view/rich */
 import {
     Bold,
-    Br,
-    Each,
-    Italic,
-    Li,
-    Link,
-    ProgressBar,
-    Show,
-    Time,
-    Ul,
+    Button,
+    ButtonRow,
+    Caption,
+    Details,
+    H1,
+    P,
+    Summary,
+    Table,
+    Td,
+    Th,
+    Tr,
     render,
-    renderToString,
-} from '@teleframe/view';
+    renderHtml,
+} from '@teleframe/view/rich';
 
-const bot = new Bot(process.env.BOT_TOKEN!);
+const richPage = (
+    <>
+        <H1>Release Report</H1>
+        <P>
+            Build <Bold>#482</Bold> is ready for rollout.
+        </P>
+        <Table bordered striped>
+            <Caption>Service Latency</Caption>
+            <Tr>
+                <Th>Service</Th>
+                <Th align="right">p95</Th>
+            </Tr>
+            <Tr>
+                <Td>Auth</Td>
+                <Td align="right">14 ms</Td>
+            </Tr>
+        </Table>
+        <Details>
+            <Summary>Changelog</Summary>
+            <P>Added Rich Messages IR compiler and pre-flight validation.</P>
+        </Details>
+        <ButtonRow align="center">
+            <Button type="url" style="primary" url="https://example.com/release/482">
+                Open Release
+            </Button>
+        </ButtonRow>
+    </>
+);
 
-// 1. Define your message screen as a declarative JSX component
-function UserDashboard({ user, tasks }) {
-    return (
-        <>
-            <Bold>👤 User Dashboard: {user.name}</Bold>
-            <Br count={2} />
-            <Show when={user.isVip} fallback={<i>Standard Member</i>}>
-                <b>🌟 VIP Premium Member</b>
-            </Show>
-            <Br count={2} />
-            <Bold>Member Since:</Bold> <Time date={user.joinedAt} format="date-long" /> (
-            <Time date={user.joinedAt} relative />)
-            <Br count={2} />
-            <Bold>
-                Task Completion ({user.completedTasks}/{user.totalTasks}):
-            </Bold>
-            <Br />
-            <ProgressBar
-                value={user.completedTasks}
-                total={user.totalTasks}
-                style="bar"
-                showPercent
-                mono
-            />
-            <Br count={2} />
-            <Bold>Recent Activities:</Bold>
-            <Ul bullet="dash">
-                <Each items={tasks}>
-                    {(task) => (
-                        <Li>
-                            <Bold>{task.title}</Bold> — <Link href={task.url}>View Details</Link>
-                        </Li>
-                    )}
-                </Each>
-            </Ul>
-            <Br />
-            <Italic>⚡ Synchronized live via Telegram Bot API</Italic>
-        </>
-    );
-}
+// Option A: Structured InputRichMessage (blocks[])
+const payload = render(richPage);
 
-// 2. Delivery Method A: Native MessageEntity (Recommended - Zero HTML Parsing Overhead)
-bot.command('dashboard', async (ctx) => {
-    const { text, entities } = render(
-        <UserDashboard
-            user={{
-                name: 'Alex',
-                isVip: true,
-                joinedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 30),
-                completedTasks: 8,
-                totalTasks: 10,
-            }}
-            tasks={[
-                { title: 'Server Migration', url: 'https://t.me/example' },
-                { title: 'Database Optimization', url: 'https://t.me/example' },
-            ]}
-        />,
-        { validate: 'message' }, // Pre-flight check against 4096 character limit
-    );
+// Option B: Rich HTML + deduplicated media[]
+const { html, media } = renderHtml(richPage);
+```
 
-    await ctx.reply(text, { entities });
-});
+### Intrinsic Tags Without Wrapper Components
 
-// 3. Delivery Method B: Sanitized Telegram HTML String
-bot.command('dashboard_html', async (ctx) => {
-    const html = renderToString(
-        <UserDashboard
-            user={{
-                name: 'Alex',
-                isVip: true,
-                joinedAt: new Date(),
-                completedTasks: 5,
-                totalTasks: 10,
-            }}
-            tasks={[{ title: 'Security Audit', url: 'https://t.me/example' }]}
-        />,
-        { validate: 'message' },
-    );
+Both `native` and `rich` type standard lowercase JSX tags in `JSX.IntrinsicElements`:
 
-    await ctx.reply(html, { parse_mode: 'HTML' });
-});
+```tsx
+/** @jsxImportSource @teleframe/view/rich */
+import { render } from '@teleframe/view/rich';
 
-bot.start();
+const payload = render(
+    <>
+        <h1>Title</h1>
+        <p>
+            <b>Bold</b> and <mark>highlighted</mark> text.
+        </p>
+        <tg-button-row align="center">
+            <tg-button type="callback_data" data="ack" style="success">
+                OK
+            </tg-button>
+        </tg-button-row>
+    </>,
+);
 ```
 
 ---
 
-## Component Reference
+### Interactive HTML Widgets (`@teleframe/view/widgets`, Planned)
 
-### 1. Typography & Formatting
+```tsx
+/** @jsxImportSource @teleframe/view/widgets */
+import { Button, Card, Script, WidgetLayout } from '@teleframe/view/widgets';
 
-- `<Bold>` (`<b>`, `<strong>`): Bold text styling.
-- `<Italic>` (`<i>`, `<em>`): Italic text styling.
-- `<Underline>` (`<u>`, `<ins>`): Underlined text.
-- `<Strike>` (`<s>`, `<strike>`, `<del>`): Strikethrough text.
-- `<Spoiler>` (`<tg-spoiler>`): Click-to-reveal spoiler block.
-- `<Link href="..." userId={...}>` / `<User id={...}>`: Safe hyperlink or Telegram user profile mention (`tg://user?id=...`).
-- `<Code>` / `<Mono>`: Inline monospace code snippet.
-- `<Pre language="...">` / `<CodeBlock language="...">`: Preformatted code block with syntax highlighting.
-- `<Blockquote expandable>`: Standard or expandable block quotation.
-- `<Emoji id="...">`: Telegram Premium custom animated emoji (`<tg-emoji>`).
+const onMount = ({ count }: { count: number }) => {
+    document.getElementById('inc')?.addEventListener('click', () => {
+        window.TelegramWidget?.request('increment').then((res) => {
+            const el = document.getElementById('val');
+            if (res?.result && el) el.textContent = String(JSON.parse(res.result).count);
+        });
+    });
+};
 
-### 2. Layout, Lists & Spacing
+export const CounterWidget = ({ count }: { count: number }) => (
+    <WidgetLayout>
+        <Card>
+            <div>
+                Count: <strong id="val">{count}</strong>
+            </div>
+            <Button id="inc" variant="primary">
+                Increment +1
+            </Button>
+        </Card>
+        <Script fn={onMount} args={[{ count }]} />
+    </WidgetLayout>
+);
+```
 
-- `<Br count={2} />`: Semantic line breaks (`\n` or `<br>`).
-- `<Paragraph>` / `<P>`: Text block with automatic trailing paragraph separation.
-- `<Divider char="─" length={20} />` / `<Hr />`: Visual horizontal divider.
-- `<Ul bullet="bullet" | "dash" | "check" | ...>`: Unordered bullet list with custom markers.
-- `<Ol start={1} numberStyle="dot" | "roman" | "alpha" | "paren">`: Ordered list with numbering presets.
-- `<Li marker="..." indent={...}>`: Individual list item with item-level marker and indentation overrides.
-
-### 3. Interactive Widgets & Control Flow
-
-- `<ProgressBar value={...} total={...} style="blocks" | "bar" | "circle" | "emoji" | "slider" showPercent mono />`: Visual progress bar.
-- `<Time date={...} format="relative" | "date-long" | ... relative weekday />`: Bot API 9.0 localized timestamp with live updates.
-- `<Show when={...} fallback={...}>`: Declarative conditional rendering.
-- `<Each items={...} as="ul" | "ol" | "plain">`: Declarative array mapping without messy `.map()`.
-- `<RawHtml html="..." />`: Explicit escape hatch for trusted pre-formatted HTML markup.
-
----
-
-## Security Model & Architectural Guarantees
-
-1. **Uniform Dynamic Text Sanitization**: All interpolated strings, list markers, dividers, and fallback texts are escaped. Raw strings are never evaluated as markup.
-2. **Strict URL Scheme Whitelist**: `<Link href="...">` permits only `https://`, `http://`, `tg://`, `mailto:`, and `tel:`. Dangerous protocols (`javascript:`, `data:`, `vbscript:`) immediately throw security errors.
-3. **Pre-flight Nesting Validation**: Automatically validates element nesting according to Telegram Bot API rules (no nested blockquotes, no formatting inside code, no nested links).
-4. **Limits Validation on Parsed Text**: Optional `{ validate: 'message' | 'caption' }` validates text length **after entity/HTML parsing** (matching Telegram Bot API's 1–4,096 char limit for messages and 0–1,024 for captions). Tags, attributes, and long URLs never cause false overflow rejections.
-5. **Focused Package Scope**: Focuses strictly on declarative message formatting (HTML & `MessageEntity[]`). Zero network dependencies, zero bot framework lock-in. Compatible with grammY, Telegraf, Puregram, and custom bot architectures.
+See [packages/widgets/README.md](./packages/widgets/README.md) for screen paradigms, the `--tg-theme-*` UI kit, and the `4096`-byte deflate inspector.
 
 ---
 
-## Development & Monorepo Testing
-
-This project is built using [Bun](https://bun.sh).
+## Development
 
 ```bash
-# Install dependencies
 bun install
-
-# Format code according to bunfig.toml (4 spaces, single quotes, semicolons)
-bun run fmt
-bun run fmt:check
-
-# Type-check the monorepo and all packages
-bun run check
-
-# Run full test suite (114 passing unit and integration tests)
-bun test
-
-# Build production bundles and TypeScript declarations
-bun run build
-
-# Start interactive unified example bot
-bun run example
+bun test              # Run all unit tests
+bun run check         # TypeScript check
+bun run fmt:check     # Formatting check
+bun run build         # Build dist/ (Node + Bun + .d.ts)
+bun run verify:release
 ```
 
----
+## License
 
-## Documentation & Links
-
-- 📖 **[API Specification](https://github.com/teleframe/view/blob/main/packages/native/docs/spec.md)** — Exhaustive specification of the compiler contract, limits, and runtime guarantees.
-- 🏗️ **[Architecture & Runtime](https://github.com/teleframe/view/blob/main/packages/native/docs/architecture.md)** — Detailed overview of the JSX runtime, UTF-16 compiler, and sanitizer pipeline.
-- 🧩 **[Components Catalog](https://github.com/teleframe/view/blob/main/packages/native/docs/components.md)** — In-depth guide to all native formatting components.
-- 🕒 **[Date/Time & Lists Guide](https://github.com/teleframe/view/blob/main/packages/native/docs/time-and-lists.md)** — Bot API 9.0 `<Time>` and advanced list formatting.
-- 📊 **[Progress Bars Guide](https://github.com/teleframe/view/blob/main/packages/native/docs/progress.md)** — Visual presets and styling options.
-- 🤖 **[Interactive Example Bot](https://github.com/teleframe/view/tree/main/example)** — Interactive showcase with 12 complete screen examples.
-- 📜 **[The Teleframe View Manifesto: "A Message is a Page"](https://github.com/teleframe/view/blob/main/PHILOSOPHY.md)** (English) | **[Философия на русском](https://github.com/teleframe/view/blob/main/PHILOSOPHY.ru.md)**
-
----
-
-## Author & License
-
-Created by **[Naylour](https://github.com/naylour)** (Telegram: [@naylour](https://t.me/naylour)).  
-Licensed under the [MIT License](https://github.com/teleframe/view/blob/main/LICENSE).
+[MIT](./LICENSE)
