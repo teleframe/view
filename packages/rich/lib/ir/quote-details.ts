@@ -3,7 +3,7 @@
  * @module @teleframe/view/rich/ir/quote-details
  */
 
-import { escapeHtml, type ResolvedNode, type TeleframeElement } from '@core';
+import { type ResolvedNode, type TeleframeElement } from '@core';
 import { RichValidationError } from '../errors';
 import type { InputRichBlock, RichText } from '../types';
 import type { RichTextCompiler } from './buttons';
@@ -19,18 +19,20 @@ export const buildQuoteBlock = (
     const childNodes = flattenNodes(props.children as ResolvedNode);
     const contentNodes: ResolvedNode[] = [];
     let creditRt: RichText | undefined;
+    let creditHtml = '';
     let creditPlain = '';
     for (const cn of childNodes) {
         if (isElement(cn) && typeof cn.type === 'string' && cn.type.toLowerCase() === 'cite') {
             const parsed = toRichText(cn.props?.children as ResolvedNode);
             creditRt = parsed.richText;
+            creditHtml = parsed.html;
             creditPlain = parsed.plainText;
         } else {
             contentNodes.push(cn);
         }
     }
     const creditProp = creditRt && creditPlain.length > 0 ? { credit: creditRt } : {};
-    const citeHtml = creditPlain.length > 0 ? `<cite>${escapeHtml(creditPlain)}</cite>` : '';
+    const citeHtml = creditPlain.length > 0 ? `<cite>${creditHtml}</cite>` : '';
 
     if (tag === 'aside') {
         const { richText, html } = toRichText(contentNodes);
