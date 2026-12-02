@@ -163,19 +163,39 @@ if (typeof richJsx !== "function") throw new Error("rich jsx runtime export miss
         const entrypoints = Object.values(denoJson.exports as Record<string, string>);
         await $`deno doc --lint ${entrypoints}`.quiet();
 
-        const docRaw = await $`deno doc --json ${entrypoints}`.quiet().text();
-        const docData = JSON.parse(docRaw) as {
-            nodes: Record<
-                string,
-                Array<{ name: string; jsDoc?: unknown; declarationKind?: string }>
-            >;
-        };
         const undocumented: string[] = [];
-        for (const [specifier, nodes] of Object.entries(docData.nodes)) {
-            for (const node of nodes) {
-                if (node.declarationKind === 'private') continue;
-                if (!node.jsDoc) {
-                    undocumented.push(`${specifier}: ${node.name}`);
+        for (const entrypoint of entrypoints) {
+            const docRaw = await $`deno doc --json ${entrypoint}`.quiet().text();
+            const docData = JSON.parse(docRaw) as {
+                nodes: Record<
+                    string,
+                    | Array<{ name: string; jsDoc?: unknown; declarationKind?: string }>
+                    | {
+                          symbols?: Array<{
+                              name: string;
+                              declarations?: Array<{ jsDoc?: unknown; declarationKind?: string }>;
+                          }>;
+                      }
+                >;
+            };
+            for (const [specifier, entry] of Object.entries(docData.nodes)) {
+                if (Array.isArray(entry)) {
+                    for (const node of entry) {
+                        if (node.declarationKind === 'private') continue;
+                        if (!node.jsDoc) {
+                            undocumented.push(`${specifier}: ${node.name}`);
+                        }
+                    }
+                } else {
+                    for (const sym of entry.symbols ?? []) {
+                        const publicDecls = (sym.declarations ?? []).filter(
+                            (d) => d.declarationKind !== 'private',
+                        );
+                        if (publicDecls.length === 0) continue;
+                        if (!publicDecls.some((d) => Boolean(d.jsDoc))) {
+                            undocumented.push(`${specifier}: ${sym.name}`);
+                        }
+                    }
                 }
             }
         }
