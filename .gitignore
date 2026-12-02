@@ -44,3 +44,6 @@ fnox.local.toml
 docs/egm/
 *_DRIFT_REPORT.md
 
+# Local agent skills
+skills/
+
