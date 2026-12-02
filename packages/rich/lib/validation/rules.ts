@@ -100,6 +100,8 @@ export const NO_FORMATTING_PARENTS: Set<string> = new Set([
     'tg-math-block',
 ]);
 
+export const BUTTON_ALLOWED_CHILDREN: Set<string> = new Set(['tg-emoji', 'tg-time']);
+
 export const isTagAllowedInParent = (parentTag: string | null, childTag: string): boolean => {
     if (parentTag === null) {
         // Root document
@@ -141,11 +143,11 @@ export const isTagAllowedInParent = (parentTag: string | null, childTag: string)
         case 'caption':
             return INLINE_FORMATTING_TAGS.has(childTag);
         case 'figure':
-            return MEDIA_TAGS.has(childTag) || childTag === 'figcaption';
+            return MEDIA_TAGS.has(childTag) || childTag === 'tg-map' || childTag === 'figcaption';
         case 'tg-button-row':
             return childTag === 'tg-button';
         case 'tg-button':
-            return false;
+            return BUTTON_ALLOWED_CHILDREN.has(childTag);
         case 'table':
             return childTag === 'caption' || childTag === 'tr';
         case 'tr':

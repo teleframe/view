@@ -11,6 +11,58 @@ import { parseCaptionElement } from './containers';
 import { buildMediaElement, type MediaRegistry } from './media';
 import { flattenNodes, isElement, MEDIA_TAG_TO_MEDIA_TYPE } from './shared';
 
+export const buildMapBlock = (
+    mapProps: Record<string, unknown>,
+    toRichText: RichTextCompiler,
+    figureCaption?: { caption?: RichBlockCaption; html: string },
+): { block: InputRichBlock; html: string } => {
+    if (mapProps.caption !== undefined && figureCaption !== undefined) {
+        throw new RichValidationError(
+            '<figure> cannot specify both <Map caption={...}> and <Figcaption>.',
+            { tagPath: 'figure' },
+        );
+    }
+
+    const lat = Number(mapProps.lat);
+    const long = Number(mapProps.long);
+    const zoom = mapProps.zoom !== undefined ? Number(mapProps.zoom) : undefined;
+    const width = mapProps.width !== undefined ? Number(mapProps.width) : undefined;
+    const height = mapProps.height !== undefined ? Number(mapProps.height) : undefined;
+
+    let captionObj = figureCaption?.caption;
+    let captionHtml = figureCaption !== undefined ? figureCaption.html : undefined;
+    if (mapProps.caption !== undefined) {
+        const capParsed = toRichText(mapProps.caption as ResolvedNode);
+        captionObj = { text: capParsed.richText };
+        captionHtml = capParsed.html;
+    }
+
+    const attrs = [
+        `lat="${lat}"`,
+        `long="${long}"`,
+        ...(zoom !== undefined ? [`zoom="${zoom}"`] : []),
+        ...(width !== undefined ? [`width="${width}"`] : []),
+        ...(height !== undefined ? [`height="${height}"`] : []),
+    ];
+    const mapHtml = `<tg-map ${attrs.join(' ')}></tg-map>`;
+    const html =
+        captionHtml !== undefined
+            ? `<figure>${mapHtml}<figcaption>${captionHtml}</figcaption></figure>`
+            : mapHtml;
+
+    return {
+        block: {
+            type: 'map',
+            location: { latitude: lat, longitude: long },
+            ...(zoom !== undefined ? { zoom } : {}),
+            ...(width !== undefined ? { width } : {}),
+            ...(height !== undefined ? { height } : {}),
+            ...(captionObj ? { caption: captionObj } : {}),
+        },
+        html,
+    };
+};
+
 export const buildFigureBlock = (
     props: Record<string, unknown>,
     registry: MediaRegistry,
@@ -36,20 +88,7 @@ export const buildFigureBlock = (
     }
     const cap = captionEl ? parseCaptionElement(captionEl, toRichText) : undefined;
     if (mapEl) {
-        const lat = Number(mapEl.props?.lat);
-        const long = Number(mapEl.props?.long);
-        const zoom = mapEl.props?.zoom !== undefined ? Number(mapEl.props.zoom) : undefined;
-        const zoomAttr = zoom !== undefined ? ` zoom="${zoom}"` : '';
-        const capHtml = cap !== undefined ? `<figcaption>${cap.html}</figcaption>` : '';
-        return {
-            block: {
-                type: 'map',
-                location: { latitude: lat, longitude: long },
-                ...(zoom !== undefined ? { zoom } : {}),
-                ...(cap?.caption ? { caption: cap.caption } : {}),
-            },
-            html: `<figure><tg-map lat="${lat}" long="${long}"${zoomAttr}></tg-map>${capHtml}</figure>`,
-        };
+        return buildMapBlock(mapEl.props ?? {}, toRichText, cap);
     }
     return buildMediaElement(registry, mediaEl!, cap?.caption, cap?.html);
 };

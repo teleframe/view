@@ -145,14 +145,20 @@ export interface RichDetailsTagProps extends RichBaseTagProps {
     summary?: RichChildren;
 }
 
-/** Props for `<tg-map>` / `` geographic map elements. */
+/** Props for `<tg-map>` / `<Map>` geographic map elements. */
 export interface RichMapTagProps extends RichBaseTagProps {
     /** Latitude in degrees (`-90..90`) */
     lat: number;
     /** Longitude in degrees (`-180..180`) */
     long: number;
-    /** Map zoom level (`1..20`) */
+    /** Map zoom level (`0..24`) */
     zoom?: number;
+    /** Map viewport width in pixels (`0..10000`, width + height <= 10000, ratio <= 20) */
+    width?: number;
+    /** Map viewport height in pixels (`0..10000`, width + height <= 10000, ratio <= 20) */
+    height?: number;
+    /** Optional map caption text or inline nodes */
+    caption?: RichChildren;
 }
 
 /** Props for `<tg-reference>` / `<Reference>` footnote marker elements. */

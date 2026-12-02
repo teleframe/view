@@ -10,11 +10,12 @@ import {
     type ResolvedNode,
     type TeleframeElement,
 } from '@core';
+import { RichValidationError } from '../errors';
 import type { InputRichBlock, RichMessageButton } from '../types';
 import { buildButton, type RichTextCompiler } from './buttons';
 import { buildListBlock } from './containers';
 import { buildMediaElement, type MediaRegistry } from './media';
-import { buildFigureBlock, buildMediaGroupBlock } from './media-groups';
+import { buildFigureBlock, buildMapBlock, buildMediaGroupBlock } from './media-groups';
 import { buildDetailsBlock, buildQuoteBlock } from './quote-details';
 import { flattenNodes, isElement, MEDIA_TAG_TO_MEDIA_TYPE } from './shared';
 import { buildTableBlock } from './table';
@@ -159,16 +160,9 @@ export const createBlockCompiler = (
             blocks.push(res.block);
             htmlFragments.push(res.html);
         } else if (tag === 'tg-map') {
-            const lat = Number(props.lat);
-            const long = Number(props.long);
-            const zoom = props.zoom !== undefined ? Number(props.zoom) : undefined;
-            blocks.push({
-                type: 'map',
-                location: { latitude: lat, longitude: long },
-                ...(zoom !== undefined ? { zoom } : {}),
-            });
-            const zoomAttr = zoom !== undefined ? ` zoom="${zoom}"` : '';
-            htmlFragments.push(`<tg-map lat="${lat}" long="${long}"${zoomAttr}></tg-map>`);
+            const res = buildMapBlock(props, toRichText);
+            blocks.push(res.block);
+            htmlFragments.push(res.html);
         } else if (tag === 'a' && props.name !== undefined && props.href === undefined) {
             const name = String(props.name);
             blocks.push({ type: 'anchor', name });
@@ -222,7 +216,19 @@ export const createBlockCompiler = (
                 btnHtmls.push(built.html);
             }
         }
+        if (rowButtons.length < 1 || rowButtons.length > 8) {
+            throw new RichValidationError(
+                `<ButtonRow> must contain 1-8 <Button> elements, got ${rowButtons.length}.`,
+                { tagPath: 'tg-button-row' },
+            );
+        }
         const align = props.align as 'left' | 'center' | 'right' | undefined;
+        if (align !== undefined && align !== 'left' && align !== 'center' && align !== 'right') {
+            throw new RichValidationError(
+                `Invalid <ButtonRow> align: "${String(align)}" (must be "left", "center", or "right").`,
+                { tagPath: 'tg-button-row' },
+            );
+        }
         blocks.push({ type: 'buttons', buttons: rowButtons, ...(align ? { align } : {}) });
         const alignAttr = align ? ` align="${escapeAttr(align)}"` : '';
         htmlFragments.push(`<tg-button-row${alignAttr}>${btnHtmls.join('')}</tg-button-row>`);

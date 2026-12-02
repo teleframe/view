@@ -101,12 +101,43 @@ export const validateRichTree = (node: ResolvedNode, options?: ValidateRichOptio
             }
             if (props.zoom !== undefined) {
                 const zoom = Number(props.zoom);
-                if (!Number.isFinite(zoom) || zoom < 1 || zoom > 20) {
+                if (!Number.isInteger(zoom) || zoom < 0 || zoom > 24) {
                     throw new RichValidationError(
-                        `Invalid <Map> zoom: ${props.zoom} (must be 1..20).`,
+                        `Invalid <Map> zoom: ${props.zoom} (must be an integer 0..24).`,
                         {
                             tagPath: 'tg-map',
                         },
+                    );
+                }
+            }
+            const width = props.width !== undefined ? Number(props.width) : undefined;
+            const height = props.height !== undefined ? Number(props.height) : undefined;
+            if (width !== undefined && (!Number.isInteger(width) || width < 0 || width > 10000)) {
+                throw new RichValidationError(
+                    `Invalid <Map> width: ${props.width} (must be an integer 0..10000).`,
+                    { tagPath: 'tg-map' },
+                );
+            }
+            if (
+                height !== undefined &&
+                (!Number.isInteger(height) || height < 0 || height > 10000)
+            ) {
+                throw new RichValidationError(
+                    `Invalid <Map> height: ${props.height} (must be an integer 0..10000).`,
+                    { tagPath: 'tg-map' },
+                );
+            }
+            if (width !== undefined && height !== undefined) {
+                if (width + height > 10000) {
+                    throw new RichValidationError(
+                        `Invalid <Map> dimensions: width (${width}) + height (${height}) must not exceed 10000.`,
+                        { tagPath: 'tg-map' },
+                    );
+                }
+                if (Math.max(width, height) > 20 * Math.min(width, height)) {
+                    throw new RichValidationError(
+                        `Invalid <Map> aspect ratio: width/height ratio (${width}x${height}) must be at most 20.`,
+                        { tagPath: 'tg-map' },
                     );
                 }
             }
@@ -117,6 +148,9 @@ export const validateRichTree = (node: ResolvedNode, options?: ValidateRichOptio
         }
         if (tag === 'table' && props.caption !== undefined) {
             walk(props.caption as ResolvedNode, 'caption', nextDepth + 1);
+        }
+        if (tag === 'tg-map' && props.caption !== undefined) {
+            walk(props.caption as ResolvedNode, 'figcaption', nextDepth + 1);
         }
         if (tag === 'details' && props.summary !== undefined) {
             walk(props.summary as ResolvedNode, 'summary', nextDepth + 1);

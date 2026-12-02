@@ -24,7 +24,7 @@ import type { RichButtonTagProps } from '../../jsx-types';
  *     <Button type="callback_data" data="order:confirm" style="success">
  *         Confirm
  *     </Button>
- *     <Button type="url" url="https://example.com/docs" style="link">
+ *     <Button type="url" url="https://example.com/docs" style="primary">
  *         Docs
  *     </Button>
  *     <Button type="copy_text" text="PROMO-2026" style="primary">

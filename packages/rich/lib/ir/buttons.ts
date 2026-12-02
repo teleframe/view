@@ -3,13 +3,108 @@
  * @module @teleframe/view/rich/ir/buttons
  */
 
-import { escapeAttr, escapeHtml, type ResolvedNode, type TeleframeElement } from '@core';
-import type { RichButtonType, RichMessageButton, RichText } from '../types';
+import {
+    escapeAttr,
+    escapeHtml,
+    isValidUrl,
+    type ResolvedNode,
+    type TeleframeElement,
+} from '@core';
+import { RichValidationError } from '../errors';
+import type { RichButtonStyle, RichButtonType, RichMessageButton, RichText } from '../types';
+import { utf8ByteLength } from '../validation/limits';
 
 export type RichTextCompiler = (input: ResolvedNode) => {
     richText: RichText;
     html: string;
     plainText: string;
+};
+
+const VALID_BUTTON_TYPES: ReadonlySet<string> = new Set<RichButtonType>([
+    'url',
+    'callback_data',
+    'web_app',
+    'login_url',
+    'switch_inline_query',
+    'switch_inline_query_current_chat',
+    'switch_inline_query_chosen_chat',
+    'copy_text',
+    'disabled',
+]);
+
+const VALID_BUTTON_STYLES: ReadonlySet<string> = new Set<RichButtonStyle>([
+    'primary',
+    'success',
+    'danger',
+    'link',
+]);
+
+const assertButtonRichText = (text: RichText): void => {
+    if (typeof text === 'string') return;
+    if (Array.isArray(text)) {
+        for (const item of text) {
+            if (typeof item === 'string') continue;
+            if (item.type === 'custom_emoji') continue;
+            if (item.type === 'date_time') {
+                assertButtonRichText(item.text);
+                continue;
+            }
+            throw new RichValidationError(
+                `<Button> text may contain only plain text, <Emoji>, and <Time> (found "${item.type}").`,
+                { tagPath: 'tg-button' },
+            );
+        }
+    }
+};
+
+const isButtonTextEmpty = (text: RichText): boolean => {
+    if (typeof text === 'string') return text.length === 0;
+    return text.length === 0;
+};
+
+const assertHttpsUrl = (raw: unknown, btnType: 'web_app' | 'login_url'): string => {
+    const url = typeof raw === 'string' ? raw.trim() : '';
+    if (!url || !isValidUrl(url)) {
+        throw new RichValidationError(`<Button type="${btnType}"> requires a valid HTTPS URL.`, {
+            tagPath: 'tg-button',
+        });
+    }
+    try {
+        if (new URL(url).protocol !== 'https:') {
+            throw new RichValidationError(
+                `<Button type="${btnType}"> URL must use the https:// scheme (got "${url}").`,
+                { tagPath: 'tg-button' },
+            );
+        }
+    } catch (err) {
+        if (err instanceof RichValidationError) throw err;
+        throw new RichValidationError(`<Button type="${btnType}"> requires a valid HTTPS URL.`, {
+            tagPath: 'tg-button',
+        });
+    }
+    return url;
+};
+
+const assertButtonUrl = (raw: unknown): string => {
+    const url = typeof raw === 'string' ? raw.trim() : '';
+    if (!url || !isValidUrl(url)) {
+        throw new RichValidationError(
+            '<Button type="url"> requires a valid HTTP(S) or tg:// URL.',
+            {
+                tagPath: 'tg-button',
+            },
+        );
+    }
+    if (!/^tg:\/\//i.test(url)) {
+        const protocol = new URL(url).protocol.toLowerCase();
+        if (protocol !== 'http:' && protocol !== 'https:') {
+            throw new RichValidationError(
+                `<Button type="url"> only supports http://, https://, or tg:// URLs (got "${protocol}").`,
+                { tagPath: 'tg-button' },
+            );
+        }
+    }
+    return url;
 };
 
 export const buildButton = (
@@ -18,6 +113,12 @@ export const buildButton = (
 ): { button: RichMessageButton; html: string } => {
     const props = el.props ?? {};
     const btnType = (props.type ?? 'callback_data') as RichButtonType;
+    if (!VALID_BUTTON_TYPES.has(btnType)) {
+        throw new RichValidationError(`Unsupported <Button> type: "${String(btnType)}".`, {
+            tagPath: 'tg-button',
+        });
+    }
+
     const { richText, html: labelHtml, plainText } = toRichText(props.children as ResolvedNode);
     const btnText: RichText =
         props.text !== undefined && btnType !== 'copy_text'
@@ -26,12 +127,32 @@ export const buildButton = (
               ? richText
               : '';
 
+    assertButtonRichText(btnText);
+    if (isButtonTextEmpty(btnText)) {
+        throw new RichValidationError('<Button> text must not be empty.', {
+            tagPath: 'tg-button',
+        });
+    }
+
     const base: { text: RichText; style?: RichMessageButton['style'] } = { text: btnText };
     const attrs: string[] = [`type="${escapeAttr(btnType)}"`];
 
     if (props.style !== undefined) {
-        base.style = props.style as RichMessageButton['style'];
-        attrs.push(`style="${escapeAttr(props.style)}"`);
+        const style = String(props.style);
+        if (!VALID_BUTTON_STYLES.has(style)) {
+            throw new RichValidationError(
+                `Invalid <Button> style: "${style}" (must be "primary", "success", "danger", or "link").`,
+                { tagPath: 'tg-button' },
+            );
+        }
+        if (style === 'link' && btnType !== 'callback_data') {
+            throw new RichValidationError(
+                'The <Button> style "link" is allowed only for "callback_data" buttons.',
+                { tagPath: 'tg-button' },
+            );
+        }
+        base.style = style as RichButtonStyle;
+        attrs.push(`style="${escapeAttr(style)}"`);
     }
     if (props.url !== undefined) attrs.push(`url="${escapeAttr(props.url)}"`);
     if (props.data !== undefined) attrs.push(`data="${escapeAttr(props.data)}"`);
@@ -59,16 +180,16 @@ export const buildButton = (
     let button: RichMessageButton;
     switch (btnType) {
         case 'url':
-            button = { ...base, url: String(props.url ?? '') };
+            button = { ...base, url: assertButtonUrl(props.url) };
             break;
         case 'web_app':
-            button = { ...base, web_app: { url: String(props.url ?? '') } };
+            button = { ...base, web_app: { url: assertHttpsUrl(props.url, 'web_app') } };
             break;
         case 'login_url':
             button = {
                 ...base,
                 login_url: {
-                    url: String(props.url ?? ''),
+                    url: assertHttpsUrl(props.url, 'login_url'),
                     ...(forwardText !== undefined ? { forward_text: String(forwardText) } : {}),
                     ...(reqWrite === true ? { request_write_access: true } : {}),
                 },
@@ -92,16 +213,37 @@ export const buildButton = (
                 },
             };
             break;
-        case 'copy_text':
-            button = { ...base, copy_text: { text: String(props.text ?? plainText) } };
+        case 'copy_text': {
+            const copyValue = String(props.text ?? plainText);
+            if (copyValue.length < 1 || copyValue.length > 256) {
+                throw new RichValidationError(
+                    `<Button type="copy_text"> text must be 1-256 characters (got ${copyValue.length}).`,
+                    { tagPath: 'tg-button' },
+                );
+            }
+            button = { ...base, copy_text: { text: copyValue } };
             break;
+        }
         case 'disabled':
             button = { ...base, disabled: {} };
             break;
-        case 'callback_data':
-        default:
-            button = { ...base, callback_data: String(props.data ?? '') };
+        case 'callback_data': {
+            if (typeof props.data !== 'string' || props.data.length === 0) {
+                throw new RichValidationError(
+                    '<Button type="callback_data"> requires a non-empty "data" payload (1-64 bytes).',
+                    { tagPath: 'tg-button' },
+                );
+            }
+            const byteLen = utf8ByteLength(props.data);
+            if (byteLen < 1 || byteLen > 64) {
+                throw new RichValidationError(
+                    `<Button type="callback_data"> "data" must be 1-64 UTF-8 bytes (got ${byteLen}).`,
+                    { tagPath: 'tg-button' },
+                );
+            }
+            button = { ...base, callback_data: props.data };
             break;
+        }
     }
 
     const inner = labelHtml || escapeHtml(plainText);
