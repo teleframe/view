@@ -21,10 +21,17 @@ export const renderHtml = (node: unknown, options?: RichRenderOptions): RichHtml
     const html = ir.htmlFragments.join('');
     assertUtf8ByteLimit(utf8ByteLength(html));
 
+    const result: RichHtmlResult = { html };
     if (ir.media.length > 0) {
-        return { html, media: ir.media };
+        result.media = ir.media;
     }
-    return { html };
+    if (ir.isRtl !== undefined) {
+        result.is_rtl = ir.isRtl;
+    }
+    if (ir.skipEntityDetection !== undefined) {
+        result.skip_entity_detection = ir.skipEntityDetection;
+    }
+    return result;
 };
 
 /**
