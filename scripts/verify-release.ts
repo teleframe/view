@@ -95,9 +95,22 @@ async function verifyRelease() {
 
     // 5. Package & Test @teleframe/view npm tarball (root & subpaths)
     await runStep('Verifying @teleframe/view npm tarball installation', async () => {
-        const packRes = await $`npm pack`.cwd(ROOT_DIR).quiet().text();
-        const tarballName = packRes.trim().split('\n').pop()?.trim();
-        if (!tarballName) throw new Error('Could not determine root tarball name from npm pack');
+        const pkg = await Bun.file(`${ROOT_DIR}/package.json`).json();
+        const packRaw = await $`npm pack --json`.cwd(ROOT_DIR).quiet().text();
+        let tarballName: string | undefined;
+        if (packRaw.trim()) {
+            const parsed = JSON.parse(packRaw) as Array<{ filename?: string }>;
+            tarballName = parsed[0]?.filename;
+        }
+        if (!tarballName) {
+            const expected = `${String(pkg.name).replace(/^@/, '').replace(/\//g, '-')}-${pkg.version}.tgz`;
+            if (await Bun.file(`${ROOT_DIR}/${expected}`).exists()) {
+                tarballName = expected;
+            }
+        }
+        if (!tarballName) {
+            throw new Error('Could not determine root tarball name from npm pack --json');
+        }
         const tarballPath = `${ROOT_DIR}/${tarballName}`;
 
         const tmpDir = `/tmp/test-root-install-${Date.now()}`;
