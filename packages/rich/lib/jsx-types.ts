@@ -103,14 +103,18 @@ export interface RichOlTagProps extends RichBaseTagProps {
     reversed?: boolean;
 }
 
+/** Props for `<checkbox>` / `<Checkbox>` task list item elements. */
+export interface RichCheckboxTagProps extends RichBaseTagProps {
+    /** Whether the task checkbox is checked */
+    checked?: boolean;
+}
+
 /** Props for `<li>` / `<Li>` list item elements. */
 export interface RichLiTagProps extends RichBaseTagProps {
     /** Explicit ordinal value override for ordered lists */
     value?: number;
     /** Per-item marker style override */
     type?: string;
-    /** Task list checkbox state (`true` = checked, `false` = unchecked) */
-    checked?: boolean;
 }
 
 /** Props for `<table>` / `<Table>` elements. */
@@ -145,14 +149,20 @@ export interface RichDetailsTagProps extends RichBaseTagProps {
     summary?: RichChildren;
 }
 
-/** Props for `<tg-map>` / `` geographic map elements. */
+/** Props for `<tg-map>` / `<Map>` geographic map elements. */
 export interface RichMapTagProps extends RichBaseTagProps {
     /** Latitude in degrees (`-90..90`) */
     lat: number;
     /** Longitude in degrees (`-180..180`) */
     long: number;
-    /** Map zoom level (`1..20`) */
+    /** Map zoom level (`0..24`) */
     zoom?: number;
+    /** Map viewport width in pixels (`0..10000`, width + height <= 10000, ratio <= 20) */
+    width?: number;
+    /** Map viewport height in pixels (`0..10000`, width + height <= 10000, ratio <= 20) */
+    height?: number;
+    /** Optional map caption text or inline nodes */
+    caption?: RichChildren;
 }
 
 /** Props for `<tg-reference>` / `<Reference>` footnote marker elements. */
@@ -256,6 +266,8 @@ export namespace JSX {
         ol: RichOlTagProps;
         /** List item (`<li>`). Equivalent to `<Li>` / `li()`. @example `<li>Item</li>` */
         li: RichLiTagProps;
+        /** Task list item (`<checkbox>`). Equivalent to `<Checkbox>` / `checkbox()`. Standalone element (forbidden inside `<ul>`, `<ol>`, `<li>`); consecutive items group into `<ul><li><input type="checkbox">...</li></ul>`. @example `<checkbox checked>Done</checkbox>` */
+        checkbox: RichCheckboxTagProps;
         /** Photo attachment (`<img>`). Equivalent to `<Img>` / `img()`. @example `<img url="https://example.com/photo.jpg" />` */
         img: RichMediaTagProps;
         /** Video attachment (`<video>`). Equivalent to `<Video>` / `video()`. @example `<video url="https://example.com/clip.mp4" />` */

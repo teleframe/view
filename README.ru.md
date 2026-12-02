@@ -23,22 +23,22 @@ JSX/TSX и функциональный движок разметки для Tel
 `@teleframe/view` проверяет эти ограничения локально до отправки запроса:
 
 1. **Два движка в одном пакете:**
-    - `@teleframe/view` / `@teleframe/view/native`: классический `sendMessage` (`MessageEntity[]` и Telegram HTML).
-    - `@teleframe/view/rich`: **Rich Messages** из Bot API 10.1/10.2 (`sendRichMessage`, `sendRichMessageDraft`: заголовки, таблицы, коллажи, формулы, кнопки, раскрывающиеся блоки `<Details>`, потоковые черновики `<Thinking>`).
+    - `@teleframe/view` / `@teleframe/view/native` _(production-ready)_: классический `sendMessage` (`MessageEntity[]` и Telegram HTML).
+    - `@teleframe/view/rich` _(Bot API 10.5, отслеживает обновления спецификации)_: **Rich Messages** (`sendRichMessage`, `sendRichMessageDraft`: заголовки, таблицы, коллажи, формулы, кнопки, раскрывающиеся блоки `<Details>`, карты, документы и потоковые черновики `<Thinking>`).
 2. **JSX, строчные теги или функции без JSX:** пишите `<Bold>`, `<b>` или `bold(...)` и свободно комбинируйте их.
-3. **Локальная валидация и экранирование:** текст, атрибуты и схемы URL (`http:`, `https:`, `tg:`, `mailto:`, `tel:`) проверяются заранее.
+3. **Локальная валидация и экранирование:** текст, атрибуты, payload кнопок, параметры карт и схемы URL (`http:`, `https:`, `tg:`, `mailto:`, `tel:`) проверяются заранее.
 4. **Zero runtime dependencies:** работает в Bun, Node.js и Deno.
 
 ---
 
 ## Модули
 
-| Модуль          | Импорт                                         | Назначение                                                                               | Документация                                        |
-| :-------------- | :--------------------------------------------- | :--------------------------------------------------------------------------------------- | :-------------------------------------------------- |
-| **`native`**    | `@teleframe/view` или `@teleframe/view/native` | Классические `MessageEntity[]` и Telegram HTML                                           | [Native Docs](./packages/native/README.md)          |
-| **`rich`**      | `@teleframe/view/rich`                         | Структурированные `InputRichMessage` блоки и Rich HTML                                   | [Rich Docs](./packages/rich/README.md)              |
-| **`keyboards`** | `@teleframe/view/keyboards`                    | 🚧 _В планах:_ декларативные Inline и Reply клавиатуры с авто-сеткой и типизацией данных | [Keyboards Docs](./packages/keyboards/README.ru.md) |
-| **`widgets`**   | `@teleframe/view/widgets`                      | 🚧 _В планах:_ интерактивные HTML-виджеты Bot API 10.4 (`<= 4096B deflate`)              | [Widgets Docs](./packages/widgets/README.ru.md)     |
+| Модуль          | Импорт                                         | Статус и назначение                                                                      | Документация                                  |
+| :-------------- | :--------------------------------------------- | :--------------------------------------------------------------------------------------- | :-------------------------------------------- |
+| **`native`**    | `@teleframe/view` или `@teleframe/view/native` | Production-ready: классические `MessageEntity[]` и Telegram HTML                         | [Native Docs](./packages/native/README.ru.md) |
+| **`rich`**      | `@teleframe/view/rich`                         | Bot API 10.5: `InputRichMessage` блоки и Rich HTML (с contract-тестами)                  | [Rich Docs](./packages/rich/README.ru.md)     |
+| **`keyboards`** | `@teleframe/view/keyboards`                    | 🚧 _В планах:_ декларативные Inline и Reply клавиатуры с авто-сеткой и типизацией данных | [Roadmap](./ROADMAP.md)                       |
+| **`widgets`**   | `@teleframe/view/widgets`                      | 🚧 _В планах:_ интерактивные HTML-виджеты Bot API 10.4 (`<= 4096B deflate`)              | [Roadmap](./ROADMAP.md)                       |
 
 Подробный план развития смотрите в [ROADMAP.md](./ROADMAP.md).
 
@@ -119,6 +119,7 @@ import {
     Button,
     ButtonRow,
     Caption,
+    Checkbox,
     Details,
     H1,
     P,
@@ -150,7 +151,10 @@ const richPage = (
         </Table>
         <Details>
             <Summary>Список изменений</Summary>
-            <P>Добавлен однопроходный компилятор Rich IR и локальная валидация.</P>
+            <Checkbox checked>
+                Добавлен однопроходный компилятор Rich IR и локальная валидация.
+            </Checkbox>
+            <Checkbox>Опубликованы contract-тесты совместимости с Bot API 10.5.</Checkbox>
         </Details>
         <ButtonRow align="center">
             <Button type="url" style="primary" url="https://example.com/release/482">
@@ -192,37 +196,9 @@ const payload = render(
 
 ---
 
-### Интерактивные HTML-виджеты (`@teleframe/view/widgets`, В планах)
+### Планируемые модули (`keyboards`, `widgets`)
 
-```tsx
-/** @jsxImportSource @teleframe/view/widgets */
-import { Button, Card, Script, WidgetLayout } from '@teleframe/view/widgets';
-
-const onMount = ({ count }: { count: number }) => {
-    document.getElementById('inc')?.addEventListener('click', () => {
-        window.TelegramWidget?.request('increment').then((res) => {
-            const el = document.getElementById('val');
-            if (res?.result && el) el.textContent = String(JSON.parse(res.result).count);
-        });
-    });
-};
-
-export const CounterWidget = ({ count }: { count: number }) => (
-    <WidgetLayout>
-        <Card>
-            <div>
-                Счётчик: <strong id="val">{count}</strong>
-            </div>
-            <Button id="inc" variant="primary">
-                Увеличить +1
-            </Button>
-        </Card>
-        <Script fn={onMount} args={[{ count }]} />
-    </WidgetLayout>
-);
-```
-
-Подробнее о режимах экранов, UI-ките на `--tg-theme-*` и проверке лимита `4096` байт читайте в [packages/widgets/README.ru.md](./packages/widgets/README.ru.md).
+Модули `@teleframe/view/keyboards` (типизированные callback-данные, авто-сетка) и `@teleframe/view/widgets` (HTML-виджеты Bot API 10.4) ещё не опубликованы. Планы и прогресс описаны в [ROADMAP.md](./ROADMAP.md).
 
 ---
 

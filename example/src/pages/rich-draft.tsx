@@ -8,13 +8,12 @@ import {
     Bold,
     Button,
     ButtonRow,
+    Checkbox,
     Footer,
     H2,
     Italic,
-    Li,
     P,
     Thinking,
-    Ul,
     render,
     renderHtml,
     type InputRichMessage,
@@ -36,22 +35,22 @@ export const RichDraftPage = ({ step, thinkingSteps, answerText, isFinal }: Rich
     return (
         <>
             <H2>{isFinal ? '✅ Final Rich Answer' : '🤖 Streaming Rich Draft...'}</H2>
-            {!isFinal
-                ? Thinking({
-                      children: [
-                          <P key="title">
-                              <Bold>Reasoning Trace (step {step}):</Bold>
-                          </P>,
-                          <Ul key="steps">
-                              {thinkingSteps.map((s, idx) => (
-                                  <Li key={idx} checked={idx < thinkingSteps.length - 1}>
-                                      {s}
-                                  </Li>
-                              ))}
-                          </Ul>,
-                      ],
-                  })
-                : null}
+            {!isFinal && thinkingSteps.length > 0 ? (
+                <>
+                    {Thinking({
+                        children: (
+                            <P>
+                                <Bold>Reasoning Trace (step {step})</Bold>
+                            </P>
+                        ),
+                    })}
+                    {thinkingSteps.map((s, idx) => (
+                        <Checkbox key={idx} checked={idx < thinkingSteps.length - 1}>
+                            {s}
+                        </Checkbox>
+                    ))}
+                </>
+            ) : null}
             <P>{answerText}</P>
             {isFinal ? (
                 <ButtonRow align="center">

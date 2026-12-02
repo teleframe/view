@@ -6,7 +6,7 @@
 import { createRichTag, type RichTagComponent } from '../shared';
 
 /**
- * Unordered list block (`<ul>`), compiled to `InputRichBlockList` (`ordered: false`).
+ * Unordered list block (`<ul>`), compiled to `InputRichBlockList` (items omit `value` and `type`).
  */
 export const Ul: RichTagComponent = createRichTag('ul');
 

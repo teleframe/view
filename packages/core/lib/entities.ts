@@ -31,7 +31,9 @@ export interface CommonMessageEntity extends BaseMessageEntity {
         | 'spoiler'
         | 'blockquote'
         | 'expandable_blockquote'
-        | 'code';
+        | 'code'
+        | 'bank_card_number'
+        | 'ton_address';
 }
 
 /** Union of all supported Telegram Bot API `MessageEntity` type strings. */

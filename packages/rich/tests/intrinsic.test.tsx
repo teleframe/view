@@ -22,8 +22,10 @@ describe('@teleframe/view/rich intrinsic lowercase JSX tags', () => {
                     <p>Pull quote</p>
                 </aside>
                 <ol start={2} type="a">
-                    <li checked>Task</li>
+                    <li>Task</li>
                 </ol>
+                <checkbox checked>Checked task</checkbox>
+                <checkbox>Open task</checkbox>
                 <figure>
                     <img url="https://example.com/a.jpg" spoiler />
                     <figcaption>Caption</figcaption>

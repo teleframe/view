@@ -10,11 +10,12 @@ import {
     type ResolvedNode,
     type TeleframeElement,
 } from '@core';
+import { RichValidationError } from '../errors';
 import type { InputRichBlock, RichMessageButton } from '../types';
 import { buildButton, type RichTextCompiler } from './buttons';
-import { buildListBlock } from './containers';
+import { buildCheckboxGroupBlock, buildListBlock } from './containers';
 import { buildMediaElement, type MediaRegistry } from './media';
-import { buildFigureBlock, buildMediaGroupBlock } from './media-groups';
+import { buildFigureBlock, buildMapBlock, buildMediaGroupBlock } from './media-groups';
 import { buildDetailsBlock, buildQuoteBlock } from './quote-details';
 import { flattenNodes, isElement, MEDIA_TAG_TO_MEDIA_TYPE } from './shared';
 import { buildTableBlock } from './table';
@@ -45,6 +46,15 @@ const isBlockElement = (tag: string, props: Record<string, unknown>): boolean =>
     tag in MEDIA_TAG_TO_MEDIA_TYPE ||
     (tag === 'a' && props.name !== undefined && props.href === undefined);
 
+/**
+ * Creates a block-level compiler that converts resolved Rich nodes into `InputRichBlock[]`
+ * and HTML fragments, grouping adjacent `<checkbox>` items into `<ul>` list blocks.
+ *
+ * @param registry - Media attachment registry for deduplicated `fileId` references
+ * @param toRichText - Inline RichText compiler
+ * @param state - RawHtml tracking state
+ * @returns Object exposing `compileBlocks`
+ */
 export const createBlockCompiler = (
     registry: MediaRegistry,
     toRichText: RichTextCompiler,
@@ -56,6 +66,7 @@ export const createBlockCompiler = (
         const blocks: InputRichBlock[] = [];
         const htmlFragments: string[] = [];
         let inlineBuffer: ResolvedNode[] = [];
+        let checkboxBuffer: TeleframeElement[] = [];
 
         const flushInline = () => {
             if (inlineBuffer.length === 0) return;
@@ -66,14 +77,24 @@ export const createBlockCompiler = (
             if (html.length > 0) htmlFragments.push(`<p>${html}</p>`);
         };
 
+        const flushCheckboxes = () => {
+            if (checkboxBuffer.length === 0) return;
+            const res = buildCheckboxGroupBlock(checkboxBuffer, toRichText);
+            checkboxBuffer = [];
+            blocks.push(res.block);
+            htmlFragments.push(res.html);
+        };
+
         for (const item of flattenNodes(input)) {
             if (typeof item === 'string' || typeof item === 'number') {
                 if (String(item).trim().length === 0 && inlineBuffer.length === 0) continue;
+                flushCheckboxes();
                 inlineBuffer.push(item);
                 continue;
             }
             if (!isElement(item)) continue;
             if (item.type === RAW_HTML_TYPE) {
+                flushCheckboxes();
                 flushInline();
                 state.markRawHtml();
                 htmlFragments.push(String(item.props?.html ?? ''));
@@ -82,13 +103,21 @@ export const createBlockCompiler = (
             if (typeof item.type !== 'string') continue;
             const tag = item.type.toLowerCase();
             const props = item.props ?? {};
+            if (tag === 'checkbox') {
+                flushInline();
+                checkboxBuffer.push(item);
+                continue;
+            }
             if (!isBlockElement(tag, props)) {
+                flushCheckboxes();
                 inlineBuffer.push(item);
                 continue;
             }
+            flushCheckboxes();
             flushInline();
             emitSingleBlock(tag, item, props, blocks, htmlFragments);
         }
+        flushCheckboxes();
         flushInline();
         return { blocks, htmlFragments };
     };
@@ -159,16 +188,9 @@ export const createBlockCompiler = (
             blocks.push(res.block);
             htmlFragments.push(res.html);
         } else if (tag === 'tg-map') {
-            const lat = Number(props.lat);
-            const long = Number(props.long);
-            const zoom = props.zoom !== undefined ? Number(props.zoom) : undefined;
-            blocks.push({
-                type: 'map',
-                location: { latitude: lat, longitude: long },
-                ...(zoom !== undefined ? { zoom } : {}),
-            });
-            const zoomAttr = zoom !== undefined ? ` zoom="${zoom}"` : '';
-            htmlFragments.push(`<tg-map lat="${lat}" long="${long}"${zoomAttr}></tg-map>`);
+            const res = buildMapBlock(props, toRichText);
+            blocks.push(res.block);
+            htmlFragments.push(res.html);
         } else if (tag === 'a' && props.name !== undefined && props.href === undefined) {
             const name = String(props.name);
             blocks.push({ type: 'anchor', name });
@@ -222,7 +244,19 @@ export const createBlockCompiler = (
                 btnHtmls.push(built.html);
             }
         }
+        if (rowButtons.length < 1 || rowButtons.length > 8) {
+            throw new RichValidationError(
+                `<ButtonRow> must contain 1-8 <Button> elements, got ${rowButtons.length}.`,
+                { tagPath: 'tg-button-row' },
+            );
+        }
         const align = props.align as 'left' | 'center' | 'right' | undefined;
+        if (align !== undefined && align !== 'left' && align !== 'center' && align !== 'right') {
+            throw new RichValidationError(
+                `Invalid <ButtonRow> align: "${String(align)}" (must be "left", "center", or "right").`,
+                { tagPath: 'tg-button-row' },
+            );
+        }
         blocks.push({ type: 'buttons', buttons: rowButtons, ...(align ? { align } : {}) });
         const alignAttr = align ? ` align="${escapeAttr(align)}"` : '';
         htmlFragments.push(`<tg-button-row${alignAttr}>${btnHtmls.join('')}</tg-button-row>`);

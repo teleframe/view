@@ -37,11 +37,16 @@ export interface RichRenderOptions {
 }
 
 /**
- * Output returned by `renderHtml()`, containing compiled HTML and optional deduplicated media.
+ * Output returned by `renderHtml()`, containing compiled HTML, optional deduplicated media,
+ * and optional message-level flags (`is_rtl`, `skip_entity_detection`).
  */
 export interface RichHtmlResult {
     /** Sanitized Rich HTML string */
     html: string;
     /** Deduplicated `fileId` media entries (omitted when none are present) */
     media?: InputRichMessageMedia[];
+    /** Whether the message layout is right-to-left */
+    is_rtl?: boolean;
+    /** Disable automatic Telegram entity detection on plain text */
+    skip_entity_detection?: boolean;
 }

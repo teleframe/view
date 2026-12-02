@@ -60,7 +60,7 @@ describe('@teleframe/view/rich — Core Blocks, Media, Buttons & Drafts', () => 
                 </Blockquote>
                 <Aside>Pull quote text</Aside>
                 <Ul>
-                    <Li checked>First task</Li>
+                    <Li>First item</Li>
                     <Li>
                         Second item
                         <Ol start={3} type="a" reversed>

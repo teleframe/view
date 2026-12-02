@@ -23,22 +23,22 @@ Formatting Telegram messages by hand breaks on edge cases:
 `@teleframe/view` checks these constraints locally before any network request:
 
 1. **Two engines in one package:**
-    - `@teleframe/view` / `@teleframe/view/native`: classic `sendMessage` (`MessageEntity[]` and Telegram HTML).
-    - `@teleframe/view/rich`: Bot API 10.1/10.2 **Rich Messages** (`sendRichMessage`, `sendRichMessageDraft`: headings, tables, collages, math, buttons, collapsible details, and streaming `<Thinking>` drafts).
+    - `@teleframe/view` / `@teleframe/view/native` _(production-ready)_: classic `sendMessage` (`MessageEntity[]` and Telegram HTML).
+    - `@teleframe/view/rich` _(Bot API 10.5, actively tracking spec)_: **Rich Messages** (`sendRichMessage`, `sendRichMessageDraft`: headings, tables, collages, math, buttons, collapsible details, maps, documents, and streaming `<Thinking>` drafts).
 2. **JSX, intrinsic tags, or plain functions:** Use `<Bold>`, `<b>`, or `bold(...)`, and mix them freely.
-3. **Pre-flight validation and escaping:** Text, attributes, and URL schemes (`http:`, `https:`, `tg:`, `mailto:`, `tel:`) are validated locally.
+3. **Pre-flight validation and escaping:** Text, attributes, button payloads, map bounds, and URL schemes (`http:`, `https:`, `tg:`, `mailto:`, `tel:`) are validated locally.
 4. **Zero runtime dependencies:** Runs on Bun, Node.js, and Deno.
 
 ---
 
 ## Modules
 
-| Module          | Import Path                                   | Purpose                                                                           | Docs                                             |
-| :-------------- | :-------------------------------------------- | :-------------------------------------------------------------------------------- | :----------------------------------------------- |
-| **`native`**    | `@teleframe/view` or `@teleframe/view/native` | Classic `MessageEntity[]` and Telegram HTML                                       | [Native Docs](./packages/native/README.md)       |
-| **`rich`**      | `@teleframe/view/rich`                        | Structured `InputRichMessage` blocks & Rich HTML                                  | [Rich Docs](./packages/rich/README.md)           |
-| **`keyboards`** | `@teleframe/view/keyboards`                   | 🚧 _Planned:_ Declarative Inline & Reply keyboards with auto-grid & typed actions | [Keyboards Docs](./packages/keyboards/README.md) |
-| **`widgets`**   | `@teleframe/view/widgets`                     | 🚧 _Planned:_ Interactive Bot API 10.4 HTML Widgets (`<= 4096B deflate`)          | [Widgets Docs](./packages/widgets/README.md)     |
+| Module          | Import Path                                   | Status & Purpose                                                                    | Docs                                       |
+| :-------------- | :-------------------------------------------- | :---------------------------------------------------------------------------------- | :----------------------------------------- |
+| **`native`**    | `@teleframe/view` or `@teleframe/view/native` | Production-ready: classic `MessageEntity[]` and Telegram HTML                       | [Native Docs](./packages/native/README.md) |
+| **`rich`**      | `@teleframe/view/rich`                        | Bot API 10.5: structured `InputRichMessage` blocks & Rich HTML (contract-tested)    | [Rich Docs](./packages/rich/README.md)     |
+| **`keyboards`** | `@teleframe/view/keyboards`                   | 🚧 _Planned:_ Declarative Inline & Reply keyboards with auto-grid & typed callbacks | [Roadmap](./ROADMAP.md)                    |
+| **`widgets`**   | `@teleframe/view/widgets`                     | 🚧 _Planned:_ Interactive Bot API 10.4 HTML Widgets (`<= 4096B deflate`)            | [Roadmap](./ROADMAP.md)                    |
 
 See [ROADMAP.md](./ROADMAP.md) for upcoming modules (`keyboards`, `widgets`).
 
@@ -119,6 +119,7 @@ import {
     Button,
     ButtonRow,
     Caption,
+    Checkbox,
     Details,
     H1,
     P,
@@ -150,7 +151,8 @@ const richPage = (
         </Table>
         <Details>
             <Summary>Changelog</Summary>
-            <P>Added Rich Messages IR compiler and pre-flight validation.</P>
+            <Checkbox checked>Added Rich Messages IR compiler and pre-flight validation.</Checkbox>
+            <Checkbox>Published Bot API 10.5 compatibility suite.</Checkbox>
         </Details>
         <ButtonRow align="center">
             <Button type="url" style="primary" url="https://example.com/release/482">
@@ -192,37 +194,9 @@ const payload = render(
 
 ---
 
-### Interactive HTML Widgets (`@teleframe/view/widgets`, Planned)
+### Upcoming Modules (`keyboards`, `widgets`)
 
-```tsx
-/** @jsxImportSource @teleframe/view/widgets */
-import { Button, Card, Script, WidgetLayout } from '@teleframe/view/widgets';
-
-const onMount = ({ count }: { count: number }) => {
-    document.getElementById('inc')?.addEventListener('click', () => {
-        window.TelegramWidget?.request('increment').then((res) => {
-            const el = document.getElementById('val');
-            if (res?.result && el) el.textContent = String(JSON.parse(res.result).count);
-        });
-    });
-};
-
-export const CounterWidget = ({ count }: { count: number }) => (
-    <WidgetLayout>
-        <Card>
-            <div>
-                Count: <strong id="val">{count}</strong>
-            </div>
-            <Button id="inc" variant="primary">
-                Increment +1
-            </Button>
-        </Card>
-        <Script fn={onMount} args={[{ count }]} />
-    </WidgetLayout>
-);
-```
-
-See [packages/widgets/README.md](./packages/widgets/README.md) for screen paradigms, the `--tg-theme-*` UI kit, and the `4096`-byte deflate inspector.
+`@teleframe/view/keyboards` (typed callbacks, auto-grid layouts) and `@teleframe/view/widgets` (Bot API 10.4 HTML widgets) are not yet published. Track their design and progress in [ROADMAP.md](./ROADMAP.md).
 
 ---
 

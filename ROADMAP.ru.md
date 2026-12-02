@@ -10,7 +10,7 @@
 | :---------------- | :-------------------------- | :------------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Core**          | внутренний (`@core`)        | ✅ Готово           | Экранирование, проверка URL, нормализация времени, `TeleframeError`, `resolveTree`, типы `MessageEntity`                                                                      |
 | **Native**        | `@teleframe/view/native`    | ✅ Production Ready | Классический `sendMessage` (`MessageEntity[]` со смещениями UTF-16 и экранированный Telegram HTML)                                                                            |
-| **Rich Messages** | `@teleframe/view/rich`      | ✅ Готово           | Bot API 10.1/10.2 `InputRichMessage` (`blocks[]` и Rich HTML), таблицы, формулы, коллажи, кнопки, черновики                                                                   |
+| **Rich Messages** | `@teleframe/view/rich`      | ✅ Готово           | Bot API 10.5 `InputRichMessage` (`blocks[]` и Rich HTML), чеклисты, таблицы, формулы, коллажи, карты, документы, кнопки, черновики                                            |
 | **Keyboards**     | `@teleframe/view/keyboards` | 🚧 Следующий        | Декларативные **Inline** и **Reply** клавиатуры на JSX/функциях с сеточным `<InlineKeyboard>`, типизацией `callback_data` и diff-патчингом                                    |
 | **HTML Widgets**  | `@teleframe/view/widgets`   | ⏳ В планах         | **Telegram Bot API 10.4 HTML Widgets** (интерактивные сайты внутри сообщений) со своим компилятором, агрессивным минификатором (`<= 4096B deflate`) и `--tg-theme-*` UI-китом |
 

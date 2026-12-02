@@ -6,7 +6,7 @@
 import { createRichTag, type RichTagComponent } from '../shared';
 
 /**
- * Level-2 section heading (`<h2>`), compiled to `InputRichBlockSectionHeading` (`level: 2`).
+ * Level-2 section heading (`<h2>`), compiled to `InputRichBlockSectionHeading` (`size: 2`).
  */
 export const H2: RichTagComponent = createRichTag('h2');
 

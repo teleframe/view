@@ -76,7 +76,7 @@ describe('packages/rich Stage 1 blocks renderer', () => {
         });
         expect(msg.blocks?.[5]).toEqual({
             type: 'list',
-            items: [{ blocks: [{ type: 'paragraph', text: 'Item B' }] }],
+            items: [{ blocks: [{ type: 'paragraph', text: 'Item B' }], value: 2, type: '1' }],
         });
         expect(msg.blocks?.[6]).toEqual({ type: 'footer', text: 'Footer note' });
     });

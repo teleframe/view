@@ -42,11 +42,7 @@ describe('packages/rich exhaustive functional & table/inline coverage', () => {
             details('Details body'),
             table(<Tr>{[th('H'), td('D')]}</Tr>),
             reference('top', 'Back'),
-            buttonRow(
-                <Button type="disabled" style="link">
-                    Disabled
-                </Button>,
-            ),
+            buttonRow(<Button type="disabled">Disabled</Button>),
         ];
 
         const msg = render(tree);
