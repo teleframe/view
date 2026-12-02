@@ -103,12 +103,10 @@ export interface RichOlTagProps extends RichBaseTagProps {
     reversed?: boolean;
 }
 
-/** Props for `<checkbox>` intrinsic element inside `<li>` / `<Li>`. */
-export interface RichCheckboxTagProps {
+/** Props for `<checkbox>` / `<Checkbox>` task list item elements. */
+export interface RichCheckboxTagProps extends RichBaseTagProps {
     /** Whether the task checkbox is checked */
     checked?: boolean;
-    /** Optional JSX reconciliation key */
-    key?: string | number | null;
 }
 
 /** Props for `<li>` / `<Li>` list item elements. */
@@ -117,8 +115,6 @@ export interface RichLiTagProps extends RichBaseTagProps {
     value?: number;
     /** Per-item marker style override */
     type?: string;
-    /** Task list checkbox state (`true` = checked, `false` = unchecked) */
-    checked?: boolean;
 }
 
 /** Props for `<table>` / `<Table>` elements. */
@@ -270,7 +266,7 @@ export namespace JSX {
         ol: RichOlTagProps;
         /** List item (`<li>`). Equivalent to `<Li>` / `li()`. @example `<li>Item</li>` */
         li: RichLiTagProps;
-        /** Task list checkbox (`<checkbox>`). Compiled into `<input type="checkbox">` inside `<li>`. @example `<li><checkbox checked />Done</li>` */
+        /** Task list item (`<checkbox>`). Equivalent to `<Checkbox>` / `checkbox()`. Standalone element (forbidden inside `<ul>`, `<ol>`, `<li>`); consecutive items group into `<ul><li><input type="checkbox">...</li></ul>`. @example `<checkbox checked>Done</checkbox>` */
         checkbox: RichCheckboxTagProps;
         /** Photo attachment (`<img>`). Equivalent to `<Img>` / `img()`. @example `<img url="https://example.com/photo.jpg" />` */
         img: RichMediaTagProps;

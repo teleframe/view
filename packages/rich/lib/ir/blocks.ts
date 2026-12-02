@@ -13,7 +13,7 @@ import {
 import { RichValidationError } from '../errors';
 import type { InputRichBlock, RichMessageButton } from '../types';
 import { buildButton, type RichTextCompiler } from './buttons';
-import { buildListBlock } from './containers';
+import { buildCheckboxGroupBlock, buildListBlock } from './containers';
 import { buildMediaElement, type MediaRegistry } from './media';
 import { buildFigureBlock, buildMapBlock, buildMediaGroupBlock } from './media-groups';
 import { buildDetailsBlock, buildQuoteBlock } from './quote-details';
@@ -46,6 +46,15 @@ const isBlockElement = (tag: string, props: Record<string, unknown>): boolean =>
     tag in MEDIA_TAG_TO_MEDIA_TYPE ||
     (tag === 'a' && props.name !== undefined && props.href === undefined);
 
+/**
+ * Creates a block-level compiler that converts resolved Rich nodes into `InputRichBlock[]`
+ * and HTML fragments, grouping adjacent `<checkbox>` items into `<ul>` list blocks.
+ *
+ * @param registry - Media attachment registry for deduplicated `fileId` references
+ * @param toRichText - Inline RichText compiler
+ * @param state - RawHtml tracking state
+ * @returns Object exposing `compileBlocks`
+ */
 export const createBlockCompiler = (
     registry: MediaRegistry,
     toRichText: RichTextCompiler,
@@ -57,6 +66,7 @@ export const createBlockCompiler = (
         const blocks: InputRichBlock[] = [];
         const htmlFragments: string[] = [];
         let inlineBuffer: ResolvedNode[] = [];
+        let checkboxBuffer: TeleframeElement[] = [];
 
         const flushInline = () => {
             if (inlineBuffer.length === 0) return;
@@ -67,14 +77,24 @@ export const createBlockCompiler = (
             if (html.length > 0) htmlFragments.push(`<p>${html}</p>`);
         };
 
+        const flushCheckboxes = () => {
+            if (checkboxBuffer.length === 0) return;
+            const res = buildCheckboxGroupBlock(checkboxBuffer, toRichText);
+            checkboxBuffer = [];
+            blocks.push(res.block);
+            htmlFragments.push(res.html);
+        };
+
         for (const item of flattenNodes(input)) {
             if (typeof item === 'string' || typeof item === 'number') {
                 if (String(item).trim().length === 0 && inlineBuffer.length === 0) continue;
+                flushCheckboxes();
                 inlineBuffer.push(item);
                 continue;
             }
             if (!isElement(item)) continue;
             if (item.type === RAW_HTML_TYPE) {
+                flushCheckboxes();
                 flushInline();
                 state.markRawHtml();
                 htmlFragments.push(String(item.props?.html ?? ''));
@@ -83,13 +103,21 @@ export const createBlockCompiler = (
             if (typeof item.type !== 'string') continue;
             const tag = item.type.toLowerCase();
             const props = item.props ?? {};
+            if (tag === 'checkbox') {
+                flushInline();
+                checkboxBuffer.push(item);
+                continue;
+            }
             if (!isBlockElement(tag, props)) {
+                flushCheckboxes();
                 inlineBuffer.push(item);
                 continue;
             }
+            flushCheckboxes();
             flushInline();
             emitSingleBlock(tag, item, props, blocks, htmlFragments);
         }
+        flushCheckboxes();
         flushInline();
         return { blocks, htmlFragments };
     };

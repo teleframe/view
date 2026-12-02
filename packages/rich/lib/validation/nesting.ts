@@ -8,13 +8,22 @@ import { RichValidationError } from '../errors';
 import { assertNestingLimit } from './limits';
 import { isTagAllowedInParent } from './rules';
 
+/** Options for pre-flight Rich tree validation. */
 export interface ValidateRichOptions {
+    /** Allow `<tg-thinking>` draft blocks when `true`. */
     draft?: boolean;
 }
 
 const isElement = (node: unknown): node is TeleframeElement =>
     typeof node === 'object' && node !== null && 'type' in (node as Record<string, unknown>);
 
+/**
+ * Validates nesting rules, depth limits, URLs, and `<Map>` bounds across a resolved Rich tree.
+ *
+ * @param node - Resolved JSX or functional node tree
+ * @param options - Optional validation flags (`draft`)
+ * @throws `RichValidationError` or `RichLimitError` on invalid structure
+ */
 export const validateRichTree = (node: ResolvedNode, options?: ValidateRichOptions): void => {
     const draft = options?.draft === true;
 

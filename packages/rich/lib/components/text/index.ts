@@ -1,5 +1,6 @@
 export * from './aside';
 export * from './blockquote';
+export * from './checkbox';
 export * from './cite';
 export * from './footer';
 export * from './h1';

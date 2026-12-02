@@ -3,6 +3,7 @@
  * @module @teleframe/view/rich/validation/rules
  */
 
+/** Inline formatting tags permitted inside text blocks and inline containers. */
 export const INLINE_FORMATTING_TAGS: Set<string> = new Set([
     'b',
     'strong',
@@ -28,6 +29,7 @@ export const INLINE_FORMATTING_TAGS: Set<string> = new Set([
     'tg-reference',
 ]);
 
+/** Media attachment tags supported by Rich Messages. */
 export const MEDIA_TAGS: Set<string> = new Set([
     'img',
     'video',
@@ -37,8 +39,10 @@ export const MEDIA_TAGS: Set<string> = new Set([
     'tg-document',
 ]);
 
+/** Media tags allowed inside `<tg-collage>` and `<tg-slideshow>`. */
 export const COLLAGE_ALLOWED_MEDIA_TAGS: Set<string> = new Set(['img', 'video', 'tg-animation']);
 
+/** Block-level tags in the Rich Messages grammar. */
 export const BLOCK_TAGS: Set<string> = new Set([
     'h1',
     'h2',
@@ -54,6 +58,7 @@ export const BLOCK_TAGS: Set<string> = new Set([
     'ul',
     'ol',
     'li',
+    'checkbox',
     'pre',
     'figure',
     'figcaption',
@@ -74,25 +79,29 @@ export const BLOCK_TAGS: Set<string> = new Set([
     ...MEDIA_TAGS,
 ]);
 
+/** Tags allowed directly inside `<blockquote>` (`InputRichBlockQuotation`). */
 export const QUOTE_ALLOWED_CHILDREN: Set<string> = new Set([
     'p',
     'ul',
     'ol',
+    'checkbox',
     'pre',
     'hr',
     'cite',
     ...INLINE_FORMATTING_TAGS,
 ]);
 
-export const THINKING_ALLOWED_CHILDREN: Set<string> = new Set([
+/** Tags allowed directly inside `<aside>` (`InputRichBlockPullQuotation`, inline text + optional `<p>`/`<cite>`). */
+export const PULLQUOTE_ALLOWED_CHILDREN: Set<string> = new Set([
     'p',
-    'ul',
-    'ol',
-    'pre',
-    'hr',
+    'cite',
     ...INLINE_FORMATTING_TAGS,
 ]);
 
+/** Tags allowed directly inside `<tg-thinking>` (`InputRichBlockThinking`, inline text + optional `<p>`). */
+export const THINKING_ALLOWED_CHILDREN: Set<string> = new Set(['p', ...INLINE_FORMATTING_TAGS]);
+
+/** Parent tags whose content is plain text only (except `<code>` directly inside `<pre>`). */
 export const NO_FORMATTING_PARENTS: Set<string> = new Set([
     'code',
     'pre',
@@ -100,19 +109,30 @@ export const NO_FORMATTING_PARENTS: Set<string> = new Set([
     'tg-math-block',
 ]);
 
+/** Tags allowed inside `<tg-button>`. */
 export const BUTTON_ALLOWED_CHILDREN: Set<string> = new Set(['tg-emoji', 'tg-time']);
 
+const CHILD_ONLY_TAGS: Set<string> = new Set([
+    'li',
+    'tr',
+    'th',
+    'td',
+    'caption',
+    'summary',
+    'figcaption',
+    'tg-button',
+]);
+
+/**
+ * Checks whether `childTag` is permitted directly inside `parentTag` (`null` for document root).
+ *
+ * @param parentTag - Lowercase parent tag name, or `null` at the root level
+ * @param childTag - Lowercase child tag name
+ * @returns `true` if the nesting pair is valid
+ */
 export const isTagAllowedInParent = (parentTag: string | null, childTag: string): boolean => {
     if (parentTag === null) {
-        // Root document
-        if (childTag === 'li' || childTag === 'tr' || childTag === 'th' || childTag === 'td') {
-            return false;
-        }
-        if (childTag === 'caption' || childTag === 'summary' || childTag === 'figcaption') {
-            return false;
-        }
-        if (childTag === 'tg-button' || childTag === 'checkbox') return false;
-        return true;
+        return !CHILD_ONLY_TAGS.has(childTag);
     }
 
     if (NO_FORMATTING_PARENTS.has(parentTag)) {
@@ -122,9 +142,13 @@ export const isTagAllowedInParent = (parentTag: string | null, childTag: string)
     }
 
     switch (parentTag) {
+        case 'hr':
+        case 'br':
+            return false;
         case 'blockquote':
-        case 'aside':
             return QUOTE_ALLOWED_CHILDREN.has(childTag);
+        case 'aside':
+            return PULLQUOTE_ALLOWED_CHILDREN.has(childTag);
         case 'tg-thinking':
             return THINKING_ALLOWED_CHILDREN.has(childTag);
         case 'ul':
@@ -135,9 +159,10 @@ export const isTagAllowedInParent = (parentTag: string | null, childTag: string)
                 childTag === 'ul' ||
                 childTag === 'ol' ||
                 childTag === 'p' ||
-                childTag === 'checkbox' ||
                 INLINE_FORMATTING_TAGS.has(childTag)
             );
+        case 'checkbox':
+            return childTag === 'p' || INLINE_FORMATTING_TAGS.has(childTag);
         case 'footer':
         case 'figcaption':
         case 'summary':
@@ -157,9 +182,9 @@ export const isTagAllowedInParent = (parentTag: string | null, childTag: string)
         case 'td':
             return INLINE_FORMATTING_TAGS.has(childTag);
         case 'details':
-            return childTag !== 'tg-thinking' && childTag !== 'summary'
-                ? true
-                : childTag === 'summary';
+            if (childTag === 'summary') return true;
+            if (childTag === 'tg-thinking' || CHILD_ONLY_TAGS.has(childTag)) return false;
+            return true;
         case 'tg-collage':
         case 'tg-slideshow':
             return COLLAGE_ALLOWED_MEDIA_TAGS.has(childTag) || childTag === 'figure';
