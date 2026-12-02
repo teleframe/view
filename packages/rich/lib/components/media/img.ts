@@ -9,6 +9,12 @@ import type { RichMediaTagProps } from '../../jsx-types';
 /**
  * Photo attachment (`<img>`). Accepts either `url` (http/https) or Telegram `fileId`, plus optional `spoiler`.
  *
+ * @example
+ * ```tsx
+ * <Img url="https://example.com/photo.jpg" alt="Release chart" />
+ * <Img fileId="AgACAgIAAxkBAA..." spoiler />
+ * ```
+ *
  * @param props - Media source (`url` or `fileId`) and display options
  * @returns Teleframe element representing `<img>`
  */

@@ -10,6 +10,16 @@ import { isPropsObject } from '../shared';
 /**
  * Horizontal row of `<Button>` elements (`<tg-button-row>`).
  *
+ * - `align`: `'left'` | `'center'` | `'right'`
+ *
+ * @example
+ * ```tsx
+ * <ButtonRow align="center">
+ *     <Button type="callback_data" data="prev">Back</Button>
+ *     <Button type="callback_data" data="next" style="primary">Next</Button>
+ * </ButtonRow>
+ * ```
+ *
  * @param props - Row alignment (`left` | `center` | `right`) and button children
  * @returns Teleframe element representing `<tg-button-row>`
  */

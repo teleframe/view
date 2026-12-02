@@ -8,6 +8,14 @@ import { createRichTag, type RichTagComponent } from '../shared';
 /**
  * Wraps a single media component (`<Img>`, `<Video>`, `<Audio>`, `<Voice>`, `<Animation>`, `<Document>`)
  * with an optional `<Figcaption>`.
+ *
+ * @example
+ * ```tsx
+ * <Figure>
+ *     <Img url="https://example.com/chart.png" />
+ *     <Figcaption>Latency over the last 24 hours</Figcaption>
+ * </Figure>
+ * ```
  */
 export const Figure: RichTagComponent = createRichTag('figure');
 
