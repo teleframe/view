@@ -9,6 +9,12 @@ import type { NativeCodeblockProps } from './types';
 /**
  * Multi-line code block component with syntax highlighting.
  * Supports both JSX `<CodeBlock language="typescript">code</CodeBlock>` and functional `codeblock(code, 'typescript')`.
+ *
+ * @example
+ * ```tsx
+ * <CodeBlock language="ts">const x = 1;</CodeBlock>
+ * codeblock('const x = 1;', 'ts')
+ * ```
  */
 export function CodeBlock(props: NativeCodeblockProps): TelegramNativeElement;
 /** Multi-line code block component accepting source text and optional language directly. */

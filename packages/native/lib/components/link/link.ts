@@ -10,6 +10,14 @@ import type { NativeLinkProps } from './types';
 /**
  * Hyperlink and user mention component.
  * Supports both JSX usage `<Link href="...">label</Link>` and functional usage `link(href, label)`.
+ * Allowed schemes: `http:`, `https:`, `tg:`, `mailto:`, `tel:`.
+ *
+ * @example
+ * ```tsx
+ * <Link href="https://example.com">Docs</Link>
+ * <Link userId={123456789}>Alice</Link>
+ * link('https://example.com', 'Docs')
+ * ```
  */
 export function Link(props: NativeLinkProps): TelegramNativeElement;
 /**

@@ -8,7 +8,13 @@ import type { NativeBlockquoteProps } from './types';
 
 /**
  * Block quotation component rendering `<blockquote>`.
- * Supports both JSX usage `<Blockquote>quote</Blockquote>` and functional usage `Blockquote('quote')`.
+ * Supports both JSX usage `<Blockquote>quote</Blockquote>` and functional usage `blockquote('quote', true)`.
+ *
+ * @example
+ * ```tsx
+ * <Blockquote expandable>Long quoted output...</Blockquote>
+ * blockquote('Short quote')
+ * ```
  */
 export function Blockquote(props: NativeBlockquoteProps): TelegramNativeElement;
 /**
