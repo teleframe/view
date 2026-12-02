@@ -6,9 +6,19 @@
 export {
     TeleframeError,
     TelegramSecurityError,
+    type BaseMessageEntity,
+    type CommonMessageEntity,
+    type CustomEmojiMessageEntity,
+    type DateTimeMessageEntity,
+    type MessageEntity,
+    type MessageEntityType,
+    type PreMessageEntity,
     type TeleframeErrorDetails,
     type TeleframeErrorScope,
     type TeleframeElement,
+    type TelegramUser,
+    type TextLinkMessageEntity,
+    type TextMentionMessageEntity,
 } from '@core';
 export * from './components';
 export * from './errors';

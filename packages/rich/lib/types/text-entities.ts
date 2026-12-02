@@ -3,13 +3,14 @@
  * @module @teleframe/view/rich/types/text-entities
  */
 
+import type { MessageEntityType } from '@core';
 import type { RichMessageButton } from './buttons';
 import type { RichText } from './text';
 
 /** Hyperlink inline node (`<a href="...">`). */
 export interface RichTextUrl {
     /** Inline node discriminator */
-    type: 'url';
+    type: Extract<MessageEntityType, 'url'>;
     /** Link label content */
     text: RichText;
     /** Target URL */
@@ -27,7 +28,7 @@ export interface RichTextEmailAddress {
 /** Telephone link inline node (`<a href="tel:...">`). */
 export interface RichTextPhoneNumber {
     /** Inline node discriminator */
-    type: 'phone_number';
+    type: Extract<MessageEntityType, 'phone_number'>;
     /** Phone number text */
     text: RichText;
 }
@@ -35,7 +36,7 @@ export interface RichTextPhoneNumber {
 /** Bank card number inline entity node. */
 export interface RichTextBankCardNumber {
     /** Inline node discriminator */
-    type: 'bank_card_number';
+    type: Extract<MessageEntityType, 'bank_card_number'>;
     /** Card number text */
     text: RichText;
 }
@@ -43,7 +44,7 @@ export interface RichTextBankCardNumber {
 /** TON cryptocurrency address inline entity node. */
 export interface RichTextTonAddress {
     /** Inline node discriminator */
-    type: 'ton_address';
+    type: Extract<MessageEntityType, 'ton_address'>;
     /** TON address text */
     text: RichText;
 }
@@ -51,7 +52,7 @@ export interface RichTextTonAddress {
 /** Username mention (`@username`) inline entity node. */
 export interface RichTextMention {
     /** Inline node discriminator */
-    type: 'mention';
+    type: Extract<MessageEntityType, 'mention'>;
     /** Mention text */
     text: RichText;
 }
@@ -59,7 +60,7 @@ export interface RichTextMention {
 /** Hashtag (`#tag`) inline entity node. */
 export interface RichTextHashtag {
     /** Inline node discriminator */
-    type: 'hashtag';
+    type: Extract<MessageEntityType, 'hashtag'>;
     /** Hashtag text */
     text: RichText;
 }
@@ -67,7 +68,7 @@ export interface RichTextHashtag {
 /** Cashtag (`$TICKER`) inline entity node. */
 export interface RichTextCashtag {
     /** Inline node discriminator */
-    type: 'cashtag';
+    type: Extract<MessageEntityType, 'cashtag'>;
     /** Cashtag text */
     text: RichText;
 }
@@ -75,7 +76,7 @@ export interface RichTextCashtag {
 /** Bot command (`/start`) inline entity node. */
 export interface RichTextBotCommand {
     /** Inline node discriminator */
-    type: 'bot_command';
+    type: Extract<MessageEntityType, 'bot_command'>;
     /** Command text */
     text: RichText;
 }

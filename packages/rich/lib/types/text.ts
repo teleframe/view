@@ -3,6 +3,7 @@
  * @module @teleframe/view/rich/types/text
  */
 
+import type { MessageEntityType, TelegramUser } from '@core';
 import type {
     RichTextAnchor,
     RichTextAnchorLink,
@@ -23,7 +24,7 @@ import type {
 /** Bold inline node (`<b>` / `<strong>`). */
 export interface RichTextBold {
     /** Inline node discriminator */
-    type: 'bold';
+    type: Extract<MessageEntityType, 'bold'>;
     /** Bolded inline content */
     text: RichText;
 }
@@ -31,7 +32,7 @@ export interface RichTextBold {
 /** Italic inline node (`<i>` / `<em>`). */
 export interface RichTextItalic {
     /** Inline node discriminator */
-    type: 'italic';
+    type: Extract<MessageEntityType, 'italic'>;
     /** Italicized inline content */
     text: RichText;
 }
@@ -39,7 +40,7 @@ export interface RichTextItalic {
 /** Underlined inline node (`<u>` / `<ins>`). */
 export interface RichTextUnderline {
     /** Inline node discriminator */
-    type: 'underline';
+    type: Extract<MessageEntityType, 'underline'>;
     /** Underlined inline content */
     text: RichText;
 }
@@ -47,7 +48,7 @@ export interface RichTextUnderline {
 /** Strikethrough inline node (`<s>` / `<strike>` / `<del>`). */
 export interface RichTextStrikethrough {
     /** Inline node discriminator */
-    type: 'strikethrough';
+    type: Extract<MessageEntityType, 'strikethrough'>;
     /** Struck-through inline content */
     text: RichText;
 }
@@ -55,7 +56,7 @@ export interface RichTextStrikethrough {
 /** Spoiler inline node (`<tg-spoiler>` / `<span class="tg-spoiler">`). */
 export interface RichTextSpoiler {
     /** Inline node discriminator */
-    type: 'spoiler';
+    type: Extract<MessageEntityType, 'spoiler'>;
     /** Hidden spoiler inline content */
     text: RichText;
 }
@@ -87,7 +88,7 @@ export interface RichTextMarked {
 /** Monospace code inline node (`<code>`). */
 export interface RichTextCode {
     /** Inline node discriminator */
-    type: 'code';
+    type: Extract<MessageEntityType, 'code'>;
     /** Monospace inline content */
     text: RichText;
 }
@@ -95,7 +96,7 @@ export interface RichTextCode {
 /** Formatted date/time inline node (`<tg-time>`). */
 export interface RichTextDateTime {
     /** Inline node discriminator */
-    type: 'date_time';
+    type: Extract<MessageEntityType, 'date_time'>;
     /** Fallback inline text */
     text: RichText;
     /** Unix timestamp in seconds */
@@ -107,17 +108,17 @@ export interface RichTextDateTime {
 /** Inline user mention node (`<User>` / `<a href="tg://user?id=...">`). */
 export interface RichTextTextMention {
     /** Inline node discriminator */
-    type: 'text_mention';
+    type: Extract<MessageEntityType, 'text_mention'>;
     /** Mention label content */
     text: RichText;
     /** Mentioned Telegram user descriptor */
-    user: { id: number; is_bot?: boolean; first_name?: string };
+    user: TelegramUser;
 }
 
 /** Custom animated emoji inline node (`<tg-emoji>`). */
 export interface RichTextCustomEmoji {
     /** Inline node discriminator */
-    type: 'custom_emoji';
+    type: Extract<MessageEntityType, 'custom_emoji'>;
     /** Unique Telegram custom emoji ID */
     custom_emoji_id: string;
     /** Fallback Unicode emoji character */
