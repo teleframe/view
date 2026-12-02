@@ -108,6 +108,36 @@ const { text, entities } = render([
 | **Ссылки и медиа-теги** | `Link`, `User`, `Emoji`, `Time`                                     | `link`/`a`, `user`, `emoji`, `time`                                      | `<a href="...">`, `<a href="tg://user?id=...">`, `<tg-emoji>`, `<tg-time>` |
 | **Структура и raw**     | `Blockquote`, `Br`, `Break`, `NewLine`, `RawHtml`                   | `blockquote`, `br`, `rawHtml`                                            | `<blockquote>`, `<blockquote expandable>`, `\n` / `<br>`                   |
 
+### Сопоставление тегов Telegram, intrinsic JSX и компонентов
+
+Один и тот же элемент можно записать через тег Telegram, intrinsic-алиас в JSX, компонент или функцию:
+
+| Тег Telegram                        | Intrinsic JSX (и алиасы)                    | Компонент              | Функция                    |
+| :---------------------------------- | :------------------------------------------ | :--------------------- | :------------------------- |
+| `<b>`, `<strong>`                   | `<b>`, `<strong>`                           | `<Bold>`               | `bold()`, `b()`            |
+| `<i>`, `<em>`                       | `<i>`, `<em>`                               | `<Italic>`             | `italic()`, `i()`          |
+| `<u>`, `<ins>`                      | `<u>`, `<ins>`                              | `<Underline>`          | `underline()`, `u()`       |
+| `<s>`, `<strike>`, `<del>`          | `<s>`, `<strike>`, `<del>`                  | `<Strike>`             | `strike()`, `s()`, `del()` |
+| `<tg-spoiler>`                      | `<tg-spoiler>`, `<span class="tg-spoiler">` | `<Spoiler>`            | `spoiler()`                |
+| `<a href="...">`                    | `<a href="...">`                            | `<Link>`               | `link()`, `a()`            |
+| `<a href="tg://user?id=...">`       | `<user id={...}>`                           | `<User>`               | `user()`                   |
+| `<tg-emoji emoji-id="...">`         | `<tg-emoji emoji-id="...">`                 | `<Emoji>`              | `emoji()`                  |
+| `<tg-time unix="..." format="...">` | `<tg-time unix={...} format="...">`         | `<Time>`               | `time()`                   |
+| `<code>`                            | `<code>`, `<mono>`                          | `<Code>`, `<Mono>`     | `code()`, `mono()`         |
+| `<pre><code class="language-...">`  | `<pre>`, `<codeblock language="...">`       | `<Pre>`, `<CodeBlock>` | `pre()`, `codeblock()`     |
+| `<blockquote>`                      | `<blockquote>`                              | `<Blockquote>`         | `blockquote()`             |
+
+```tsx
+// 1. JSX-компоненты
+<><Bold>Заказ #42</Bold> — <Italic>подтверждён</Italic></>
+
+// 2. Intrinsic HTML-теги
+<><strong>Заказ #42</strong> — <em>подтверждён</em></>
+
+// 3. Функции без JSX
+[bold('Заказ #42'), ' — ', italic('подтверждён')]
+```
+
 ---
 
 ## Правила и безопасность

@@ -328,6 +328,38 @@ import { RawHtml } from '@teleframe/view/native';
 
 ---
 
+### Telegram Tag, Intrinsic JSX & Component Mapping
+
+Every formatting primitive can be written as a Telegram HTML intrinsic tag, a JSX alias, a PascalCase component, or a lowercase function call:
+
+| Telegram HTML                       | Intrinsic JSX (and aliases)                 | JSX Component          | Function                   |
+| :---------------------------------- | :------------------------------------------ | :--------------------- | :------------------------- |
+| `<b>` / `<strong>`                  | `<b>`, `<strong>`                           | `<Bold>`               | `bold()`, `b()`            |
+| `<i>` / `<em>`                      | `<i>`, `<em>`                               | `<Italic>`             | `italic()`, `i()`          |
+| `<u>` / `<ins>`                     | `<u>`, `<ins>`                              | `<Underline>`          | `underline()`, `u()`       |
+| `<s>` / `<strike>` / `<del>`        | `<s>`, `<strike>`, `<del>`                  | `<Strike>`             | `strike()`, `s()`, `del()` |
+| `<tg-spoiler>`                      | `<tg-spoiler>`, `<span class="tg-spoiler">` | `<Spoiler>`            | `spoiler()`                |
+| `<a href="...">`                    | `<a href="...">`                            | `<Link>`               | `link()`, `a()`            |
+| `<a href="tg://user?id=...">`       | `<user id={...}>`                           | `<User>`               | `user()`                   |
+| `<tg-emoji emoji-id="...">`         | `<tg-emoji emoji-id="...">`                 | `<Emoji>`              | `emoji()`                  |
+| `<tg-time unix="..." format="...">` | `<tg-time unix={...} format="...">`         | `<Time>`               | `time()`                   |
+| `<code>`                            | `<code>`, `<mono>`                          | `<Code>`, `<Mono>`     | `code()`, `mono()`         |
+| `<pre><code class="language-...">`  | `<pre>`, `<codeblock language="...">`       | `<Pre>`, `<CodeBlock>` | `pre()`, `codeblock()`     |
+| `<blockquote>`                      | `<blockquote>`                              | `<Blockquote>`         | `blockquote()`             |
+
+```tsx
+// 1. JSX components
+<><Bold>Order #42</Bold> — <Italic>confirmed</Italic></>
+
+// 2. Intrinsic HTML tags
+<><strong>Order #42</strong> — <em>confirmed</em></>
+
+// 3. Functional helpers (no JSX)
+[bold('Order #42'), ' — ', italic('confirmed')]
+```
+
+---
+
 ## Strict Telegram Rules: What is ALLOWED vs What is FORBIDDEN
 
 Telegram Bot API enforces formatting rules. The package validates supported component nesting during rendering; length checks are opt-in, and `RawHtml` contents bypass structural validation.
