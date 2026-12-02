@@ -32,8 +32,8 @@ Key goals for `keyboards`:
 
 ## Planned: `@teleframe/view/widgets` (Telegram Bot API 10.4 HTML Widgets)
 
-Dedicated engine for **Telegram HTML Widgets (Interactive Bubbles)**—interactive mini-sites rendered directly inside Telegram messages, bringing the compiler and minification architecture from `@ipsadt/tg-widgets` into `@teleframe/view`:
+Engine for **Telegram HTML Widgets (Interactive Bubbles)**, rendering interactive mini-pages inside Telegram messages with the compiler and minification architecture from `@ipsadt/tg-widgets`:
 
-1. **Zero-Runtime TSX-to-HTML Compiler & Minifier:** Compiles JSX components into inline-styled HTML and aggressively minifies HTML/CSS/JS to fit Telegram's strict **`deflate level 9 <= 4096 bytes`** payload budget (`inspectWidgetSize`).
+1. **Zero-Runtime TSX-to-HTML Compiler & Minifier:** Compiles JSX components into inline-styled HTML and minifies HTML/CSS/JS to fit Telegram's **`deflate level 9 <= 4096 bytes`** payload budget (`inspectWidgetSize`).
 2. **Telegram Theme-Aware UI Kit:** Prebuilt primitives (`WidgetLayout`, `Card`, `Button`, `Stepper`, `Switch`, `Checkbox`, `Radio`, `Table`, `Accordion`, `Alert`, `ProgressBar`) styled with native `--tg-theme-*` CSS variables.
 3. **Type-Safe Client Hydration:** `<Script fn={...} args={[...]} />` serializes typed TypeScript functions into compact IIFEs bound to `window.TelegramWidget`.
