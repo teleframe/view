@@ -7,13 +7,6 @@
 
 Declarative JSX/TSX and zero-JSX markup engine for **Telegram Bot API Rich Messages** (`sendRichMessage`, `sendRichMessageDraft`, `InputRichMessage`), with zero external runtime dependencies.
 
-<!-- SCREENCAST / DEMO GIF PLACEHOLDER: replace the image path below with your recording -->
-
-> [!NOTE]
-> **Demo Screencast:**
->
-> ![Rich Messages Demo](../../assets/rich-demo.gif)
-
 ---
 
 ## Why `@teleframe/view/rich`?
@@ -24,7 +17,7 @@ Telegram Rich Messages introduce structured layouts (headings, tables with `cols
 
 - **Two output targets from one tree:**
     - `render(tree, options?)` -> `InputRichMessage` (`blocks[]`) for direct Bot API JSON without server-side HTML parsing.
-    - `renderHtml(tree, options?)` -> `{ html, media? }` with automatic `fileId` deduplication (`tg://<type>?id=<index>`).
+    - `renderHtml(tree, options?)` -> `{ html, media?, is_rtl?, skip_entity_detection? }` with automatic `fileId` deduplication (`tg://<type>?id=<index>`).
     - `renderToString(tree, options?)` -> `string` HTML (throws `RichValidationError` if `fileId` attachments are present).
 - **Three authoring styles:** JSX components (`<H1>`, `<Button>`), typed lowercase intrinsic tags (`<h1>`, `<tg-button>`), or zero-JSX functions (`h1()`, `button()`).
 - **Local pre-flight validation:** Catches invalid nesting, `draft` violations, unsafe URLs, and limit overflows (`32,768` UTF-8 bytes, `500` blocks, `16` nesting levels, `50` media items, `20` table columns) before sending.
@@ -162,3 +155,23 @@ Every `tg-*` tag in Rich Messages also has a short unprefixed intrinsic alias in
 - **`RawHtml`:** Supported in `renderHtml()` / `renderToString()` as a trusted escape hatch (counted toward the `32,768` byte limit). Forbidden in `render()` (`blocks` mode, throws `RichValidationError`).
 - **`Thinking`:** Allowed only at top-level when `{ draft: true }` is passed.
 - **URLs:** `<Link>` allows `http:`, `https:`, `tg:`, `mailto:`, `tel:`, and `#anchor` fragments; `javascript:`, `data:`, and `vbscript:` throw `RichValidationError`. Media `url` allows only `http:` and `https:`.
+- **Buttons:** `<ButtonRow>` enforces `1..8` buttons; `<Button>` validates `callback_data` (`1..64` UTF-8 bytes), `https://` for `login_url`/`web_app`, `http(s)://` or `tg://` for `url`, `copy_text` (`1..256` chars), `style="link"` only on `callback_data`, and restricts button text to plain text, `<Emoji>`, and `<Time>`.
+- **Maps:** `<Map>` validates `lat` (`-90..90`), `long` (`-180..180`), `zoom` (`0..24`), `width`/`height` (`0..10000`, `width + height <= 10000`, aspect ratio `<= 20`), and `caption`.
+
+---
+
+## Bot API 10.5 Compatibility Matrix
+
+Verified by [`tests/schema-contract.test.tsx`](./tests/schema-contract.test.tsx):
+
+| Bot API Feature / Type                                                                                   | Spec Version | Status    | Notes                                                 |
+| :------------------------------------------------------------------------------------------------------- | :----------- | :-------- | :---------------------------------------------------- |
+| Core text blocks (`paragraph`, `heading`, `pre`, `footer`, `divider`, `list`, `blockquote`, `pullquote`) | 10.2         | Supported | `render()` & `renderHtml()`                           |
+| Media blocks (`photo`, `video`, `audio`, `animation`, `voice_note`, `collage`, `slideshow`)              | 10.2         | Supported | `fileId` deduplication via `media[]`                  |
+| Advanced blocks (`table`, `details`, `mathematical_expression`, `anchor`, `thinking`)                    | 10.2         | Supported | `1..20` table columns, `draft: true` for `<Thinking>` |
+| `InputRichBlockDocument` & `tg://document?id=`                                                           | 10.3         | Supported | `<Document>` / `<tg-document>`                        |
+| `InputRichBlockTable.is_compact`                                                                         | 10.3         | Supported | `<Table compact>`                                     |
+| `InputRichBlockButtons` & `RichMessageButton` (incl. `disabled`)                                         | 10.3         | Supported | Full pre-flight validation                            |
+| `RichTextButton`, `RichTextBankCardNumber`, `RichTextTonAddress`                                         | 10.3–10.4    | Typed     | Included in `RichTextNode` union                      |
+| `InputRichBlockExpandableBlockQuotation` (`blocks` field)                                                | 10.5         | Supported | `<Blockquote expandable>` emits `blocks`              |
+| `InputRichBlockMap` (`zoom` `0..24`, `width`, `height`, `caption`)                                       | 10.5         | Supported | `<Map>` & `<Figure><Map /><Figcaption /></Figure>`    |

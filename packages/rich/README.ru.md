@@ -7,13 +7,6 @@
 
 Декларативный JSX/TSX и функциональный движок разметки для **Telegram Bot API Rich Messages** (`sendRichMessage`, `sendRichMessageDraft`, `InputRichMessage`) без внешних runtime-зависимостей.
 
-<!-- МЕСТО ДЛЯ СКРИНКАСТА / DEMO GIF: замените путь к файлу на свою запись -->
-
-> [!NOTE]
-> **Демо-скринкаст:**
->
-> ![Rich Messages Demo](../../assets/rich-demo.gif)
-
 ---
 
 ## Зачем нужен `@teleframe/view/rich`?
@@ -24,7 +17,7 @@
 
 - **Два формата на выходе из одного дерева:**
     - `render(tree, options?)` -> `InputRichMessage` (`blocks[]`) для прямой отправки в Bot API без серверного парсинга HTML.
-    - `renderHtml(tree, options?)` -> `{ html, media? }` с автоматической дедупликацией `fileId` (`tg://<type>?id=<index>`).
+    - `renderHtml(tree, options?)` -> `{ html, media?, is_rtl?, skip_entity_detection? }` с автоматической дедупликацией `fileId` (`tg://<type>?id=<index>`).
     - `renderToString(tree, options?)` -> строка `html` (выбрасывает `RichValidationError`, если есть вложения с `fileId`).
 - **Три стиля написания:** JSX-компоненты (`<H1>`, `<Button>`), типизированные строчные теги (`<h1>`, `<tg-button>`, а также короткие алиасы `<button>`, `<thinking>`) и чистые функции без JSX (`h1()`, `button()`).
 - **Локальная pre-flight валидация:** заранее перехватывает неверную вложенность, ошибки режима `draft`, небезопасные URL и превышение лимитов (`32 768` байт UTF-8, `500` блоков, `16` уровней вложенности, `50` медиа, `20` колонок таблицы).
@@ -162,3 +155,23 @@ const { html } = renderHtml(
 - **`RawHtml`:** поддерживается в `renderHtml()` / `renderToString()` (длина учитывается в `32 768` байтах). В `render()` (`blocks`) запрещён и выбрасывает `RichValidationError`.
 - **`Thinking`:** разрешён только на верхнем уровне при `draft: true`.
 - **URL:** `<Link>` разрешает `http:`, `https:`, `tg:`, `mailto:`, `tel:` и `#anchor`; `javascript:`, `data:`, `vbscript:` вызывают `RichValidationError`. Медиа `url` принимает только `http:` и `https:`.
+- **Кнопки:** `<ButtonRow>` проверяет `1..8` кнопок в ряду; `<Button>` валидирует `callback_data` (`1..64` байт UTF-8), `https://` для `login_url`/`web_app`, `http(s)://` или `tg://` для `url`, `copy_text` (`1..256` символов), `style="link"` только для `callback_data` и ограничивает текст кнопки обычным текстом, `<Emoji>` и `<Time>`.
+- **Карты:** `<Map>` проверяет `lat` (`-90..90`), `long` (`-180..180`), `zoom` (`0..24`), `width`/`height` (`0..10000`, `width + height <= 10000`, соотношение сторон `<= 20`) и `caption`.
+
+---
+
+## Матрица совместимости с Bot API 10.5
+
+Проверяется тестом [`tests/schema-contract.test.tsx`](./tests/schema-contract.test.tsx):
+
+| Возможность / тип Bot API                                                                                       | Версия спецификации | Статус       | Примечания                                              |
+| :-------------------------------------------------------------------------------------------------------------- | :------------------ | :----------- | :------------------------------------------------------ |
+| Базовые текстовые блоки (`paragraph`, `heading`, `pre`, `footer`, `divider`, `list`, `blockquote`, `pullquote`) | 10.2                | Поддержано   | `render()` и `renderHtml()`                             |
+| Медиа-блоки (`photo`, `video`, `audio`, `animation`, `voice_note`, `collage`, `slideshow`)                      | 10.2                | Поддержано   | Дедупликация `fileId` через `media[]`                   |
+| Расширенные блоки (`table`, `details`, `mathematical_expression`, `anchor`, `thinking`)                         | 10.2                | Поддержано   | `1..20` колонок таблицы, `draft: true` для `<Thinking>` |
+| `InputRichBlockDocument` и `tg://document?id=`                                                                  | 10.3                | Поддержано   | `<Document>` / `<tg-document>`                          |
+| `InputRichBlockTable.is_compact`                                                                                | 10.3                | Поддержано   | `<Table compact>`                                       |
+| `InputRichBlockButtons` и `RichMessageButton` (вкл. `disabled`)                                                 | 10.3                | Поддержано   | Полная pre-flight валидация                             |
+| `RichTextButton`, `RichTextBankCardNumber`, `RichTextTonAddress`                                                | 10.3–10.4           | Типизировано | Входит в объединение `RichTextNode`                     |
+| `InputRichBlockExpandableBlockQuotation` (поле `blocks`)                                                        | 10.5                | Поддержано   | `<Blockquote expandable>` формирует `blocks`            |
+| `InputRichBlockMap` (`zoom` `0..24`, `width`, `height`, `caption`)                                              | 10.5                | Поддержано   | `<Map>` и `<Figure><Map /><Figcaption /></Figure>`      |
