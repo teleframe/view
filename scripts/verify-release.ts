@@ -157,7 +157,36 @@ if (typeof richJsx !== "function") throw new Error("rich jsx runtime export miss
         await $`deno test tests/deno.test.tsx`.quiet();
     });
 
-    // 7. Verify JSR publication readiness (deno publish --dry-run)
+    // 7. Verify 100% JSR JSDoc coverage and deno doc --lint across all deno.json exports
+    await runStep('Verifying 100% JSDoc coverage & deno doc --lint', async () => {
+        const denoJson = await Bun.file(`${ROOT_DIR}/deno.json`).json();
+        const entrypoints = Object.values(denoJson.exports as Record<string, string>);
+        await $`deno doc --lint ${entrypoints}`.quiet();
+
+        const docRaw = await $`deno doc --json ${entrypoints}`.quiet().text();
+        const docData = JSON.parse(docRaw) as {
+            nodes: Record<
+                string,
+                Array<{ name: string; jsDoc?: unknown; declarationKind?: string }>
+            >;
+        };
+        const undocumented: string[] = [];
+        for (const [specifier, nodes] of Object.entries(docData.nodes)) {
+            for (const node of nodes) {
+                if (node.declarationKind === 'private') continue;
+                if (!node.jsDoc) {
+                    undocumented.push(`${specifier}: ${node.name}`);
+                }
+            }
+        }
+        if (undocumented.length > 0) {
+            throw new Error(
+                `Undocumented JSR symbols (${undocumented.length}):\n${undocumented.slice(0, 20).join('\n')}`,
+            );
+        }
+    });
+
+    // 8. Verify JSR publication readiness (deno publish --dry-run)
     await runStep('Verifying JSR dry-run publication (deno publish --dry-run)', async () => {
         await $`deno publish --dry-run --allow-dirty`.quiet();
     });
