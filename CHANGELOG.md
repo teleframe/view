@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [0.3.0](https://github.com/teleframe/view/compare/v0.2.4...v0.3.0) (2026-12-02)
+
+
+### ✨ Features
+
+* **rich:** implement Rich Messages engine, extract shared core, and update bilingual docs ([#12](https://github.com/teleframe/view/issues/12)) ([c6e2829](https://github.com/teleframe/view/commit/c6e282991e195eb8f0e2d9c1d61282e5be8bd995))
+
 ## [0.2.4](https://github.com/teleframe/view/compare/v0.2.3...v0.2.4) (2026-11-15)
 
 
