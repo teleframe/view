@@ -9,22 +9,6 @@ import { registerCallbacks } from './callbacks';
 import { env } from './env';
 import { getMenuKeyboard, getRichMenuKeyboard } from './keyboards';
 import {
-    DEFAULT_RICH_BUTTONS_STATE,
-    DEFAULT_RICH_WIZARD_STATE,
-    compileRichButtonsBlocks,
-    compileRichButtonsHtml,
-    compileRichFunctionalBlocks,
-    compileRichFunctionalHtml,
-    compileRichInspectorBlocks,
-    compileRichInspectorHtml,
-    compileRichMediaMathBlocks,
-    compileRichMediaMathHtml,
-    compileRichOverviewBlocks,
-    compileRichOverviewHtml,
-    compileRichTablesBlocks,
-    compileRichTablesHtml,
-    compileRichWizardBlocks,
-    compileRichWizardHtml,
     renderCodePage,
     renderDatesPage,
     renderEntitiesPage,
@@ -38,7 +22,8 @@ import {
     renderTypographyPage,
     renderWidgetsPage,
 } from './pages';
-import { deliverRichMessage, runRichDraftStream, startLiveProgressTask } from './tasks';
+import { registerRichCommands } from './rich-commands';
+import { startLiveProgressTask } from './tasks';
 import { TOPIC_SPECS, ensureForumTopics, renameTopic } from './topics';
 import type { ChatForumTopics, TopicCategory } from './topics/types';
 
@@ -74,10 +59,6 @@ const initializeNewTopics = async (
     }
 };
 
-// -----------------------------------------------------------------------------
-// 1. Bot Commands
-// -----------------------------------------------------------------------------
-
 bot.command(['start', 'setup', 'help'], async (ctx) => {
     const userId = ctx.from?.id ?? 0;
     const firstName = ctx.from?.first_name ?? 'Friend';
@@ -93,10 +74,7 @@ bot.command(['start', 'setup', 'help'], async (ctx) => {
     }
 
     const html = renderStartPage({ userId, firstName, isForum });
-    await ctx.reply(html, {
-        parse_mode: 'HTML',
-        reply_markup: getMenuKeyboard(),
-    });
+    await ctx.reply(html, { parse_mode: 'HTML', reply_markup: getMenuKeyboard() });
 });
 
 bot.command('rename', async (ctx) => {
@@ -129,142 +107,43 @@ bot.command(['demo', 'typography'], async (ctx) => {
 });
 
 bot.command('code', async (ctx) => {
-    await ctx.reply(renderCodePage(), {
-        parse_mode: 'HTML',
-        reply_markup: getMenuKeyboard(),
-    });
+    await ctx.reply(renderCodePage(), { parse_mode: 'HTML', reply_markup: getMenuKeyboard() });
 });
 
 bot.command('lists', async (ctx) => {
-    await ctx.reply(renderListsPage(), {
-        parse_mode: 'HTML',
-        reply_markup: getMenuKeyboard(),
-    });
+    await ctx.reply(renderListsPage(), { parse_mode: 'HTML', reply_markup: getMenuKeyboard() });
 });
 
 bot.command(['widgets', 'bars'], async (ctx) => {
     const { text, entities } = renderWidgetsPage();
-    await ctx.reply(text, {
-        entities,
-        reply_markup: getMenuKeyboard(),
-    });
+    await ctx.reply(text, { entities: entities as never, reply_markup: getMenuKeyboard() });
 });
 
 bot.command(['dates', 'time'], async (ctx) => {
-    await ctx.reply(renderDatesPage(), {
-        parse_mode: 'HTML',
-        reply_markup: getMenuKeyboard(),
-    });
+    await ctx.reply(renderDatesPage(), { parse_mode: 'HTML', reply_markup: getMenuKeyboard() });
 });
 
 bot.command('entities', async (ctx) => {
-    await ctx.reply(renderEntitiesPage(), {
-        parse_mode: 'HTML',
-        reply_markup: getMenuKeyboard(),
-    });
+    await ctx.reply(renderEntitiesPage(), { parse_mode: 'HTML', reply_markup: getMenuKeyboard() });
 });
 
 bot.command('safety', async (ctx) => {
-    await ctx.reply(renderSafetyPage(), {
-        parse_mode: 'HTML',
-        reply_markup: getMenuKeyboard(),
-    });
+    await ctx.reply(renderSafetyPage(), { parse_mode: 'HTML', reply_markup: getMenuKeyboard() });
 });
 
 bot.command('limits', async (ctx) => {
-    await ctx.reply(renderLimitsPage(), {
-        parse_mode: 'HTML',
-        reply_markup: getMenuKeyboard(),
-    });
+    await ctx.reply(renderLimitsPage(), { parse_mode: 'HTML', reply_markup: getMenuKeyboard() });
 });
 
 bot.command('manifesto', async (ctx) => {
-    await ctx.reply(renderManifestoPage(), {
-        parse_mode: 'HTML',
-        reply_markup: getMenuKeyboard(),
-    });
+    await ctx.reply(renderManifestoPage(), { parse_mode: 'HTML', reply_markup: getMenuKeyboard() });
 });
 
-bot.command(['rich', 'rich_overview'], async (ctx) => {
-    const firstName = ctx.from?.first_name ?? 'Explorer';
-    await deliverRichMessage(
-        ctx,
-        compileRichOverviewBlocks({ firstName }),
-        compileRichOverviewHtml({ firstName }),
-        { title: 'Rich Messages Overview' },
-    );
-});
-
-bot.command('rich_tables', async (ctx) => {
-    await deliverRichMessage(ctx, compileRichTablesBlocks(), compileRichTablesHtml(), {
-        title: 'Rich Tables, Details & Footnotes',
-    });
-});
-
-bot.command(['rich_media', 'rich_math'], async (ctx) => {
-    await deliverRichMessage(ctx, compileRichMediaMathBlocks(), compileRichMediaMathHtml(), {
-        title: 'Rich Media, LaTeX Math & Map',
-    });
-});
-
-bot.command('rich_buttons', async (ctx) => {
-    await deliverRichMessage(
-        ctx,
-        compileRichButtonsBlocks(DEFAULT_RICH_BUTTONS_STATE),
-        compileRichButtonsHtml(DEFAULT_RICH_BUTTONS_STATE),
-        { title: 'Rich Buttons & Interaction Lab' },
-    );
-});
-
-bot.command('rich_wizard', async (ctx) => {
-    await deliverRichMessage(
-        ctx,
-        compileRichWizardBlocks(DEFAULT_RICH_WIZARD_STATE),
-        compileRichWizardHtml(DEFAULT_RICH_WIZARD_STATE),
-        { title: 'Interactive Rich Configurator' },
-    );
-});
-
-bot.command('rich_draft', async (ctx) => {
-    await runRichDraftStream(ctx);
-});
-
-bot.command('rich_functional', async (ctx) => {
-    await deliverRichMessage(ctx, compileRichFunctionalBlocks(), compileRichFunctionalHtml(), {
-        title: 'Zero-JSX Functional Rich Builder',
-    });
-});
-
-bot.command('rich_inspect', async (ctx) => {
-    const props = {
-        target: 'overview' as const,
-        mode: 'blocks' as const,
-        compiledBlocks: compileRichOverviewBlocks(),
-        compiledHtml: compileRichOverviewHtml(),
-    };
-    await deliverRichMessage(
-        ctx,
-        compileRichInspectorBlocks(props),
-        compileRichInspectorHtml(props),
-        { title: 'Rich IR & Payload Inspector' },
-    );
-});
-
-// -----------------------------------------------------------------------------
-// 2. Interactive Navigation Callbacks
-// -----------------------------------------------------------------------------
-
+registerRichCommands(bot);
 registerCallbacks(bot);
 
-// -----------------------------------------------------------------------------
-// 3. Bot Polling Lifecycle
-// -----------------------------------------------------------------------------
-
 console.log(`🤖 Starting bot in ${env.isTestEnv ? 'TEST' : 'PRODUCTION'} environment...`);
-
-await bot.api.deleteWebhook({
-    drop_pending_updates: true,
-});
+await bot.api.deleteWebhook({ drop_pending_updates: true });
 
 bot.start({
     onStart: (info) => {

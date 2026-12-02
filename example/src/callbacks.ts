@@ -97,7 +97,7 @@ export const registerCallbacks = (bot: Bot): void => {
     bot.callbackQuery('page_widgets', async (ctx) => {
         const { text, entities } = renderWidgetsPage();
         await ctx.editMessageText(text, {
-            entities,
+            entities: entities as never,
             reply_markup: getMenuKeyboard(),
         });
         await ctx.answerCallbackQuery();

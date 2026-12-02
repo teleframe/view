@@ -59,7 +59,7 @@ export const createExactSpanHtml = (targetChatId: number) => (
         </Blockquote>
         5. Blockquote around User mention:
         <Blockquote>
-            <User id={targetChatId}>Шахриёр (Exact boundary)</User>
+            <User id={targetChatId}>Alex (Exact boundary)</User>
         </Blockquote>
         6. Link inside Bold vs Bold inside Link:
         <br />
@@ -90,7 +90,7 @@ export const createExactSpanEntities = (targetChatId: number) => (
             </Time>
         </Blockquote>
         <Blockquote>
-            <User id={targetChatId}>Шахриёр</User>
+            <User id={targetChatId}>Alex</User>
         </Blockquote>
         <Link href="https://github.com/teleframe/view">
             <Bold>teleframe/view (Entities)</Bold>
@@ -118,8 +118,8 @@ export const createSevenLayerCascade = () => (
 );
 
 export const createExactLimitMessage = () => {
-    const limitHeader = '📏 Test: Ровно 4096 символов (Предельный лимит Bot API sendMessage)\n\n';
-    const limitFooter = '\n\n[Конец сообщения ровно 4096 UTF-16 code units. Валидация успешна!]';
+    const limitHeader = '📏 Test: Exact 4096 Characters (Bot API sendMessage Max Limit)\n\n';
+    const limitFooter = '\n\n[End of message at exact 4096 UTF-16 code units. Validation passed!]';
     const requiredFillerLength =
         TELEGRAM_LIMITS.MESSAGE_MAX_LENGTH - (limitHeader.length + limitFooter.length);
     const fillerText = '•'.repeat(requiredFillerLength);

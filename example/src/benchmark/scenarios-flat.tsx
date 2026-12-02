@@ -7,7 +7,7 @@ import { Bold, Br, Code, Italic, render, renderToString } from '@teleframe/view/
 import { measureScenario } from './runner';
 
 export function runFlatScenarios(): void {
-    console.log('\n📂 1. ПЛОСКИЕ СООБЩЕНИЯ (Flat Messages / Disjoint Entities):');
+    console.log('\n📂 1. FLAT MESSAGES (Disjoint Entities):');
     console.log(
         '------------------------------------------------------------------------------------------------',
     );

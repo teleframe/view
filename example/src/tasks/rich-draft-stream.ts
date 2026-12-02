@@ -12,10 +12,10 @@ import {
 import { deliverRichMessage, sendRawRichMessageDraft } from './rich-delivery';
 
 const REASONING_STEPS = [
-    'Разбираем JSX-дерево в узлы Rich IR...',
-    'Проверяем лимит 32 768 байт UTF-8 и глубину вложенности блоков...',
-    'Компилируем блок <Thinking> с параметром { draft: true }...',
-    'Формируем финальный InputRichMessage без <Thinking>...',
+    'Parsing JSX element tree into Rich IR nodes...',
+    'Validating 32,768-byte UTF-8 limit and block nesting depth...',
+    'Compiling <Thinking> block with { draft: true }...',
+    'Building final InputRichMessage without <Thinking>...',
 ];
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
@@ -34,7 +34,7 @@ export const runRichDraftStream = async (ctx: Context): Promise<void> => {
         const draftProps: RichDraftProps = {
             step: i,
             thinkingSteps: REASONING_STEPS.slice(0, i),
-            answerText: `Генерация структурированного ответа (${i}/3)...`,
+            answerText: `Generating structured response (${i}/3)...`,
             isFinal: false,
         };
         const draftMsg = compileRichDraftBlocks(draftProps);
@@ -46,7 +46,7 @@ export const runRichDraftStream = async (ctx: Context): Promise<void> => {
         step: REASONING_STEPS.length,
         thinkingSteps: REASONING_STEPS,
         answerText:
-            'Стриминг завершён! Временные черновики с <Thinking> рендерятся с { draft: true } через sendRichMessageDraft(), а финальное сообщение сохраняется с { draft: false } через sendRichMessage().',
+            'Streaming complete! Ephemeral drafts with <Thinking> render with { draft: true } via sendRichMessageDraft(), while the final message is persisted with { draft: false } via sendRichMessage().',
         isFinal: true,
     };
 
@@ -55,6 +55,6 @@ export const runRichDraftStream = async (ctx: Context): Promise<void> => {
 
     await deliverRichMessage(ctx, finalBlocks, finalHtml, {
         mode: 'send',
-        title: 'Стриминг Rich-черновика завершён',
+        title: 'Rich draft streaming completed',
     });
 };

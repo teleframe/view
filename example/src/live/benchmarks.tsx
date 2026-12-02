@@ -81,7 +81,7 @@ export function runBenchmarks(): void {
                 Monday, June 10, 2024
             </Time>
             <br />
-            <User id={TARGET_CHAT_ID}>Шахриёр (Release Lead)</User>
+            <User id={TARGET_CHAT_ID}>Alex (Release Lead)</User>
             <br />
             {'[████████░░] 80%'}
         </>

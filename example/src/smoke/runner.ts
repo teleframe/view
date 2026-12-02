@@ -50,7 +50,7 @@ export async function sendEntityTest(name: string, jsxTree: any): Promise<void> 
     try {
         const { text, entities } = render(jsxTree);
         const res = await bot.api.sendMessage(TARGET_CHAT_ID, text, {
-            entities,
+            entities: entities as never,
         });
         reports.push({
             name,

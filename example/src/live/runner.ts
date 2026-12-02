@@ -4,7 +4,8 @@
  */
 
 import { bot } from '../bot';
-import { render, renderToString, stripTelegramHtml } from '@teleframe/view/native';
+import { render, renderToString } from '@teleframe/view/native';
+import { stripTelegramHtml } from '../../../packages/native/lib/validation/limits';
 import type { LiveSendReport } from './types';
 
 export const TARGET_CHAT_ID = 2202303388;
@@ -80,7 +81,7 @@ export async function sendEntitiesLive(
         const { text, entities } = render(jsxTree, validate ? { validate } : undefined);
         const res = await executeWithFloodControl(() =>
             bot.api.sendMessage(TARGET_CHAT_ID, text, {
-                entities,
+                entities: entities as never,
             }),
         );
         liveReports.push({
