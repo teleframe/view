@@ -1,6 +1,6 @@
 # Teleframe View
 
-🌐 [English](./README.md) | **Русский**
+[English](./README.md) | **Русский**
 
 [![npm version](https://img.shields.io/npm/v/@teleframe/view.svg)](https://www.npmjs.com/package/@teleframe/view)
 [![JSR](https://jsr.io/badges/@teleframe/view)](https://jsr.io/@teleframe/view)
@@ -8,7 +8,7 @@
 [![Bun](https://img.shields.io/badge/Bun-1.4+-black.svg)](https://bun.sh)
 [![Tests](https://img.shields.io/badge/Tests-Passing-brightgreen.svg)](https://github.com/teleframe/view)
 
-Декларативный JSX/TSX и функциональный движок разметки для Telegram-ботов. Вы описываете сообщение как дерево компонентов, а библиотека компилирует его в `MessageEntity[]`, экранированный HTML или структурированные **Rich Messages** (`InputRichMessage` / Rich HTML) без внешних runtime-зависимостей.
+JSX/TSX и функциональный движок разметки для Telegram-ботов. Вы описываете сообщение как дерево компонентов, а библиотека компилирует его в `MessageEntity[]`, экранированный HTML или **Rich Messages** (`InputRichMessage` / Rich HTML) без внешних runtime-зависимостей.
 
 ---
 
@@ -18,13 +18,13 @@
 
 - **Сдвиг UTF-16 смещений:** Telegram считает `offset` и `length` сущностей в UTF-16 code units, поэтому эмодзи и суррогатные пары сбивают ручную нарезку строк.
 - **Ошибки парсинга HTML:** неэкранированные `<`, `>` или `&` в пользовательских данных приводят к `400 Bad Request: can't parse entities`.
-- **Скрытые нарушения лимитов:** Telegram отклоняет сообщения длиннее 4 096 UTF-16 символов (или 32 768 UTF-8 байт / 500 блоков / 20 колонок таблицы в Rich Messages) и запрещённую вложенность тегов.
+- **Нарушения лимитов:** Telegram отклоняет сообщения длиннее 4 096 UTF-16 символов (или 32 768 UTF-8 байт, 500 блоков и 20 колонок таблицы в Rich Messages) и запрещённую вложенность тегов.
 
-`@teleframe/view` решает эти проблемы локально до отправки запроса:
+`@teleframe/view` проверяет эти ограничения локально до отправки запроса:
 
 1. **Два движка в одном пакете:**
-    - **`@teleframe/view` / `@teleframe/view/native`** — классический `sendMessage` (`MessageEntity[]` и Telegram HTML).
-    - **`@teleframe/view/rich`** — **Rich Messages** из Bot API 10.1/10.2 (`sendRichMessage`, `sendRichMessageDraft`: заголовки, таблицы, коллажи, формулы, кнопки, раскрывающиеся блоки `<Details>`, потоковые черновики `<Thinking>`).
+    - `@teleframe/view` / `@teleframe/view/native`: классический `sendMessage` (`MessageEntity[]` и Telegram HTML).
+    - `@teleframe/view/rich`: **Rich Messages** из Bot API 10.1/10.2 (`sendRichMessage`, `sendRichMessageDraft`: заголовки, таблицы, коллажи, формулы, кнопки, раскрывающиеся блоки `<Details>`, потоковые черновики `<Thinking>`).
 2. **JSX, строчные теги или функции без JSX:** пишите `<Bold>`, `<b>` или `bold(...)` и свободно комбинируйте их.
 3. **Локальная валидация и экранирование:** текст, атрибуты и схемы URL (`http:`, `https:`, `tg:`, `mailto:`, `tel:`) проверяются заранее.
 4. **Zero runtime dependencies:** работает в Bun, Node.js и Deno.
@@ -169,7 +169,7 @@ const { html, media } = renderHtml(richPage);
 
 ### Строчные intrinsic-теги без компонентов-обёрток
 
-В `native` и `rich` все теги типизированы в `JSX.IntrinsicElements` — для Rich-тегов поддерживаются как имена Telegram (`<tg-button>`), так и короткие алиасы без `tg-` (`<button>`, `<thinking>`, `<math>`):
+В `native` и `rich` все теги типизированы в `JSX.IntrinsicElements`. Для Rich-тегов поддерживаются как имена Telegram (`<tg-button>`), так и короткие алиасы без `tg-` (`<button>`, `<thinking>`, `<math>`):
 
 ```tsx
 /** @jsxImportSource @teleframe/view/rich */
