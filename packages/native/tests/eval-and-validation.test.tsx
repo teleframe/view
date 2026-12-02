@@ -3,7 +3,8 @@
  */
 
 import { describe, expect, test } from 'bun:test';
-import { Emoji, Link, normalizeTimestamp, render, renderToString, Time, User } from '../lib';
+import { Emoji, Link, render, renderToString, Time, User } from '../lib';
+import { normalizeTimestamp } from '../lib/tags/time';
 
 describe('Single-pass Component and Callback Evaluation', () => {
     test('executes custom function components exactly once during renderToString', () => {

@@ -7,12 +7,12 @@ import {
     RawHtml,
     render,
     renderToString,
-    stripTelegramHtml,
     TELEGRAM_LIMITS,
     TelegramLimitError,
     validateCaptionLength,
     validateMessageLength,
 } from '../lib';
+import { stripTelegramHtml } from '../lib/validation/limits';
 
 describe('Telegram Limits Validation', () => {
     test('throws TelegramLimitError when message text is empty', () => {

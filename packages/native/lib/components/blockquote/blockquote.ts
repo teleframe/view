@@ -11,6 +11,9 @@ import type { NativeBlockquoteProps } from './types';
  * Supports both JSX usage `<Blockquote>quote</Blockquote>` and functional usage `Blockquote('quote')`.
  */
 export function Blockquote(props: NativeBlockquoteProps): TelegramNativeElement;
+/**
+ * Functional overload rendering `<blockquote>` from child nodes directly.
+ */
 export function Blockquote(children: NativeChildren): TelegramNativeElement;
 export function Blockquote(
     propsOrChildren: NativeBlockquoteProps | NativeChildren,

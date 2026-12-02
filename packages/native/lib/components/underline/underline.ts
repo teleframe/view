@@ -11,6 +11,9 @@ import type { NativeUnderlineProps } from './types';
  * Supports both JSX usage `<Underline>text</Underline>` and functional usage `Underline('text')`.
  */
 export function Underline(props: NativeUnderlineProps): TelegramNativeElement;
+/**
+ * Functional overload rendering `<u>` from child nodes directly.
+ */
 export function Underline(children: NativeChildren): TelegramNativeElement;
 export function Underline(
     propsOrChildren: NativeUnderlineProps | NativeChildren,

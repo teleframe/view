@@ -11,6 +11,8 @@ import type { NativeChildren } from '../../tags/base';
 export interface NativeUserProps {
     /** Telegram user ID to link to */
     id: number | string | bigint;
+    /** Mention display text */
     children?: NativeChildren;
+    /** Optional JSX reconciliation key */
     key?: string | number | null;
 }

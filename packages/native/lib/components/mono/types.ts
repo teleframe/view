@@ -11,5 +11,6 @@ import type { CodeChildren } from '../../tags/base';
 export interface NativeMonoProps {
     /** Monospaced text content only */
     children?: CodeChildren;
+    /** Optional JSX reconciliation key */
     key?: string | number | null;
 }

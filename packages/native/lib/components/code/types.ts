@@ -14,5 +14,6 @@ export interface NativeCodeProps {
     language?: Language;
     /** Monospaced text content (formatting tags are forbidden) */
     children?: CodeChildren;
+    /** Optional JSX reconciliation key */
     key?: string | number | null;
 }

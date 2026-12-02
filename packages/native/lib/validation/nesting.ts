@@ -63,6 +63,13 @@ const checkLinkAndAtomic = (
     }
 };
 
+/**
+ * Validates that an element tree obeys Telegram Bot API tag nesting constraints.
+ *
+ * @param node - Root JSX element or child node to inspect
+ * @param context - Traversal state tracking active ancestor tags
+ * @throws {TelegramNestingError} if an invalid parent-child tag combination is encountered
+ */
 export const validateNesting = (node: unknown, context: NestingContext = { path: [] }): void => {
     if (
         node === null ||

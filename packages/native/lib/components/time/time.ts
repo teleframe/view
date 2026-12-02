@@ -13,6 +13,9 @@ import type { NativeTimeProps } from './types';
  * Supports both JSX `<Time date={d} />` and functional `time(new Date(), 'relative')`.
  */
 export function Time(props: NativeTimeProps): TelegramNativeElement;
+/**
+ * Functional overload rendering `<tg-time>` from a Date or Unix timestamp.
+ */
 export function Time(
     dateOrUnix: Date | number | string | bigint,
     format?: TimeFormat,

@@ -12,6 +12,9 @@ import type { NativePreProps } from './types';
  * Supports both JSX usage `<Pre>code</Pre>` and functional usage `Pre('code')`.
  */
 export function Pre(props: NativePreProps): TelegramNativeElement;
+/**
+ * Functional overload rendering `<pre>` from child nodes directly.
+ */
 export function Pre(children: NativeChildren): TelegramNativeElement;
 export function Pre(propsOrChildren: NativePreProps | NativeChildren): TelegramNativeElement {
     if (

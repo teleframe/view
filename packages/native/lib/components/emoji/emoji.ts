@@ -12,6 +12,9 @@ import type { NativeEmojiProps } from './types';
  * Supports both JSX usage `<Emoji id="...">👍</Emoji>` and functional usage `emoji(id, fallback)`.
  */
 export function Emoji(props: NativeEmojiProps): TelegramNativeElement;
+/**
+ * Functional overload rendering `<tg-emoji>` from a custom emoji ID and optional fallback.
+ */
 export function Emoji(
     id: string | number | bigint,
     fallback?: EmojiChildren,

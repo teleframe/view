@@ -6,8 +6,10 @@
 const TELEFRAME_ERROR_SYMBOL = Symbol.for('teleframe.error');
 const NODE_INSPECT_CUSTOM = Symbol.for('nodejs.util.inspect.custom');
 
+/** Engine scope identifier attached to `TeleframeError` instances. */
 export type TeleframeErrorScope = 'Telegram Markup' | 'Telegram Rich' | 'TeleFrame' | (string & {});
 
+/** Structured diagnostic metadata attached to `TeleframeError` instances. */
 export interface TeleframeErrorDetails {
     /** Component or engine scope, e.g. "Telegram Markup" or "Telegram Rich" */
     scope?: TeleframeErrorScope;
@@ -58,17 +60,28 @@ const formatErrorFooter = (details?: TeleframeErrorDetails): string => {
  * Automatically formats `[Scope | Code | ...]` headers and structured context.
  */
 export class TeleframeError extends Error {
+    /** Cross-realm brand marker used by `Symbol.hasInstance`. */
     readonly [TELEFRAME_ERROR_SYMBOL] = true;
+    /** Engine scope that raised the error. */
     readonly scope: TeleframeErrorScope;
+    /** Machine-readable error category code. */
     readonly code?: string;
+    /** Tag hierarchy path where the error occurred. */
     readonly tagPath?: string;
+    /** Nesting depth at failure point. */
     readonly depth?: number;
+    /** Block index at failure point. */
     readonly blockIndex?: number;
+    /** Media attachment index at failure point. */
     readonly mediaIndex?: number;
+    /** Actual measured value that violated a constraint. */
     readonly actual?: number | string;
+    /** Expected upper or lower limit. */
     readonly limit?: number | string;
+    /** Unprefixed error description. */
     readonly rawMessage: string;
 
+    /** Creates a formatted `TeleframeError` with optional diagnostic details. */
     constructor(message: string, details?: TeleframeErrorDetails) {
         const cleanMessage = stripManualPrefix(message);
         const resolvedDetails: TeleframeErrorDetails = {
@@ -89,6 +102,7 @@ export class TeleframeError extends Error {
         this.limit = resolvedDetails.limit;
     }
 
+    /** Cross-realm `instanceof` check supporting multiple module copies. */
     static override [Symbol.hasInstance](instance: unknown): boolean {
         if (typeof instance !== 'object' || instance === null) {
             return false;
@@ -96,6 +110,7 @@ export class TeleframeError extends Error {
         return Boolean((instance as Record<symbol, unknown>)[TELEFRAME_ERROR_SYMBOL]);
     }
 
+    /** Formats diagnostic metadata for Node/Bun `util.inspect`. */
     [NODE_INSPECT_CUSTOM](): string {
         const header = formatErrorHeader(this);
         const lines = [`${this.name} ${header}: ${this.rawMessage}`];
@@ -117,6 +132,7 @@ export class TeleframeError extends Error {
  * Error thrown when a security validation rule fails (prohibited URL scheme, unsafe user ID, etc.)
  */
 export class TelegramSecurityError extends TeleframeError {
+    /** Creates a security validation error with `code: 'SECURITY'`. */
     constructor(message: string, details?: Omit<TeleframeErrorDetails, 'code'>) {
         super(message, { scope: 'Telegram Markup', ...details, code: 'SECURITY' });
         this.name = 'TelegramSecurityError';

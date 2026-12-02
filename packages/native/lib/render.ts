@@ -20,6 +20,7 @@ export { escapeAttr, escapeHtml } from './sanitizer';
 export type { MessageEntity, RenderResult } from './entities';
 export { renderHtml, renderHTML, renderToHtml, renderToString, type RenderToStringOptions };
 
+/** Options controlling length validation during `render()`. */
 export interface RenderOptions {
     /** Validate output length against Telegram Bot API limits */
     validate?: 'message' | 'caption' | false;

@@ -5,18 +5,26 @@
 
 import { TeleframeError } from './errors';
 
-export const RAW_HTML_TYPE = Symbol.for('teleframe.raw_html');
+/** Internal symbol identifying trusted raw HTML elements. */
+export const RAW_HTML_TYPE: unique symbol = Symbol.for('teleframe.raw_html');
 
+/** Virtual element node produced by TeleFrame JSX runtimes and component builders. */
 export interface TeleframeElement<P extends Record<string, unknown> = Record<string, unknown>> {
+    /** Optional React-compatible element marker */
     $$typeof?: symbol;
+    /** Intrinsic tag name, raw HTML symbol, or component function */
     type: string | symbol | ((props: P) => unknown);
+    /** Element properties and children */
     props: P;
+    /** Optional reconciliation key */
     key?: string | number | null;
 }
 
+/** Recursively resolved JSX node ready for compilation. */
 export type ResolvedNode =
     string | number | boolean | null | undefined | TeleframeElement | ResolvedNode[];
 
+/** Configuration options for `resolveTree()`. */
 export interface ResolveTreeOptions {
     /** Extra JSX prop keys whose values should also be resolved (e.g. ['summary', 'caption']) */
     propKeys?: string[];

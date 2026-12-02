@@ -14,5 +14,6 @@ export interface NativeCodeblockProps {
     language?: Language;
     /** Content (text or nested <code>) */
     children?: NativeChildren;
+    /** Optional JSX reconciliation key */
     key?: string | number | null;
 }

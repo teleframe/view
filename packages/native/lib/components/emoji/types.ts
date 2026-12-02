@@ -13,5 +13,6 @@ export interface NativeEmojiProps {
     id: string | number | bigint;
     /** Fallback emoji character */
     children?: EmojiChildren;
+    /** Optional JSX reconciliation key */
     key?: string | number | null;
 }

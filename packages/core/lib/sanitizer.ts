@@ -41,8 +41,9 @@ export const normalizeInteger = (
 /**
  * Whitelist of URL schemes supported by Telegram Bot API.
  */
-export const ALLOWED_URL_SCHEMES = ['http:', 'https:', 'tg:', 'mailto:', 'tel:'];
+export const ALLOWED_URL_SCHEMES: readonly string[] = ['http:', 'https:', 'tg:', 'mailto:', 'tel:'];
 
+/** Options controlling URL validation in `isValidUrl()`. */
 export interface UrlValidationOptions {
     /** Allow `#anchor` fragment-only URLs (used by Rich Messages internal anchors) */
     allowFragment?: boolean;

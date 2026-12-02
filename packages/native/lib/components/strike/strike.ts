@@ -11,6 +11,7 @@ import type { NativeStrikeProps } from './types';
  * Supports both JSX usage `<Strike>text</Strike>` and functional usage `Strike('text')`.
  */
 export function Strike(props: NativeStrikeProps): TelegramNativeElement;
+/** Strikethrough text component accepting child nodes directly. */
 export function Strike(children: NativeChildren): TelegramNativeElement;
 export function Strike(propsOrChildren: NativeStrikeProps | NativeChildren): TelegramNativeElement {
     if (
@@ -41,7 +42,9 @@ export const strike = (
     return tagName ? Strike({ children, tagName }) : Strike(children);
 };
 
-export const Strikethrough = Strike;
-export const strikethrough = strike;
+/** Alias for `<Strike>`. */
+export const Strikethrough: typeof Strike = Strike;
+/** Functional alias for `strike`. */
+export const strikethrough: typeof strike = strike;
 
 export default Strike;

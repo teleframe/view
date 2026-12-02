@@ -52,7 +52,9 @@ export type NativeChildren = NativeChild | NativeChildren[];
  * Base properties shared by standard native Telegram tags.
  */
 export interface BaseNativeTagProps {
+    /** Child nodes */
     children?: NativeChildren;
+    /** Optional JSX reconciliation key */
     key?: string | number | null;
 }
 
@@ -60,7 +62,10 @@ export interface BaseNativeTagProps {
  * Base properties for components that allow switching between alternative HTML tags.
  */
 export interface BaseNativeTagWithTagNameProps {
+    /** Child nodes */
     children?: NativeChildren;
+    /** Alternative HTML tag variant */
     tagName?: string;
+    /** Optional JSX reconciliation key */
     key?: string | number | null;
 }

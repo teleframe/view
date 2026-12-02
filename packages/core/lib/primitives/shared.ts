@@ -5,8 +5,10 @@
 
 import type { TeleframeElement } from '../tree';
 
+/** Any valid child node accepted by TeleFrame primitive components. */
 export type PrimitiveChildren = unknown;
 
+/** Type guard distinguishing a component props object from a child node or JSX element. */
 export const isPropsObject = (
     value: unknown,
     propKeys: string[],
@@ -20,11 +22,15 @@ export const isPropsObject = (
     return propKeys.some((k) => k in value);
 };
 
+/** Dual JSX/functional component signature for basic formatting tags. */
 export interface TagComponent {
+    /** JSX call signature accepting a props object */
     (props: { children?: PrimitiveChildren; key?: string | number | null }): TeleframeElement;
+    /** Functional call signature accepting child nodes directly */
     (children: PrimitiveChildren): TeleframeElement;
 }
 
+/** Creates a dual JSX/functional component builder for a given HTML tag name. */
 export const createTagFactory = (tagName: string): TagComponent => {
     function Component(props: {
         children?: PrimitiveChildren;
@@ -33,11 +39,14 @@ export const createTagFactory = (tagName: string): TagComponent => {
     function Component(children: PrimitiveChildren): TeleframeElement;
     function Component(propsOrChildren: unknown): TeleframeElement {
         if (isPropsObject(propsOrChildren, ['children', 'key'])) {
-            const { children, key, ...rest } = propsOrChildren as Record<string, unknown>;
+            const { children, key } = propsOrChildren as {
+                children?: PrimitiveChildren;
+                key?: string | number | null;
+            };
             return {
                 type: tagName,
-                props: { ...rest, children },
-                ...(key !== undefined ? { key: key as string | number | null } : {}),
+                props: { children },
+                ...(key !== undefined ? { key } : {}),
             };
         }
         return {

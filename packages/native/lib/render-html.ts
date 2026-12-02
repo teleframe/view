@@ -16,11 +16,15 @@ import { resolveTree } from './tree';
 import { validateCaptionLength, validateMessageLength } from './validation/limits';
 import { validateNesting } from './validation/nesting';
 
+/** Options controlling length validation during `renderToString()`. */
 export interface RenderToStringOptions {
     /** Validate output length against Telegram Bot API limits */
     validate?: 'message' | 'caption' | false;
 }
 
+/**
+ * Serializes a JSX/functional element tree into a Telegram-compliant HTML string.
+ */
 export const renderToString = (
     node: NativeChildren | TelegramNativeElement<any> | any,
     options?: RenderToStringOptions,
@@ -93,6 +97,9 @@ export const renderToString = (
     return output;
 };
 
-export const renderHTML = renderToString;
-export const renderHtml = renderToString;
-export const renderToHtml = renderToString;
+/** Alias for `renderToString()`. */
+export const renderHTML: typeof renderToString = renderToString;
+/** Alias for `renderToString()`. */
+export const renderHtml: typeof renderToString = renderToString;
+/** Alias for `renderToString()`. */
+export const renderToHtml: typeof renderToString = renderToString;

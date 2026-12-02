@@ -11,6 +11,9 @@ import type { NativeBoldProps } from './types';
  * Supports both JSX usage `<Bold>text</Bold>` and functional usage `Bold('text')`.
  */
 export function Bold(props: NativeBoldProps): TelegramNativeElement;
+/**
+ * Functional overload rendering `<b>` from child nodes directly.
+ */
 export function Bold(children: NativeChildren): TelegramNativeElement;
 export function Bold(propsOrChildren: NativeBoldProps | NativeChildren): TelegramNativeElement {
     if (

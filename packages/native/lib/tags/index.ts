@@ -3,10 +3,11 @@
  * @module @teleframe/view/native/tags
  */
 
-export * from './base';
-export * from './intrinsic';
-export * from './languages';
-export * from './time';
+export type * from './base';
+export type * from './intrinsic';
+export type * from './languages';
+export type { TelegramRawTimeFormat, TimeFormat, TimeFormatAlias } from './time';
+export { TIME_FORMAT_ALIASES } from '@core';
 
 // Component props and styling type definitions
 export type * from '../components/blockquote/types';

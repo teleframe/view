@@ -29,6 +29,9 @@ import type {
     TelegramNativeElement,
 } from './tags';
 
+/**
+ * JSX namespace and intrinsic element types for Telegram Native markup.
+ */
 export namespace JSX {
     /**
      * Return element type for Telegram Native JSX expressions.
@@ -39,6 +42,7 @@ export namespace JSX {
      * Children attribute configuration for JSX compiler.
      */
     export interface ElementChildrenAttribute {
+        /** Child nodes property */
         children: {};
     }
 
@@ -46,49 +50,58 @@ export namespace JSX {
      * Intrinsic HTML tags recognized by Telegram Bot API HTML formatting mode.
      */
     export interface IntrinsicElements {
-        // Bold
+        /** Bold text (`<b>`) */
         b: NativeBTagProps;
+        /** Strong bold text (`<strong>`) */
         strong: NativeStrongTagProps;
 
-        // Italic
+        /** Italic text (`<i>`) */
         i: NativeITagProps;
+        /** Emphasized italic text (`<em>`) */
         em: NativeEmTagProps;
 
-        // Underline
+        /** Underlined text (`<u>`) */
         u: NativeUTagProps;
+        /** Inserted underlined text (`<ins>`) */
         ins: NativeInsTagProps;
 
-        // Strikethrough
+        /** Strikethrough text (`<s>`) */
         s: NativeSTagProps;
+        /** Legacy strikethrough text (`<strike>`) */
         strike: NativeStrikeTagProps;
+        /** Deleted strikethrough text (`<del>`) */
         del: NativeDelTagProps;
 
-        // Spoiler
+        /** Spoiler text (`<tg-spoiler>`) */
         'tg-spoiler': NativeTgSpoilerTagProps;
+        /** Legacy spoiler span (`<span class="tg-spoiler">`) */
         span: NativeSpoilerSpanTagProps;
 
-        // Links & Mentions
+        /** Hyperlink (`<a href="...">`) */
         a: NativeDefaultLinkTagProps;
+        /** Inline user mention (`<user id="...">`) */
         user: NativeUserLinkTagProps;
 
-        // Custom Emoji
+        /** Custom animated emoji (`<tg-emoji>`) */
         'tg-emoji': NativeEmojiTagProps;
 
-        // Formatted Date & Time
+        /** Formatted date and time (`<tg-time>`) */
         'tg-time': NativeTgTimeTagProps;
 
-        // Inline Monospace
+        /** Inline monospace text (`<mono>`) */
         mono: NativeMonoTagProps;
 
-        // Code & Pre (monospaced & syntax highlighted)
+        /** Inline code (`<code>`) */
         code: NativeCodeTagProps;
+        /** Multi-line code block (`<codeblock>`) */
         codeblock: NativeCodeblockTagProps;
+        /** Preformatted block (`<pre>`) */
         pre: NativePreTagProps;
 
-        // Blockquote (supports expandable)
+        /** Block quotation (`<blockquote>`) */
         blockquote: NativeBlockquoteTagProps;
 
-        // Line Break
+        /** Line break (`<br>`) */
         br: NativeBrTagProps;
     }
 }

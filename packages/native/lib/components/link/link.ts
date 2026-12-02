@@ -12,6 +12,9 @@ import type { NativeLinkProps } from './types';
  * Supports both JSX usage `<Link href="...">label</Link>` and functional usage `link(href, label)`.
  */
 export function Link(props: NativeLinkProps): TelegramNativeElement;
+/**
+ * Functional overload rendering a hyperlink or user mention from a target URL/user ID and label.
+ */
 export function Link(
     hrefOrUserId: string | number | bigint,
     children: NativeChildren,
