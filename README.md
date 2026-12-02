@@ -119,6 +119,7 @@ import {
     Button,
     ButtonRow,
     Caption,
+    Checkbox,
     Details,
     H1,
     P,
@@ -150,7 +151,8 @@ const richPage = (
         </Table>
         <Details>
             <Summary>Changelog</Summary>
-            <P>Added Rich Messages IR compiler and pre-flight validation.</P>
+            <Checkbox checked>Added Rich Messages IR compiler and pre-flight validation.</Checkbox>
+            <Checkbox>Published Bot API 10.5 compatibility suite.</Checkbox>
         </Details>
         <ButtonRow align="center">
             <Button type="url" style="primary" url="https://example.com/release/482">

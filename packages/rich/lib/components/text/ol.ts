@@ -8,7 +8,7 @@ import type { RichChildren, RichOlTagProps } from '../../jsx-types';
 import { isPropsObject } from '../shared';
 
 /**
- * Ordered list block (`<ol>`), compiled to `InputRichBlockList` (`ordered: true`).
+ * Ordered list block (`<ol>`), compiled to `InputRichBlockList` with `value` and `type` on items.
  * Supports `start`, `type` (`'1' | 'a' | 'A' | 'i' | 'I'`), and `reversed`.
  *
  * @param props - List numbering options and `<Li>` children

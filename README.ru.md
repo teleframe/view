@@ -119,6 +119,7 @@ import {
     Button,
     ButtonRow,
     Caption,
+    Checkbox,
     Details,
     H1,
     P,
@@ -150,7 +151,10 @@ const richPage = (
         </Table>
         <Details>
             <Summary>Список изменений</Summary>
-            <P>Добавлен однопроходный компилятор Rich IR и локальная валидация.</P>
+            <Checkbox checked>
+                Добавлен однопроходный компилятор Rich IR и локальная валидация.
+            </Checkbox>
+            <Checkbox>Опубликованы contract-тесты совместимости с Bot API 10.5.</Checkbox>
         </Details>
         <ButtonRow align="center">
             <Button type="url" style="primary" url="https://example.com/release/482">
