@@ -17,6 +17,11 @@
                     "type": "json",
                     "path": "packages/native/package.json",
                     "jsonpath": "$.version"
+                },
+                {
+                    "type": "json",
+                    "path": "packages/rich/package.json",
+                    "jsonpath": "$.version"
                 }
             ]
         }
