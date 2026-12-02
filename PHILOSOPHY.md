@@ -20,55 +20,54 @@ const text =
     `\nItems:\n${order.items.map((it, i) => `${i + 1}. ${it.title} — ${it.price}$`).join('\n')}`;
 ```
 
-Three core pain points haunted every developer:
+Three recurring problems showed up in every project:
 
-1. **The Escaping Trap of MarkdownV2 and HTML**: In MarkdownV2, developers must remember 18 reserved characters (`_`, `*`, `[`, `]`, `(`, `)`, `~`, `` ` ``, `>`, `#`, `+`, `-`, `=`, `|`, `{`, `}`, `.`, `!`). A single dot in a username (`John (Dev)`) or an underscore in a SKU (`SKU_123`) crashes the bot with `can't parse entities`. Developers flee to HTML mode, only to hit the exact same trap: any unescaped `<`, `>`, or `&` in user input (`Tom & Jerry`, `a < b`) or an unclosed tag triggers immediate fatal delivery failure.
-2. **The Chaos of Update Management (In-place vs New Message)**: Telegram supports message editing (`editMessageText`), but managing it manually is painful. Developers must track message IDs, catch `message is not modified` errors, and handle state race conditions. Lacking an architectural model, developers either give up and spam the chat with new messages, or write heaps of fragile boilerplate.
-3. **Unmaintainable & Unscalable Layouts**: Tables, lists, and dynamic data quickly degrade into unreadable string concatenations and arbitrary `\n\n` dividers.
+1. **The Escaping Trap of MarkdownV2 and HTML**: In MarkdownV2, developers must remember 18 reserved characters (`_`, `*`, `[`, `]`, `(`, `)`, `~`, `` ` ``, `>`, `#`, `+`, `-`, `=`, `|`, `{`, `}`, `.`, `!`). A single dot in a username (`John (Dev)`) or an underscore in a SKU (`SKU_123`) fails with `can't parse entities`. Switching to HTML hits the same issue: any unescaped `<`, `>`, or `&` in user input (`Tom & Jerry`, `a < b`) or an unclosed tag breaks delivery.
+2. **Update Management (In-place vs New Message)**: Telegram supports message editing (`editMessageText`), but managing it manually requires tracking message IDs, catching `message is not modified` errors, and handling state race conditions. Without a consistent pattern, bots either spam the chat with new messages or accumulate boilerplate.
+3. **Unscalable Layouts**: Tables, lists, and dynamic data degrade into string concatenations and `\n\n` dividers.
 
 ---
 
 ## 2. Lessons from `tg-widgets` & Market Research
 
-To bring order to recurring UI patterns, I initially authored [`tg-widgets`](https://www.npmjs.com/package/tg-widgets) (now **deprecated**). It gave developers ready-made tools: paginators, ASCII tables, and interactive menus. But it remained a band-aid over procedural string-gluing chaos.
+To standardize recurring UI patterns, I initially wrote [`tg-widgets`](https://www.npmjs.com/package/tg-widgets) (now **deprecated**). It provided paginators, ASCII tables, and menus, but still sat on top of manual string assembly.
 
-I then conducted thorough research across Python, JavaScript, and broader ecosystems:
+Looking at Python and JavaScript ecosystems showed similar trade-offs:
 
-- **Python (`aiogram-dialog`)**: An admirable effort bringing GUI window concepts to FSMs, yet its text rendering delegates to the **Jinja2** template engine (`Jinja("<b>{{ name }}</b>")`). This reverts developers right back to untyped string templates without compiler validation. Meanwhile, `aiogram.utils.formatting` is a procedural builder that becomes unwieldy for composite visual screens.
-- **Node.js / TypeScript (`@grammyjs/menu`, `@elumixor/react-telegram`)**: Menu plugins only handle keyboards, leaving message text as raw strings. Meanwhile, attempts to bring React drag along the entire heavy React runtime (hooks, Virtual DOM diffing), which is massive overkill for server-side string output.
+- **Python (`aiogram-dialog`)**: Brings GUI window concepts to FSMs, yet text rendering delegates to the **Jinja2** template engine (`Jinja("<b>{{ name }}</b>")`), returning to untyped string templates without compiler checks. `aiogram.utils.formatting` is a procedural builder that becomes verbose for multi-part screens.
+- **Node.js / TypeScript (`@grammyjs/menu`, `@elumixor/react-telegram`)**: Menu plugins handle keyboards while leaving message text as raw strings. React-based wrappers pull in the React runtime (hooks, Virtual DOM diffing) just to produce server-side text.
 
-Then came the foundational breakthrough:
+That led to a single model:
 
-> **All Telegram message formatting modes (HTML `parse_mode`, Telegraph, cards, and widgets) are inherently a single abstract syntax tree (AST). Exactly like the DOM in web development.**
+> **All Telegram message formatting modes (HTML `parse_mode`, Telegraph, cards, and widgets) share the same abstract syntax tree (AST), much like the DOM in web development.**
 
 ---
 
 ## 3. Adapting SPA Philosophy & The JSX Paradox
 
-Drawing from extensive experience with **SvelteKit**, a clear mental model emerged:
+From working with **SvelteKit**, the split mapped cleanly:
 
-- **The SPA Backend/Server** is our bot runtime (handling database queries, authentication, business logic, FSM states).
-- **The Frontend/View** is the Telegram message markup, declared as reactive, reusable UI components.
+- **The SPA Backend/Server** is the bot runtime (database queries, authentication, business logic, FSM states).
+- **The Frontend/View** is the Telegram message markup, written as reusable UI components.
 
 ### Why React Syntax Without React?
 
-As a dedicated Svelte developer, I openly dislike React. Its endless re-render quirks, mental gymnastics with hooks, stale closures, synthetic events, and heavy Virtual DOM have always felt counter-intuitive. React became the industry standard not through architectural perfection, but because it arrived first after AngularJS and jQuery with an approachable component model (Solid later solved reactivity far more elegantly, but arrived much later).
+As a Svelte developer, I dislike React's re-render model, hooks rules, stale closures, and Virtual DOM. React became standard largely due to timing after AngularJS and jQuery.
 
-Yet in the context of Telegram bots came a crucial realization: **JSX $\neq$ React**.
-JSX is not a framework; it is an exceptionally clean syntactic sugar for declaring abstract syntax trees (AST):
+For Telegram bots, **JSX $\neq$ React**. JSX is syntactic sugar for declaring abstract syntax trees (AST):
 
-- **Zero React Runtime**: No hooks, no `useEffect`, no Virtual DOM diffing, and zero dependency bloat. Components are pure synchronous functions.
-- **Native Runtime Support**: Modern runtimes (**Bun**, **Node.js**, **Deno**) parse JSX out of the box with zero bundler configuration.
-- **100% Strict Type Safety**: TypeScript verifies prop contracts and element nesting directly inside the IDE.
-- We achieve clean web component architecture with **zero overhead** — the AST compiles directly to Telegram HTML in a single linear pass.
+- **Zero React Runtime**: No hooks, no `useEffect`, no Virtual DOM diffing, and no extra dependencies. Components are synchronous functions.
+- **Native Runtime Support**: **Bun**, **Node.js**, and **Deno** parse JSX out of the box without custom bundlers.
+- **Strict Type Safety**: TypeScript checks prop contracts and element nesting in the IDE.
+- **Single-pass compilation**: The AST compiles to Telegram HTML or `MessageEntity[]` in one linear pass.
 
 ---
 
 ## 4. The Conceptual Shift: "A Message is a Page"
 
-- **A bot message is a reactive Page.**
-- By default, button clicks trigger seamless `editMessageText` updates in-place.
-- The chat stays pristine, and users interact with instant feedback and zero loading delay.
+- **A bot message is a Page.**
+- Button clicks trigger `editMessageText` updates in-place by default.
+- The chat stays clean and users get immediate feedback without extra messages.
 
 ---
 
@@ -145,18 +144,18 @@ const OrderPage = ({ order }: { order: Order }) => (
 
 ### Advantages
 
-- 🛡️ **Guaranteed Reliability**: Automated sanitization eliminates parsing crashes entirely.
-- 🧩 **Clean Architecture**: Reusable UI components, design systems, and modular screens.
-- ⚡ **Ultra-Fast Performance**: Microsecond linear serialization in Bun with zero overhead.
+- **Escaping by default**: Automated sanitization prevents entity parsing failures.
+- **Reusable components**: UI components and screens stay isolated and typed.
+- **Linear serialization**: Single-pass rendering in Bun without virtual DOM overhead.
 
 ### Platform Considerations & Testing Insights
 
-- **Character Limits**: Telegram enforces a strict 4,096-character limit for message bodies (1,024 for media captions). This official Bot API constraint (carried over from `tg-widgets`) requires multi-page pagination for large datasets.
-- **Rate Limits**: Telegram recommends updating messages no faster than once per second to prevent `429 Too Many Requests` penalties.
+- **Character Limits**: Telegram enforces a 4,096-character limit for message bodies (1,024 for media captions). This Bot API constraint (carried over from `tg-widgets`) requires pagination for large datasets.
+- **Rate Limits**: Telegram recommends updating messages at most once per second to avoid `429 Too Many Requests`.
 - **Table Rendering and Android Insights**:
-    - Desktop clients (macOS, Windows, Linux) and Telegram Web render `<Table>` in `<pre><code>` with pixel-perfect alignment.
-    - Real-world mobile testing (including Telegram Beta on Android) revealed that Android's font renderer can cause column shifts due to non-standard monospace metrics.
-    - **Crucial Testing Insight**: This behavior is **completely independent of Telegram's "Compact Mode"** (whether enabled or disabled). Rather than polluting the codebase with fragile mobile hacks, Telegram Markup maintains standard `<pre><code>`. For mobile-centric views, concise 2–3 column tables, `<Ul>`/`<Ol>` lists, or cards are recommended.
+    - Desktop clients (macOS, Windows, Linux) and Telegram Web render `<Table>` in `<pre><code>` with consistent alignment.
+    - Mobile testing (including Telegram Beta on Android) showed that Android's font renderer can shift columns due to non-standard monospace metrics.
+    - **Testing note**: This behavior occurs regardless of whether Telegram's "Compact Mode" is enabled or disabled. Keeping standard `<pre><code>` avoids fragile client-specific workarounds. For mobile-focused views, use 2–3 column tables or `<Ul>`/`<Ol>` lists.
 
 ---
 
