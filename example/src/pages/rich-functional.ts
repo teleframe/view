@@ -25,6 +25,7 @@ import {
     td,
     button,
     buttonRow,
+    checkbox,
     math,
     th,
     tr,
@@ -69,7 +70,7 @@ export const buildRichFunctionalTree = () => [
             p('Ideal for dynamic data pipelines, server workers, and non-JSX runtimes.'),
         ],
     }),
-    h3('2. Ordered Workflow'),
+    h3('2. Ordered Workflow & Task Checklist'),
     ol({
         start: 1,
         children: [
@@ -78,6 +79,8 @@ export const buildRichFunctionalTree = () => [
             li('Compile with render(tree) or renderHtml(tree)'),
         ],
     }),
+    checkbox({ checked: true, children: 'Zero-JSX runtime compilation' }),
+    checkbox('Auto-grouped into unordered task list'),
     buttonRow({
         align: 'center',
         children: [

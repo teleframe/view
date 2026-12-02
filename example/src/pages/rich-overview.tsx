@@ -26,6 +26,7 @@ import {
     Sup,
     Button,
     ButtonRow,
+    Checkbox,
     Ul,
     render,
     renderHtml,
@@ -53,15 +54,15 @@ export const RichOverviewPage = ({ firstName = 'Explorer' }: RichOverviewProps =
             </P>
             <Hr />
             <H3>1. Dual Compilation Targets</H3>
+            <Checkbox checked>
+                <Code>render(tree)</Code> → structured <Code>InputRichMessage</Code> ({' '}
+                <Code>blocks</Code> ) without server-side HTML parsing
+            </Checkbox>
+            <Checkbox checked>
+                <Code>renderHtml(tree)</Code> → Rich HTML + deduplicated <Code>media[]</Code>{' '}
+                attachments
+            </Checkbox>
             <Ul>
-                <Li checked>
-                    <Code>render(tree)</Code> → structured <Code>InputRichMessage</Code> ({' '}
-                    <Code>blocks</Code> ) without server-side HTML parsing
-                </Li>
-                <Li checked>
-                    <Code>renderHtml(tree)</Code> → Rich HTML + deduplicated <Code>media[]</Code>{' '}
-                    attachments
-                </Li>
                 <Li>
                     <Code>renderToString(tree)</Code> → pure Rich HTML string when no{' '}
                     <Code>fileId</Code> media is attached
@@ -85,7 +86,7 @@ export const RichOverviewPage = ({ firstName = 'Explorer' }: RichOverviewProps =
                 <Cite>@teleframe/view/rich</Cite>
             </Aside>
             <H3>3. Ordered Lists &amp; grammY Delivery</H3>
-            <Ol start={1} type="I">
+            <Ol start={2} type="a">
                 <Li>Build screen in TSX with @jsxImportSource @teleframe/view/rich</Li>
                 <Li>Compile via render(tree) or renderHtml(tree)</Li>
                 <Li>Send via ctx.replyWithRichMessage(msg) or ctx.api.sendRichMessage(...)</Li>
