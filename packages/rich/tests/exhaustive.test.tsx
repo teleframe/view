@@ -2,40 +2,21 @@
 import { describe, expect, it } from 'bun:test';
 import {
     Anchor,
-    Aside,
-    Blockquote,
-    Bold,
     Br,
     Button,
     ButtonRow,
     Caption,
-    Collage,
-    Details,
     Emoji,
-    Figcaption,
-    Figure,
-    Footer,
     Img,
-    Li,
-    Link,
-    Math as RichMath,
-    MathBlock,
-    Ol,
     P,
-    Pre,
     RawHtml,
-    Reference,
     RichLimitError,
     RichValidationError,
-    Slideshow,
-    Summary,
     Table,
     Td,
     Th,
-    Thinking,
     Time,
     Tr,
-    Ul,
     anchor,
     blockquote,
     buttonRow,
@@ -51,7 +32,7 @@ import {
     th,
 } from '../lib';
 
-describe('packages/rich exhaustive validation & error coverage', () => {
+describe('packages/rich exhaustive functional & table/inline coverage', () => {
     it('covers functional component calls without props objects', () => {
         const tree = [
             anchor('top'),
@@ -59,7 +40,7 @@ describe('packages/rich exhaustive validation & error coverage', () => {
             blockquote('Quoted text'),
             ol(li('Ordered item')),
             details('Details body'),
-            table(trWrapper()),
+            table(<Tr>{[th('H'), td('D')]}</Tr>),
             reference('top', 'Back'),
             buttonRow(
                 <Button type="disabled" style="link">
@@ -67,10 +48,6 @@ describe('packages/rich exhaustive validation & error coverage', () => {
                 </Button>,
             ),
         ];
-
-        function trWrapper() {
-            return <Tr>{[th('H'), td('D')]}</Tr>;
-        }
 
         const msg = render(tree);
         expect(msg.blocks?.length).toBeGreaterThanOrEqual(7);
@@ -124,7 +101,7 @@ describe('packages/rich exhaustive validation & error coverage', () => {
         expect(() => render(<Anchor name="   " />)).toThrow(RichValidationError);
     });
 
-    it('rejects invalid table structures (empty table, empty row, bad colspan/rowspan, overlap)', () => {
+    it('rejects invalid table structures and covers cell align/valign & RichLimitError fields', () => {
         expect(() => render(<Table />)).toThrow(RichValidationError);
         expect(() =>
             render(
@@ -162,149 +139,7 @@ describe('packages/rich exhaustive validation & error coverage', () => {
                 </Table>,
             ),
         ).toThrow(RichValidationError);
-    });
 
-    it('rejects invalid nesting across all block and inline containers', () => {
-        // Root-level forbidden tags
-        expect(() => render(<Li>Orphan</Li>)).toThrow(RichValidationError);
-        expect(() => render(<Tr />)).toThrow(RichValidationError);
-        expect(() => render(<Caption>Orphan</Caption>)).toThrow(RichValidationError);
-        expect(() => render(<Summary>Orphan</Summary>)).toThrow(RichValidationError);
-        expect(() => render(<Figcaption>Orphan</Figcaption>)).toThrow(RichValidationError);
-        expect(() =>
-            render(
-                <Button type="url" url="https://t.me">
-                    Orphan
-                </Button>,
-            ),
-        ).toThrow(RichValidationError);
-
-        // Figure without media
-        expect(() => render(<Figure />)).toThrow(RichValidationError);
-
-        // Details with >1 Summary or Thinking inside Details
-        expect(() =>
-            render(
-                <Details>
-                    <Summary>1</Summary>
-                    <Summary>2</Summary>
-                    <P>Body</P>
-                </Details>,
-            ),
-        ).toThrow(RichValidationError);
-        expect(() =>
-            render(
-                <Details>
-                    <Thinking>
-                        <P>No</P>
-                    </Thinking>
-                </Details>,
-                { draft: true },
-            ),
-        ).toThrow(RichValidationError);
-
-        // Collage / Slideshow with invalid children
-        expect(() =>
-            render(
-                <Collage>
-                    <P>Not media</P>
-                </Collage>,
-            ),
-        ).toThrow(RichValidationError);
-        expect(() =>
-            render(
-                <Slideshow>
-                    <P>Not media</P>
-                </Slideshow>,
-            ),
-        ).toThrow(RichValidationError);
-
-        // Collage with Figure + Figcaption
-        const collageRes = render(
-            <Collage>
-                <Figure>
-                    <Img url="https://example.com/1.jpg" />
-                    <Figcaption>Cap</Figcaption>
-                </Figure>
-            </Collage>,
-        );
-        expect(collageRes.blocks?.[0]?.type).toBe('collage');
-
-        // Formatting inside Math / MathBlock / Pre
-        expect(() =>
-            render(
-                <P>
-                    <RichMath>
-                        <Bold>x</Bold>
-                    </RichMath>
-                </P>,
-            ),
-        ).toThrow(RichValidationError);
-        expect(() =>
-            render(
-                <MathBlock>
-                    <Bold>x</Bold>
-                </MathBlock>,
-            ),
-        ).toThrow(RichValidationError);
-        expect(() =>
-            render(
-                <Pre>
-                    <Bold>x</Bold>
-                </Pre>,
-            ),
-        ).toThrow(RichValidationError);
-
-        // Nested Link
-        expect(() =>
-            render(
-                <P>
-                    <Link url="https://a.com">
-                        <Link url="https://b.com">Nested</Link>
-                    </Link>
-                </P>,
-            ),
-        ).toThrow(RichValidationError);
-
-        // Block inside P / Footer / Aside / Ul / ButtonRow
-        expect(() =>
-            render(
-                <P>
-                    <P>Nested</P>
-                </P>,
-            ),
-        ).toThrow(RichValidationError);
-        expect(() =>
-            render(
-                <Footer>
-                    <P>Block</P>
-                </Footer>,
-            ),
-        ).toThrow(RichValidationError);
-        expect(() =>
-            render(
-                <Aside>
-                    <ButtonRow />
-                </Aside>,
-            ),
-        ).toThrow(RichValidationError);
-        expect(() =>
-            render(
-                <Ul>
-                    <P>Not li</P>
-                </Ul>,
-            ),
-        ).toThrow(RichValidationError);
-        expect(() =>
-            render(
-                <ButtonRow>
-                    <P>Not button</P>
-                </ButtonRow>,
-            ),
-        ).toThrow(RichValidationError);
-    });
-
-    it('covers cell align/valign and RichLimitError fields', () => {
         const res = render(
             <Table>
                 <Tr>

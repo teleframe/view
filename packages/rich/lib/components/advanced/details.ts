@@ -15,6 +15,7 @@ import { isPropsObject } from '../shared';
  * @returns Teleframe element representing `<details>`
  */
 export function Details(props: RichDetailsTagProps): TeleframeElement;
+/** Functional overload rendering `<details>` from child nodes directly. */
 export function Details(children: RichChildren): TeleframeElement;
 export function Details(propsOrChildren: RichDetailsTagProps | RichChildren): TeleframeElement {
     if (

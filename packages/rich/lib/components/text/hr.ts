@@ -20,4 +20,4 @@ export const Hr = (props?: { key?: string | number | null }): TeleframeElement =
 /**
  * Functional helper for `<Hr>`.
  */
-export const hr = Hr;
+export const hr: typeof Hr = Hr;

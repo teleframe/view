@@ -14,6 +14,7 @@ import type { RichChildren, RichReferenceTagProps } from '../../jsx-types';
  * @returns Teleframe element representing `<tg-reference>`
  */
 export function Reference(props: RichReferenceTagProps): TeleframeElement;
+/** Functional overload rendering `<tg-reference>` from an anchor name and optional label. */
 export function Reference(name: string, children?: RichChildren): TeleframeElement;
 export function Reference(
     propsOrName: RichReferenceTagProps | string,

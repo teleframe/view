@@ -14,6 +14,7 @@ import { isPropsObject } from '../shared';
  * @returns Teleframe element representing `<tg-button-row>`
  */
 export function ButtonRow(props: RichButtonRowTagProps): TeleframeElement;
+/** Functional overload rendering `<tg-button-row>` from button children directly. */
 export function ButtonRow(children: RichChildren): TeleframeElement;
 export function ButtonRow(propsOrChildren: RichButtonRowTagProps | RichChildren): TeleframeElement {
     if (isPropsObject<RichButtonRowTagProps>(propsOrChildren, ['children', 'align', 'key'])) {

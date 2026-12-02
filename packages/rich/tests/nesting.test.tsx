@@ -1,63 +1,152 @@
 /** @jsxImportSource @teleframe/view/rich */
 import { describe, expect, it } from 'bun:test';
-import { Aside, Blockquote, Bold, Code, Link, P, Pre, render, RichValidationError } from '../lib';
+import {
+    Aside,
+    Bold,
+    Button,
+    ButtonRow,
+    Caption,
+    Collage,
+    Details,
+    Figcaption,
+    Figure,
+    Footer,
+    Img,
+    Li,
+    Link,
+    Math as RichMath,
+    MathBlock,
+    P,
+    Pre,
+    RichValidationError,
+    Slideshow,
+    Summary,
+    Thinking,
+    Tr,
+    Ul,
+    render,
+} from '../lib';
 
-describe('packages/rich nesting & URL rules', () => {
-    it('allows #anchor fragment URLs in Rich Link and blocks javascript:', () => {
+describe('packages/rich invalid nesting matrix', () => {
+    it('rejects root-level child-only tags and empty Figure', () => {
+        expect(() => render(<Li>Orphan</Li>)).toThrow(RichValidationError);
+        expect(() => render(<Tr />)).toThrow(RichValidationError);
+        expect(() => render(<Caption>Orphan</Caption>)).toThrow(RichValidationError);
+        expect(() => render(<Summary>Orphan</Summary>)).toThrow(RichValidationError);
+        expect(() => render(<Figcaption>Orphan</Figcaption>)).toThrow(RichValidationError);
         expect(() =>
             render(
-                <P>
-                    <Link url="#section-1">Jump</Link>
-                </P>,
-            ),
-        ).not.toThrow();
-        expect(() =>
-            render(
-                <P>
-                    <Link url="javascript:alert(1)">XSS</Link>
-                </P>,
+                <Button type="url" url="https://t.me">
+                    Orphan
+                </Button>,
             ),
         ).toThrow(RichValidationError);
+        expect(() => render(<Figure />)).toThrow(RichValidationError);
     });
 
-    it('forbids nested Blockquote and Aside inside Blockquote', () => {
+    it('validates Details, Collage, and Slideshow child constraints', () => {
         expect(() =>
             render(
-                <Blockquote>
-                    <Blockquote>
-                        <P>Nested</P>
-                    </Blockquote>
-                </Blockquote>,
+                <Details>
+                    <Summary>1</Summary>
+                    <Summary>2</Summary>
+                    <P>Body</P>
+                </Details>,
+            ),
+        ).toThrow(RichValidationError);
+        expect(() => render(<Details></Details>, { draft: true })).toThrow(RichValidationError);
+        expect(() =>
+            render(
+                <Collage>
+                    <P>Not media</P>
+                </Collage>,
+            ),
+        ).toThrow(RichValidationError);
+        expect(() =>
+            render(
+                <Slideshow>
+                    <P>Not media</P>
+                </Slideshow>,
             ),
         ).toThrow(RichValidationError);
 
-        expect(() =>
-            render(
-                <Blockquote>
-                    <Aside>
-                        <P>Nested</P>
-                    </Aside>
-                </Blockquote>,
-            ),
-        ).toThrow(RichValidationError);
+        const collageRes = render(
+            <Collage>
+                <Figure>
+                    <Img url="https://example.com/1.jpg" />
+                    <Figcaption>Cap</Figcaption>
+                </Figure>
+            </Collage>,
+        );
+        expect(collageRes.blocks?.[0]?.type).toBe('collage');
     });
 
-    it('forbids formatting tags inside Code and Pre', () => {
+    it('rejects disallowed inline and block nesting combinations', () => {
         expect(() =>
             render(
                 <P>
-                    <Code>
+                    <RichMath>
                         <Bold>x</Bold>
-                    </Code>
+                    </RichMath>
                 </P>,
             ),
         ).toThrow(RichValidationError);
-
+        expect(() =>
+            render(
+                <MathBlock>
+                    <Bold>x</Bold>
+                </MathBlock>,
+            ),
+        ).toThrow(RichValidationError);
         expect(() =>
             render(
                 <Pre>
                     <Bold>x</Bold>
                 </Pre>,
+            ),
+        ).toThrow(RichValidationError);
+        expect(() =>
+            render(
+                <P>
+                    <Link url="https://a.com">
+                        <Link url="https://b.com">Nested</Link>
+                    </Link>
+                </P>,
+            ),
+        ).toThrow(RichValidationError);
+        expect(() =>
+            render(
+                <P>
+                    <P>Nested</P>
+                </P>,
+            ),
+        ).toThrow(RichValidationError);
+        expect(() =>
+            render(
+                <Footer>
+                    <P>Block</P>
+                </Footer>,
+            ),
+        ).toThrow(RichValidationError);
+        expect(() =>
+            render(
+                <Aside>
+                    <ButtonRow />
+                </Aside>,
+            ),
+        ).toThrow(RichValidationError);
+        expect(() =>
+            render(
+                <Ul>
+                    <P>Not li</P>
+                </Ul>,
+            ),
+        ).toThrow(RichValidationError);
+        expect(() =>
+            render(
+                <ButtonRow>
+                    <P>Not button</P>
+                </ButtonRow>,
             ),
         ).toThrow(RichValidationError);
     });

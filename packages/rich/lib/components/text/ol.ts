@@ -15,6 +15,7 @@ import { isPropsObject } from '../shared';
  * @returns Teleframe element representing `<ol>`
  */
 export function Ol(props: RichOlTagProps): TeleframeElement;
+/** Functional overload rendering `<ol>` from `<Li>` children directly. */
 export function Ol(children: RichChildren): TeleframeElement;
 export function Ol(propsOrChildren: RichOlTagProps | RichChildren): TeleframeElement {
     if (

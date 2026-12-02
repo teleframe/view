@@ -56,5 +56,6 @@ export {
 export * from './advanced';
 export * from './buttons';
 export * from './media';
+export type { RichTagComponent } from './shared';
 export * from './table';
 export * from './text';
