@@ -1,218 +1,79 @@
 # Teleframe View
 
-[English](./README.md) | **Русский**
+[English](./README.md) · **Русский**
 
-[![npm version](https://img.shields.io/npm/v/@teleframe/view.svg)](https://www.npmjs.com/package/@teleframe/view)
-[![JSR](https://jsr.io/badges/@teleframe/view)](https://jsr.io/@teleframe/view)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Bun](https://img.shields.io/badge/Bun-1.4+-black.svg)](https://bun.sh)
-[![Tests](https://img.shields.io/badge/Tests-Passing-brightgreen.svg)](https://github.com/teleframe/view)
+**Собирайте сообщения Telegram из переиспользуемых компонентов, а не склейкой строк.**
 
-JSX/TSX и функциональный движок разметки для Telegram-ботов. Вы описываете сообщение как дерево компонентов, а библиотека компилирует его в `MessageEntity[]`, экранированный HTML или **Rich Messages** (`InputRichMessage` / Rich HTML) без внешних runtime-зависимостей.
+Teleframe View превращает вызовы JavaScript-функций или JSX в данные для Telegram Bot API. Библиотека отвечает за представление, а маршрутизация, состояние и отправка остаются в вашем боте на grammY, Telegraf или другом клиенте. Для JSX не нужен React.
 
----
+## Попробовать без бота
 
-## Зачем нужен `@teleframe/view`?
-
-Ручная сборка форматирования в Telegram Bot API часто ломается на деталях:
-
-- **Сдвиг UTF-16 смещений:** Telegram считает `offset` и `length` сущностей в UTF-16 code units, поэтому эмодзи и суррогатные пары сбивают ручную нарезку строк.
-- **Ошибки парсинга HTML:** неэкранированные `<`, `>` или `&` в пользовательских данных приводят к `400 Bad Request: can't parse entities`.
-- **Нарушения лимитов:** Telegram отклоняет сообщения длиннее 4 096 UTF-16 символов (или 32 768 UTF-8 байт, 500 блоков и 20 колонок таблицы в Rich Messages) и запрещённую вложенность тегов.
-
-`@teleframe/view` проверяет эти ограничения локально до отправки запроса:
-
-1. **Два движка в одном пакете:**
-    - `@teleframe/view` / `@teleframe/view/native` _(production-ready)_: классический `sendMessage` (`MessageEntity[]` и Telegram HTML).
-    - `@teleframe/view/rich` _(Bot API 10.5, отслеживает обновления спецификации)_: **Rich Messages** (`sendRichMessage`, `sendRichMessageDraft`: заголовки, таблицы, коллажи, формулы, кнопки, раскрывающиеся блоки `<Details>`, карты, документы и потоковые черновики `<Thinking>`).
-2. **JSX, строчные теги или функции без JSX:** пишите `<Bold>`, `<b>` или `bold(...)` и свободно комбинируйте их.
-3. **Локальная валидация и экранирование:** текст, атрибуты, payload кнопок, параметры карт и схемы URL (`http:`, `https:`, `tg:`, `mailto:`, `tel:`) проверяются заранее.
-4. **Zero runtime dependencies:** работает в Bun, Node.js и Deno.
-
----
-
-## Модули
-
-| Модуль          | Импорт                                         | Статус и назначение                                                                      | Документация                                  |
-| :-------------- | :--------------------------------------------- | :--------------------------------------------------------------------------------------- | :-------------------------------------------- |
-| **`native`**    | `@teleframe/view` или `@teleframe/view/native` | Production-ready: классические `MessageEntity[]` и Telegram HTML                         | [Native Docs](./packages/native/README.ru.md) |
-| **`rich`**      | `@teleframe/view/rich`                         | Bot API 10.5: `InputRichMessage` блоки и Rich HTML (с contract-тестами)                  | [Rich Docs](./packages/rich/README.ru.md)     |
-| **`keyboards`** | `@teleframe/view/keyboards`                    | 🚧 _В планах:_ декларативные Inline и Reply клавиатуры с авто-сеткой и типизацией данных | [Roadmap](./ROADMAP.md)                       |
-| **`widgets`**   | `@teleframe/view/widgets`                      | 🚧 _В планах:_ интерактивные HTML-виджеты Bot API 10.4 (`<= 4096B deflate`)              | [Roadmap](./ROADMAP.md)                       |
-
-Подробный план развития смотрите в [ROADMAP.md](./ROADMAP.md).
-
-Оба модуля можно импортировать рядом без конфликта имён:
-
-```tsx
-import { Native, Rich } from '@teleframe/view';
-```
-
----
-
-## Быстрый старт
-
-### 1. Установка
-
-```bash
-# Bun
-bun add @teleframe/view
-
-# npm
+```sh
 npm install @teleframe/view
-
-# Deno / JSR
-deno add jsr:@teleframe/view
 ```
 
-### 2. Настройка JSX (по желанию)
+Сохраните пример как `preview.mjs` и запустите `node preview.mjs`. Токен не нужен: запросов к Telegram нет.
 
-Для TypeScript JSX/TSX укажите `jsxImportSource` в `tsconfig.json` (или в начале файла через `/** @jsxImportSource @teleframe/view/rich */`):
+```js
+import { bold, render, renderToString } from '@teleframe/view';
 
-```json
-{
-    "compilerOptions": {
-        "jsx": "react-jsx",
-        "jsxImportSource": "@teleframe/view"
-    }
-}
+const view = bold('A & B 👋');
+console.log(render(view)); // { text: 'A & B 👋', entities: [{ type: 'bold', offset: 0, length: 8 }] }
+console.log(renderToString(view)); // <b>A &amp; B 👋</b>
 ```
 
-> Не используете JSX? Вызывайте функции в нижнем регистре (`bold()`, `link()`, `p()`, `button()`) напрямую в `.ts` или `.js` без настройки компилятора.
+Смещения сущностей считаются в UTF-16, как требует Telegram. При генерации HTML обычный текст экранируется: `A & B` не превращается в разметку. У библиотеки нет зависимостей времени выполнения.
 
----
+## Отправить сообщение через grammY
 
-## Примеры использования
+Установите `npm install grammy`. Сохраните пример как `bot.mjs`, задайте `BOT_TOKEN` в окружении, запустите `node bot.mjs` и отправьте боту `/start`. Не сохраняйте токен в репозитории.
 
-### Обычные сообщения (`@teleframe/view/native`)
+```js
+import { Bot } from 'grammy';
+import { bold, render } from '@teleframe/view';
+
+const token = process.env.BOT_TOKEN;
+if (!token) throw new Error('Set BOT_TOKEN before starting the bot.');
+const bot = new Bot(token);
+
+bot.command('start', (ctx) => {
+    const { text, entities } = render(bold('Hello, Telegram!'));
+    return ctx.reply(text, { entities });
+});
+
+bot.start();
+```
+
+## Использовать JSX
+
+Установите `"jsx": "react-jsx"` в настройках TypeScript. Директива в начале файла выбирает нужный JSX-рантайм Teleframe.
 
 ```tsx
-import { Blockquote, Bold, Br, Code, Link, render, renderToString } from '@teleframe/view/native';
+/** @jsxImportSource @teleframe/view/native */
+import { Bold, render } from '@teleframe/view/native';
 
-const message = (
-    <>
-        <Bold>Деплой завершён</Bold>
-        <Br count={2} />
-        Сервис: <Code>api-gateway</Code>
-        <Br />
-        <Blockquote expandable>Все 12 проверок прошли за 1.4с.</Blockquote>
-        <Br />
-        <Link href="https://status.example.com">Открыть дашборд</Link>
-    </>
-);
-
-// 1. Прямой MessageEntity[] (без parse_mode)
-const { text, entities } = render(message);
-await bot.api.sendMessage(chatId, text, { entities });
-
-// 2. Экранированный Telegram HTML
-const html = renderToString(message);
-await bot.api.sendMessage(chatId, html, { parse_mode: 'HTML' });
+const message = render(<Bold>Hello, Telegram!</Bold>);
 ```
 
-### Rich Messages (`@teleframe/view/rich`)
+Для **Rich Messages** отдельная точка входа формирует структурированные блоки вместо обычных текстовых сущностей:
 
 ```tsx
 /** @jsxImportSource @teleframe/view/rich */
-import {
-    Bold,
-    Button,
-    ButtonRow,
-    Caption,
-    Checkbox,
-    Details,
-    H1,
-    P,
-    Summary,
-    Table,
-    Td,
-    Th,
-    Tr,
-    render,
-    renderHtml,
-} from '@teleframe/view/rich';
+import { P, render } from '@teleframe/view/rich';
 
-const richPage = (
-    <>
-        <H1>Отчёт о релизе</H1>
-        <P>
-            Сборка <Bold>#482</Bold> готова к выкладке.
-        </P>
-        <Table bordered striped>
-            <Caption>Задержка сервисов</Caption>
-            <Tr>
-                <Th>Сервис</Th>
-                <Th align="right">p95</Th>
-            </Tr>
-            <Tr>
-                <Td>Auth</Td>
-                <Td align="right">14 ms</Td>
-            </Tr>
-        </Table>
-        <Details>
-            <Summary>Список изменений</Summary>
-            <Checkbox checked>
-                Добавлен однопроходный компилятор Rich IR и локальная валидация.
-            </Checkbox>
-            <Checkbox>Опубликованы contract-тесты совместимости с Bot API 10.5.</Checkbox>
-        </Details>
-        <ButtonRow align="center">
-            <Button type="url" style="primary" url="https://example.com/release/482">
-                Открыть релиз
-            </Button>
-        </ButtonRow>
-    </>
-);
-
-// Вариант A: структурированный InputRichMessage (blocks[])
-const payload = render(richPage);
-
-// Вариант B: Rich HTML + дедуплицированный массив media[]
-const { html, media } = renderHtml(richPage);
+const payload = render(<P>Release notes are ready.</P>);
 ```
 
-### Строчные intrinsic-теги без компонентов-обёрток
+Для отправки нужна версия Bot API и клиента с поддержкой Rich Messages. В [справочнике Rich](./packages/rich/README.ru.md) описаны варианты рендера и отправки.
 
-В `native` и `rich` все теги типизированы в `JSX.IntrinsicElements`. Для Rich-тегов поддерживаются как имена Telegram (`<tg-button>`), так и короткие алиасы без `tg-` (`<button>`, `<thinking>`, `<math>`):
+## Документация
 
-```tsx
-/** @jsxImportSource @teleframe/view/rich */
-import { render } from '@teleframe/view/rich';
+| Задача                                        | Куда смотреть                                                                               |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Оформить обычное сообщение или подпись        | [Справочник Native](./packages/native/README.ru.md)                                         |
+| Использовать Rich Messages, таблицы или медиа | [Справочник Rich](./packages/rich/README.ru.md)                                             |
+| Запустить более полный пример на grammY       | [Демонстрационный бот](./example/README.md)                                                 |
+| Понять принципы и планы проекта               | [Философия](./PHILOSOPHY.ru.md) · [Дорожная карта](./ROADMAP.ru.md)                         |
+| Сообщить об ошибке или предложить изменение   | [GitHub Issues](https://github.com/teleframe/view/issues) · [Как помочь](./CONTRIBUTING.md) |
 
-const payload = render(
-    <>
-        <h1>Заголовок</h1>
-        <p>
-            <b>Жирный</b> и <mark>выделенный</mark> текст.
-        </p>
-        <button-row align="center">
-            <button type="callback_data" data="ack" style="success">
-                OK
-            </button>
-        </button-row>
-    </>,
-);
-```
-
----
-
-### Планируемые модули (`keyboards`, `widgets`)
-
-Модули `@teleframe/view/keyboards` (типизированные callback-данные, авто-сетка) и `@teleframe/view/widgets` (HTML-виджеты Bot API 10.4) ещё не опубликованы. Планы и прогресс описаны в [ROADMAP.md](./ROADMAP.md).
-
----
-
-## Разработка
-
-```bash
-bun install
-bun test              # Запуск всех тестов
-bun run check         # Проверка TypeScript
-bun run fmt:check     # Проверка форматирования
-bun run build         # Сборка dist/ (Node + Bun + .d.ts)
-bun run verify:release
-```
-
-## Лицензия
-
-[MIT](./LICENSE)
+Пакет доступен в [npm](https://www.npmjs.com/package/@teleframe/view) и [JSR](https://jsr.io/@teleframe/view). Сверяйте доступность нужных функций с версией в выбранном реестре. [Лицензия MIT](./LICENSE).
