@@ -18,6 +18,9 @@ steps {
     ["bun-check"] = new Step {
         check = "bun run check"
     }
+    ["example-check"] = new Step {
+        check = "bun run --cwd example check"
+    }
     ["deno-check"] = new Step {
         check = "deno task check"
     }
