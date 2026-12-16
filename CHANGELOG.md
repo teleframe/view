@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [0.4.1](https://github.com/teleframe/view/compare/v0.4.0...v0.4.1) (2026-12-16)
+
+
+### 📚 Documentation
+
+* clarify View architecture and getting started ([#23](https://github.com/teleframe/view/issues/23)) ([2e61892](https://github.com/teleframe/view/commit/2e618922a401c2d8a3da01aa336f898250756f85))
+
 ## [0.4.0](https://github.com/teleframe/view/compare/v0.3.2...v0.4.0) (2026-12-02)
 
 
