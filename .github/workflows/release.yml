@@ -13,6 +13,10 @@ on:
                 type: boolean
                 default: false
 
+concurrency:
+    group: release-${{ github.ref }}
+    cancel-in-progress: false
+
 permissions:
     contents: write
     pull-requests: write
@@ -54,7 +58,15 @@ jobs:
                   cache: true
 
             - name: Configure NPM registry credentials
-              run: echo "//registry.npmjs.org/:_authToken=\${NODE_AUTH_TOKEN}" > ~/.npmrc
+              if: ${{ !inputs.dry_run }}
+              env:
+                  NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+              run: |
+                  if [ -n "$NODE_AUTH_TOKEN" ]; then
+                    echo "//registry.npmjs.org/:_authToken=\${NODE_AUTH_TOKEN}" > ~/.npmrc
+                  else
+                    echo "NODE_AUTH_TOKEN is empty; skipping ~/.npmrc auth token configuration."
+                  fi
 
             - name: Install dependencies
               run: bun install --frozen-lockfile
@@ -67,6 +79,7 @@ jobs:
                   fi
 
                   PKG_VERSION=$(node -p "require('./package.json').version")
+                  CORE_VERSION=$(node -p "require('./packages/core/package.json').version")
                   DENO_VERSION=$(node -p "require('./deno.json').version")
                   NATIVE_VERSION=$(node -p "require('./packages/native/package.json').version")
                   RICH_VERSION=$(node -p "require('./packages/rich/package.json').version")
@@ -74,10 +87,16 @@ jobs:
 
                   echo "Target Tag:          ${TAG:-None (manual run)}"
                   echo "package.json:        $PKG_VERSION"
+                  echo "packages/core:       $CORE_VERSION"
                   echo "deno.json:           $DENO_VERSION"
                   echo "packages/native:     $NATIVE_VERSION"
                   echo "packages/rich:       $RICH_VERSION"
                   echo "manifest:            $MANIFEST_VERSION"
+
+                  if [ "$PKG_VERSION" != "$CORE_VERSION" ]; then
+                    echo "::error::package.json version ($PKG_VERSION) does not match packages/core ($CORE_VERSION)"
+                    exit 1
+                  fi
 
                   if [ "$PKG_VERSION" != "$DENO_VERSION" ]; then
                     echo "::error::package.json version ($PKG_VERSION) does not match deno.json ($DENO_VERSION)"
@@ -109,9 +128,6 @@ jobs:
               env:
                   GITHUB_REF_NAME: ${{ needs.release-please.outputs.tag_name || (startsWith(github.ref, 'refs/tags/v') && github.ref_name || '') }}
 
-            - name: Build production artifacts
-              run: bun run build
-
             # 1. Publish to NPM
             - name: Publish to NPM
               run: |
@@ -132,9 +148,12 @@ jobs:
             # 2. Publish to JSR
             - name: Publish to JSR
               run: |
+                  PKG_VERSION=$(node -p "require('./package.json').version")
                   if [ "${{ inputs.dry_run }}" = "true" ]; then
                     echo "Performing dry run publish for JSR..."
                     deno publish --dry-run
+                  elif curl -fsSL "https://jsr.io/@teleframe/view/${PKG_VERSION}_meta.json" >/dev/null 2>&1; then
+                    echo "Version $PKG_VERSION is already published to JSR. Skipping."
                   else
                     deno publish
                   fi

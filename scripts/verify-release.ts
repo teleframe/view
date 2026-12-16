@@ -31,12 +31,18 @@ async function verifyRelease() {
     await runStep('Verifying manifest version consistency', async () => {
         const pkg = await Bun.file(`${ROOT_DIR}/package.json`).json();
         const deno = await Bun.file(`${ROOT_DIR}/deno.json`).json();
+        const corePkg = await Bun.file(`${ROOT_DIR}/packages/core/package.json`).json();
         const nativePkg = await Bun.file(`${ROOT_DIR}/packages/native/package.json`).json();
         const richPkg = await Bun.file(`${ROOT_DIR}/packages/rich/package.json`).json();
 
         if (pkg.version !== deno.version) {
             throw new Error(
                 `Version mismatch: package.json (${pkg.version}) !== deno.json (${deno.version})`,
+            );
+        }
+        if (pkg.version !== corePkg.version) {
+            throw new Error(
+                `Version mismatch: package.json (${pkg.version}) !== packages/core (${corePkg.version})`,
             );
         }
         if (pkg.version !== nativePkg.version) {
@@ -123,8 +129,11 @@ async function verifyRelease() {
             const testScript = `
 import { Bold, Italic, renderToString, Native, Rich } from "@teleframe/view";
 import { bold, italic, render } from "@teleframe/view/native";
+import { lines, toMessagePayload } from "@teleframe/view/native/helpers";
 import { P, render as renderRich, renderHtml as renderRichHtml } from "@teleframe/view/rich";
+import { callout, asRichHtml } from "@teleframe/view/rich/helpers";
 import { jsx } from "@teleframe/view/jsx-runtime";
+import { jsx as nativeJsx } from "@teleframe/view/native/jsx-runtime";
 import { jsx as richJsx } from "@teleframe/view/rich/jsx-runtime";
 
 // 1. Root JSX component rendering
@@ -147,18 +156,113 @@ if (text !== "Subpath native works!" || entities.length !== 2) {
     throw new Error("Unexpected native entities: " + JSON.stringify(entities));
 }
 
-// 5. Subpath rich functional builder & HTML output
+// 5. Subpath native/helpers
+const helperPayload = toMessagePayload(lines("line1", "line2"));
+if (helperPayload.text !== "line1\\nline2") {
+    throw new Error("Unexpected native helper payload: " + JSON.stringify(helperPayload));
+}
+
+// 6. Subpath rich functional builder & HTML output
 const richRes = renderRichHtml(P("Subpath rich works!"));
 if (richRes.html !== "<p>Subpath rich works!</p>") {
     throw new Error("Unexpected rich HTML: " + richRes.html);
 }
 
-// 6. Subpath jsx-runtime & rich/jsx-runtime
+// 7. Subpath rich/helpers
+const richHelperPayload = asRichHtml(callout("Info", "Helper works!", { icon: "i" }));
+if (!richHelperPayload.text.includes("Helper works!")) {
+    throw new Error("Unexpected rich helper payload: " + JSON.stringify(richHelperPayload));
+}
+
+// 8. Subpath jsx-runtime, native/jsx-runtime & rich/jsx-runtime
 if (typeof jsx !== "function") throw new Error("jsx runtime export missing");
+if (typeof nativeJsx !== "function") throw new Error("native jsx runtime export missing");
 if (typeof richJsx !== "function") throw new Error("rich jsx runtime export missing");
 `;
             await Bun.write(`${tmpDir}/test.mjs`, testScript);
             await $`node test.mjs`.cwd(tmpDir).quiet();
+
+            const consumerTestTsx = `
+import { Bold, Italic, Rich, render, renderToString } from '@teleframe/view';
+import { lines, toMessagePayload } from '@teleframe/view/native/helpers';
+import { P, render as renderRich } from '@teleframe/view/rich';
+import { callout } from '@teleframe/view/rich/helpers';
+
+const node = (
+    <Bold>
+        Hello <Italic>world</Italic> <b>intrinsic</b>
+    </Bold>
+);
+
+export const html: string = renderToString(node);
+export const entities = render(node);
+export const payload = toMessagePayload(lines(['a', 'b']));
+export const richDoc = renderRich(callout('Notice', <P>body</P>));
+export const richNs = Rich.render(<Rich.P>ok</Rich.P>);
+`;
+            const consumerRichTsx = `
+/** @jsxImportSource @teleframe/view/rich */
+import { P, render, renderHtml } from '@teleframe/view/rich';
+
+const doc = (
+    <>
+        <p>
+            Hello <b>rich</b>
+        </p>
+        <P>Component paragraph</P>
+    </>
+);
+
+export const blocks = render(doc);
+export const richHtml = renderHtml(doc);
+`;
+            await Bun.write(`${tmpDir}/consumer-test.tsx`, consumerTestTsx);
+            await Bun.write(`${tmpDir}/consumer-rich.tsx`, consumerRichTsx);
+
+            const tscBin = `${ROOT_DIR}/node_modules/.bin/tsc`;
+            const baseConsumerConfig = {
+                target: 'ESNext',
+                jsx: 'react-jsx',
+                jsxImportSource: '@teleframe/view',
+                strict: true,
+                noEmit: true,
+                skipLibCheck: false,
+                types: [] as string[],
+            };
+
+            await Bun.write(
+                `${tmpDir}/tsconfig.nodenext.json`,
+                JSON.stringify(
+                    {
+                        compilerOptions: {
+                            ...baseConsumerConfig,
+                            module: 'nodenext',
+                            moduleResolution: 'nodenext',
+                        },
+                        include: ['consumer-test.tsx', 'consumer-rich.tsx'],
+                    },
+                    null,
+                    4,
+                ),
+            );
+            await Bun.write(
+                `${tmpDir}/tsconfig.bundler.json`,
+                JSON.stringify(
+                    {
+                        compilerOptions: {
+                            ...baseConsumerConfig,
+                            module: 'esnext',
+                            moduleResolution: 'bundler',
+                        },
+                        include: ['consumer-test.tsx', 'consumer-rich.tsx'],
+                    },
+                    null,
+                    4,
+                ),
+            );
+
+            await $`${tscBin} -p tsconfig.nodenext.json`.cwd(tmpDir).quiet();
+            await $`${tscBin} -p tsconfig.bundler.json`.cwd(tmpDir).quiet();
         } finally {
             await $`rm -rf ${tmpDir}`.quiet();
             await $`rm -f ${tarballPath}`.quiet();

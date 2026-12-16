@@ -8,12 +8,14 @@ if (branch === 'HEAD') {
 }
 
 const pattern =
-    /^(main|master|release-please--.+|(feat|fix|chore|docs|refactor|test|ci|perf|release)\/.+)$/;
+    /^(main|master|release-please--.+|(feat|fix|chore|docs|style|refactor|test|build|ci|perf|revert|release)\/.+)$/;
 
 if (!pattern.test(branch)) {
     console.error(`\x1b[31m❌ Invalid git branch name: "${branch}"\x1b[0m`);
     console.error('👉 Branch names must follow conventional naming:');
     console.error('   <type>/<description>  (e.g., feat/add-widget, fix/url-parsing, chore/deps)');
-    console.error('   Allowed types: feat, fix, chore, docs, refactor, test, ci, perf, release');
+    console.error(
+        '   Allowed types: feat, fix, chore, docs, style, refactor, test, build, ci, perf, revert, release',
+    );
     process.exit(1);
 }
