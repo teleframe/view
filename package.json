@@ -3,6 +3,7 @@
     "version": "0.4.1",
     "description": "Declarative JSX/TSX view engine for Telegram bots (Native Text, Rich Messages, Keyboards, HTML Widgets)",
     "type": "module",
+    "sideEffects": false,
     "main": "./dist/index.js",
     "module": "./dist/index.js",
     "types": "./dist/index.d.ts",
@@ -10,63 +11,77 @@
         ".": {
             "types": "./dist/index.d.ts",
             "deno": "./dist/index.js",
-            "bun": "./dist/bun/index.js",
+            "bun": "./dist/index.js",
             "import": "./dist/index.js",
             "default": "./dist/index.js"
         },
         "./native": {
             "types": "./dist/native/index.d.ts",
             "deno": "./dist/native/index.js",
-            "bun": "./dist/bun/native/index.js",
+            "bun": "./dist/native/index.js",
             "import": "./dist/native/index.js",
             "default": "./dist/native/index.js"
         },
         "./native/jsx-runtime": {
             "types": "./dist/native/jsx-runtime.d.ts",
             "deno": "./dist/native/jsx-runtime.js",
-            "bun": "./dist/bun/native/jsx-runtime.js",
+            "bun": "./dist/native/jsx-runtime.js",
             "import": "./dist/native/jsx-runtime.js",
             "default": "./dist/native/jsx-runtime.js"
         },
         "./native/jsx-dev-runtime": {
             "types": "./dist/native/jsx-dev-runtime.d.ts",
             "deno": "./dist/native/jsx-dev-runtime.js",
-            "bun": "./dist/bun/native/jsx-dev-runtime.js",
+            "bun": "./dist/native/jsx-dev-runtime.js",
             "import": "./dist/native/jsx-dev-runtime.js",
             "default": "./dist/native/jsx-dev-runtime.js"
+        },
+        "./native/helpers": {
+            "types": "./dist/native/helpers.d.ts",
+            "deno": "./dist/native/helpers.js",
+            "bun": "./dist/native/helpers.js",
+            "import": "./dist/native/helpers.js",
+            "default": "./dist/native/helpers.js"
         },
         "./rich": {
             "types": "./dist/rich/index.d.ts",
             "deno": "./dist/rich/index.js",
-            "bun": "./dist/bun/rich/index.js",
+            "bun": "./dist/rich/index.js",
             "import": "./dist/rich/index.js",
             "default": "./dist/rich/index.js"
         },
         "./rich/jsx-runtime": {
             "types": "./dist/rich/jsx-runtime.d.ts",
             "deno": "./dist/rich/jsx-runtime.js",
-            "bun": "./dist/bun/rich/jsx-runtime.js",
+            "bun": "./dist/rich/jsx-runtime.js",
             "import": "./dist/rich/jsx-runtime.js",
             "default": "./dist/rich/jsx-runtime.js"
         },
         "./rich/jsx-dev-runtime": {
             "types": "./dist/rich/jsx-dev-runtime.d.ts",
             "deno": "./dist/rich/jsx-dev-runtime.js",
-            "bun": "./dist/bun/rich/jsx-dev-runtime.js",
+            "bun": "./dist/rich/jsx-dev-runtime.js",
             "import": "./dist/rich/jsx-dev-runtime.js",
             "default": "./dist/rich/jsx-dev-runtime.js"
+        },
+        "./rich/helpers": {
+            "types": "./dist/rich/helpers.d.ts",
+            "deno": "./dist/rich/helpers.js",
+            "bun": "./dist/rich/helpers.js",
+            "import": "./dist/rich/helpers.js",
+            "default": "./dist/rich/helpers.js"
         },
         "./jsx-runtime": {
             "types": "./dist/jsx-runtime.d.ts",
             "deno": "./dist/jsx-runtime.js",
-            "bun": "./dist/bun/jsx-runtime.js",
+            "bun": "./dist/jsx-runtime.js",
             "import": "./dist/jsx-runtime.js",
             "default": "./dist/jsx-runtime.js"
         },
         "./jsx-dev-runtime": {
             "types": "./dist/jsx-dev-runtime.d.ts",
             "deno": "./dist/jsx-dev-runtime.js",
-            "bun": "./dist/bun/jsx-dev-runtime.js",
+            "bun": "./dist/jsx-dev-runtime.js",
             "import": "./dist/jsx-dev-runtime.js",
             "default": "./dist/jsx-dev-runtime.js"
         }
@@ -135,7 +150,6 @@
     ],
     "devDependencies": {
         "@types/bun": "latest",
-        "@types/react": "^19.3.0",
         "typescript": "^6.0.3"
     },
     "peerDependencies": {
@@ -148,8 +162,7 @@
     },
     "catalog": {
         "typescript": "^6.0.3",
-        "@types/bun": "latest",
-        "@types/react": "^19.3.0"
+        "@types/bun": "latest"
     },
     "catalogs": {
         "examples": {

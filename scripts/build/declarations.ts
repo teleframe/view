@@ -6,7 +6,15 @@
 import { $, Glob } from 'bun';
 import { existsSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
-import type { PackageTarget } from './types';
+import type { PackageTarget } from './types.ts';
+
+const toPosix = (p: string): string => p.replaceAll('\\', '/');
+
+const toRelativeImport = (fileDir: string, target: string): string => {
+    let rel = toPosix(relative(fileDir, target));
+    if (!rel.startsWith('.')) rel = './' + rel;
+    return rel;
+};
 
 const rewriteAlias = (
     content: string,
@@ -16,16 +24,29 @@ const rewriteAlias = (
 ): string => {
     return content.replace(pattern, (_, quote: string, subpath?: string) => {
         const target = subpath ? join(targetDir, subpath) : join(targetDir, 'index.js');
-        let rel = relative(fileDir, target);
-        if (!rel.startsWith('.')) rel = './' + rel;
-        return `${quote}${rel}${quote}`;
+        return `${quote}${toRelativeImport(fileDir, target)}${quote}`;
     });
+};
+
+const normalizeRelativeSpecifier = (fileDir: string, rawPath: string): string => {
+    const importPath = toPosix(rawPath);
+    if (/\.(?:m|c)?js$/.test(importPath) || importPath.endsWith('.d.ts')) {
+        return importPath;
+    }
+    if (/\.tsx?$/.test(importPath)) {
+        return importPath.replace(/\.tsx?$/, '.js');
+    }
+    const resolvedPath = resolve(fileDir, importPath);
+    if (existsSync(resolvedPath) && statSync(resolvedPath).isDirectory()) {
+        return `${importPath}/index.js`;
+    }
+    return `${importPath}.js`;
 };
 
 /**
  * Normalizes all relative and alias imports in generated .d.ts files:
- * 1. Resolves internal workspace aliases (@core, @native, @view/native, @rich) to relative paths.
- * 2. Adds explicit .js extensions to relative imports for NodeNext/Node16 ESM compatibility.
+ * 1. Resolves internal workspace aliases and ../packages/.../lib paths to relative paths inside dist/.
+ * 2. Normalizes path separators to POSIX `/` and converts extensionless/.ts/.tsx imports to .js.
  */
 async function normalizeDeclarations(
     distDir: string,
@@ -39,7 +60,7 @@ async function normalizeDeclarations(
         const fileDir = dirname(filePath);
         let content = await Bun.file(filePath).text();
 
-        // 1. Rewrite @core, @native/@view/native, @rich aliases to relative paths
+        // 1. Rewrite workspace aliases to relative paths inside dist/
         content = rewriteAlias(content, /(['"])@core(?:\/([^'"]+))?\1/g, fileDir, coreDir);
         content = rewriteAlias(
             content,
@@ -48,31 +69,67 @@ async function normalizeDeclarations(
             nativeDir,
         );
         content = rewriteAlias(content, /(['"])@rich(?:\/([^'"]+))?\1/g, fileDir, richDir);
-
-        // 2. Add .js extension to relative imports
-        content = content.replace(
-            /(from\s+['"])(\.[^'"]+)(['"])/g,
-            (_, prefix, importPath, suffix) => {
-                if (importPath.endsWith('.js')) return `${prefix}${importPath}${suffix}`;
-                const resolvedPath = resolve(fileDir, importPath);
-                if (existsSync(resolvedPath) && statSync(resolvedPath).isDirectory()) {
-                    return `${prefix}${importPath}/index.js${suffix}`;
-                }
-                return `${prefix}${importPath}.js${suffix}`;
-            },
+        content = rewriteAlias(
+            content,
+            /(['"])@tags(?:\/([^'"]+))?\1/g,
+            fileDir,
+            join(nativeDir, 'tags'),
+        );
+        content = rewriteAlias(
+            content,
+            /(['"])@components(?:\/([^'"]+))?\1/g,
+            fileDir,
+            join(nativeDir, 'components'),
+        );
+        content = rewriteAlias(
+            content,
+            /(['"])@sanitizer(?:\/([^'"]+))?\1/g,
+            fileDir,
+            join(nativeDir, 'sanitizer'),
+        );
+        content = rewriteAlias(
+            content,
+            /(['"])@entities(?:\/([^'"]+))?\1/g,
+            fileDir,
+            join(nativeDir, 'entities'),
+        );
+        content = rewriteAlias(
+            content,
+            /(['"])@validation(?:\/([^'"]+))?\1/g,
+            fileDir,
+            join(nativeDir, 'validation'),
         );
 
-        // 3. Normalize import('...') in type annotations
+        // 2. Rewrite escaped ../packages/{core,native,rich}/lib paths to dist/ targets
+        content = rewriteAlias(
+            content,
+            /(['"])(?:\.\.\/)+packages\/core\/lib(?:\/([^'"]+))?\1/g,
+            fileDir,
+            coreDir,
+        );
+        content = rewriteAlias(
+            content,
+            /(['"])(?:\.\.\/)+packages\/native\/lib(?:\/([^'"]+))?\1/g,
+            fileDir,
+            nativeDir,
+        );
+        content = rewriteAlias(
+            content,
+            /(['"])(?:\.\.\/)+packages\/rich\/lib(?:\/([^'"]+))?\1/g,
+            fileDir,
+            richDir,
+        );
+
+        // 3. Normalize relative `from '...'` imports and `import('...')` type annotations
+        content = content.replace(
+            /(from\s+['"])(\.[^'"]+)(['"])/g,
+            (_, prefix: string, importPath: string, suffix: string) =>
+                `${prefix}${normalizeRelativeSpecifier(fileDir, importPath)}${suffix}`,
+        );
         content = content.replace(
             /(import\(['"])(\.[^'"]+)(['"]\))/g,
-            (_, prefix, importPath, suffix) => {
-                if (importPath.endsWith('.js')) return `${prefix}${importPath}${suffix}`;
-                const resolvedPath = resolve(fileDir, importPath);
-                if (existsSync(resolvedPath) && statSync(resolvedPath).isDirectory()) {
-                    return `${prefix}${importPath}/index.js${suffix}`;
-                }
-                return `${prefix}${importPath}.js${suffix}`;
-            },
+            (_, prefix: string, importPath: string, suffix: string) =>
+                `${prefix}${normalizeRelativeSpecifier(fileDir, importPath)}${suffix}`,
         );
 
         await Bun.write(filePath, content);
@@ -114,6 +171,16 @@ export const generateDeclarations = async (
                     .replace(/'\.\.\/components'/g, "'./components'")
                     .replace(/"\.\.\/components"/g, '"./components"'),
             );
+        }
+
+        // Ensure flat subpath declarations exist (e.g., dist/native/helpers.d.ts, dist/rich/helpers.d.ts)
+        for (const entry of pkg.entries) {
+            if (entry.subpath === 'index') continue;
+            const flatDts = `${distDir}/${pkg.name}/${entry.subpath}.d.ts`;
+            const dirIndexDts = `${distDir}/${pkg.name}/${entry.subpath}/index.d.ts`;
+            if (!(await Bun.file(flatDts).exists()) && (await Bun.file(dirIndexDts).exists())) {
+                await Bun.write(flatDts, `export * from './${entry.subpath}/index.js';\n`);
+            }
         }
     }
 

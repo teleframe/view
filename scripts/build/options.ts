@@ -3,7 +3,7 @@
  * @module scripts/build/options
  */
 
-import type { BuildOptions } from './types';
+import type { BuildOptions } from './types.ts';
 
 export const parseOptions = (args: string[] = process.argv.slice(2)): BuildOptions => {
     const envNodeEnv = process.env.NODE_ENV?.toLowerCase();
