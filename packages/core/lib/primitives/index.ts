@@ -3,12 +3,12 @@
  * @module @teleframe/view/core/primitives
  */
 
-export * from './br';
-export * from './code';
-export * from './emoji';
-export * from './formatting';
-export * from './link';
-export * from './raw-html';
-export * from './shared';
-export * from './time';
-export * from './user';
+export * from './br.ts';
+export * from './code.ts';
+export * from './emoji.ts';
+export * from './formatting.ts';
+export * from './link.ts';
+export * from './raw-html.ts';
+export * from './shared.ts';
+export * from './time.ts';
+export * from './user.ts';

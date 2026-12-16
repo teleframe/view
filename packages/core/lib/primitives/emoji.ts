@@ -3,9 +3,9 @@
  * @module @teleframe/view/core/primitives/emoji
  */
 
-import { TelegramSecurityError } from '../errors';
-import type { TeleframeElement } from '../tree';
-import type { PrimitiveChildren } from './shared';
+import { TelegramSecurityError } from '../errors.ts';
+import { TELEFRAME_TAG_SYMBOL, type TeleframeElement } from '../tree.ts';
+import type { PrimitiveChildren } from './shared.ts';
 
 /** Properties for `<Emoji>` custom animated emoji primitive. */
 export interface EmojiProps {
@@ -55,5 +55,6 @@ export function Emoji(
         props: { 'emoji-id': strId, children },
     };
 }
+(Emoji as unknown as Record<symbol, unknown>)[TELEFRAME_TAG_SYMBOL] = 'tg-emoji';
 /** Functional helper for `<Emoji>`. */
 export const emoji: typeof Emoji = Emoji;

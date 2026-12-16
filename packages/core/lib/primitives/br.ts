@@ -3,7 +3,7 @@
  * @module @teleframe/view/core/primitives/br
  */
 
-import type { TeleframeElement } from '../tree';
+import { TELEFRAME_TAG_SYMBOL, type TeleframeElement } from '../tree.ts';
 
 /** Properties for `<Br>` line break primitive. */
 export interface BrProps {
@@ -29,9 +29,11 @@ export function Br(propsOrCount: BrProps | number = 1): TeleframeElement {
         props: { count: lines ?? count, as },
     };
 }
+(Br as unknown as Record<symbol, unknown>)[TELEFRAME_TAG_SYMBOL] = 'br';
 /** Functional helper for `<Br>`. */
 export const br = (count?: number | BrProps): TeleframeElement => {
     return typeof count === 'number' ? Br(count) : Br(count);
 };
+(br as unknown as Record<symbol, unknown>)[TELEFRAME_TAG_SYMBOL] = 'br';
 /** Capitalized alias for `<Br>`. */
 export const Break: typeof Br = Br;

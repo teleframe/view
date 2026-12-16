@@ -3,9 +3,9 @@
  * @module @teleframe/view/core/primitives/time
  */
 
-import { normalizeTimeFormat, normalizeTimestamp, type TimeFormat } from '../time';
-import type { TeleframeElement } from '../tree';
-import type { PrimitiveChildren } from './shared';
+import { normalizeTimeFormat, normalizeTimestamp, type TimeFormat } from '../time.ts';
+import { TELEFRAME_TAG_SYMBOL, type TeleframeElement } from '../tree.ts';
+import type { PrimitiveChildren } from './shared.ts';
 
 /** Properties for `<Time>` formatted date/time primitive. */
 export interface TimeProps {
@@ -116,6 +116,7 @@ export function Time(
         },
     };
 }
+(Time as unknown as Record<symbol, unknown>)[TELEFRAME_TAG_SYMBOL] = 'tg-time';
 
 /** Functional helper for `<Time>`. */
 export const time = (
@@ -128,3 +129,4 @@ export const time = (
     }
     return Time(dateOrUnixOrProps as Date | number | string | bigint, format, fallback);
 };
+(time as unknown as Record<symbol, unknown>)[TELEFRAME_TAG_SYMBOL] = 'tg-time';

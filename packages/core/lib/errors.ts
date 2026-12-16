@@ -4,6 +4,8 @@
  */
 
 const TELEFRAME_ERROR_SYMBOL = Symbol.for('teleframe.error');
+const TELEGRAM_SECURITY_ERROR_SYMBOL = Symbol.for('teleframe.error.security');
+const TELEGRAM_VALIDATION_ERROR_SYMBOL = Symbol.for('teleframe.error.validation');
 const NODE_INSPECT_CUSTOM = Symbol.for('nodejs.util.inspect.custom');
 
 /** Engine scope identifier attached to `TeleframeError` instances. */
@@ -60,6 +62,8 @@ const formatErrorFooter = (details?: TeleframeErrorDetails): string => {
  * Automatically formats `[Scope | Code | ...]` headers and structured context.
  */
 export class TeleframeError extends Error {
+    /** Cross-realm brand symbol checked by `Symbol.hasInstance`. */
+    static readonly ERROR_BRAND: symbol = TELEFRAME_ERROR_SYMBOL;
     /** Cross-realm brand marker used by `Symbol.hasInstance`. */
     readonly [TELEFRAME_ERROR_SYMBOL] = true;
     /** Engine scope that raised the error. */
@@ -102,12 +106,16 @@ export class TeleframeError extends Error {
         this.limit = resolvedDetails.limit;
     }
 
-    /** Cross-realm `instanceof` check supporting multiple module copies. */
+    /** Cross-realm `instanceof` check supporting multiple module copies without subclass collision. */
     static override [Symbol.hasInstance](instance: unknown): boolean {
         if (typeof instance !== 'object' || instance === null) {
             return false;
         }
-        return Boolean((instance as Record<symbol, unknown>)[TELEFRAME_ERROR_SYMBOL]);
+        if (Object.prototype.hasOwnProperty.call(this, 'ERROR_BRAND')) {
+            const brand = (this as typeof TeleframeError).ERROR_BRAND;
+            return Boolean((instance as Record<symbol, unknown>)[brand]);
+        }
+        return Function.prototype[Symbol.hasInstance].call(this, instance);
     }
 
     /** Formats diagnostic metadata for Node/Bun `util.inspect`. */
@@ -132,9 +140,30 @@ export class TeleframeError extends Error {
  * Error thrown when a security validation rule fails (prohibited URL scheme, unsafe user ID, etc.)
  */
 export class TelegramSecurityError extends TeleframeError {
+    /** Cross-realm brand symbol unique to `TelegramSecurityError`. */
+    static override readonly ERROR_BRAND: symbol = TELEGRAM_SECURITY_ERROR_SYMBOL;
+    /** Instance marker for cross-realm `instanceof TelegramSecurityError`. */
+    readonly [TELEGRAM_SECURITY_ERROR_SYMBOL] = true;
+
     /** Creates a security validation error with `code: 'SECURITY'`. */
     constructor(message: string, details?: Omit<TeleframeErrorDetails, 'code'>) {
         super(message, { scope: 'Telegram Markup', ...details, code: 'SECURITY' });
         this.name = 'TelegramSecurityError';
+    }
+}
+
+/**
+ * Error thrown when a markup element has missing or invalid props/values.
+ */
+export class TelegramValidationError extends TeleframeError {
+    /** Cross-realm brand symbol unique to `TelegramValidationError`. */
+    static override readonly ERROR_BRAND: symbol = TELEGRAM_VALIDATION_ERROR_SYMBOL;
+    /** Instance marker for cross-realm `instanceof TelegramValidationError`. */
+    readonly [TELEGRAM_VALIDATION_ERROR_SYMBOL] = true;
+
+    /** Creates a validation error with `code: 'VALIDATION'`. */
+    constructor(message: string, details?: Omit<TeleframeErrorDetails, 'code'>) {
+        super(message, { scope: 'Telegram Markup', ...details, code: 'VALIDATION' });
+        this.name = 'TelegramValidationError';
     }
 }
