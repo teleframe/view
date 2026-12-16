@@ -5,14 +5,14 @@
  */
 
 import { $ } from 'bun';
-import { generateDeclarations } from './scripts/build/declarations';
-import { parseOptions } from './scripts/build/options';
-import { discoverPackages } from './scripts/build/packages';
+import { generateDeclarations } from './scripts/build/declarations.ts';
+import { parseOptions } from './scripts/build/options.ts';
+import { discoverPackages } from './scripts/build/packages.ts';
 
 const ROOT_DIR = import.meta.dir;
 const DIST_DIR = `${ROOT_DIR}/dist`;
 const SRC_DIR = `${ROOT_DIR}/src`;
-const EXTERNAL = ['react', 'react/*', 'react/jsx-runtime'];
+const EXTERNAL: string[] = [];
 
 async function build() {
     const options = parseOptions();
@@ -33,6 +33,7 @@ async function build() {
     const define: Record<string, string> = {
         'process.env.NODE_ENV': options.isProd ? '"production"' : '"development"',
     };
+    const minify = options.minify ? { whitespace: true, syntax: true, identifiers: false } : false;
 
     // 2. Build root entrypoints (src/index.ts, src/jsx-runtime.ts, src/jsx-dev-runtime.ts)
     const rootFiles = ['index', 'jsx-runtime', 'jsx-dev-runtime'];
@@ -47,18 +48,7 @@ async function build() {
                 format: 'esm',
                 external: EXTERNAL,
                 define,
-                minify: options.minify,
-            });
-
-            await Bun.build({
-                entrypoints: [entry],
-                outdir: `${DIST_DIR}/bun`,
-                naming: `${file}.js`,
-                target: 'bun',
-                format: 'esm',
-                external: EXTERNAL,
-                define,
-                minify: options.minify,
+                minify,
             });
         }
     }
@@ -74,18 +64,7 @@ async function build() {
                 format: 'esm',
                 external: EXTERNAL,
                 define,
-                minify: options.minify,
-            });
-
-            await Bun.build({
-                entrypoints: [entry.sourceFile],
-                outdir: `${DIST_DIR}/bun/${pkg.name}`,
-                naming: `${entry.subpath}.js`,
-                target: 'bun',
-                format: 'esm',
-                external: EXTERNAL,
-                define,
-                minify: options.minify,
+                minify,
             });
         }
     }
@@ -101,10 +80,6 @@ async function build() {
         await $`rm -rf ${pkgDist}`.quiet();
         await $`mkdir -p ${pkgDist}`.quiet();
         await $`cp -r ${DIST_DIR}/${pkg.name}/. ${pkgDist}/`.quiet();
-        if (await Bun.file(`${DIST_DIR}/bun/${pkg.name}/index.js`).exists()) {
-            await $`mkdir -p ${pkgDist}/bun`.quiet();
-            await $`cp -r ${DIST_DIR}/bun/${pkg.name}/. ${pkgDist}/bun/`.quiet();
-        }
         if (options.emitTypes) {
             const pkgCoreDist = `${pkgDist}/_core`;
             await $`mkdir -p ${pkgCoreDist}`.quiet();
@@ -114,14 +89,17 @@ async function build() {
             const { dirname, join, relative } = await import('node:path');
             const glob = new Glob('**/*.d.ts');
             for await (const relPath of glob.scan(pkgDist)) {
-                if (relPath.startsWith('_core/')) continue;
+                if (relPath.replaceAll('\\', '/').startsWith('_core/')) continue;
                 const filePath = join(pkgDist, relPath);
                 const fileDir = dirname(filePath);
                 const content = await Bun.file(filePath).text();
                 const updated = content.replace(
                     /(['"])(?:\.\.\/)+_core([^'"]*)\1/g,
                     (_, quote: string, subpath: string) => {
-                        let rel = relative(fileDir, `${pkgCoreDist}${subpath}`);
+                        let rel = relative(fileDir, `${pkgCoreDist}${subpath}`).replaceAll(
+                            '\\',
+                            '/',
+                        );
                         if (!rel.startsWith('.')) rel = './' + rel;
                         return `${quote}${rel}${quote}`;
                     },

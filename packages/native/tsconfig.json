@@ -25,7 +25,9 @@
             "@teleframe/view/jsx-runtime": ["../../src/jsx-runtime.ts"],
             "@teleframe/view/jsx-dev-runtime": ["../../src/jsx-dev-runtime.ts"],
             "@teleframe/view/native/jsx-runtime": ["./lib/jsx-runtime.ts"],
-            "@teleframe/view/native/jsx-dev-runtime": ["./lib/jsx-dev-runtime.ts"]
+            "@teleframe/view/native/jsx-dev-runtime": ["./lib/jsx-dev-runtime.ts"],
+            "@teleframe/view/native/helpers": ["./lib/helpers/index.ts"],
+            "@teleframe/view/rich/helpers": ["../rich/lib/helpers/index.ts"]
         }
     }
 }

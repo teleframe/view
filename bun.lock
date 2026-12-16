@@ -35,7 +35,7 @@
     },
     "packages/native": {
       "name": "@teleframe/view-native",
-      "version": "0.2.4",
+      "version": "0.3.2",
       "devDependencies": {
         "@types/bun": "latest",
         "@types/react": "^19.3.0",
@@ -50,7 +50,7 @@
     },
     "packages/rich": {
       "name": "@teleframe/view-rich",
-      "version": "0.2.4",
+      "version": "0.3.2",
       "peerDependencies": {
         "typescript": ">=5.0.0",
       },

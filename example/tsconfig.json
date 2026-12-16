@@ -28,8 +28,10 @@
             "@teleframe/view/jsx-dev-runtime": ["../src/jsx-dev-runtime.ts"],
             "@teleframe/view/native/jsx-runtime": ["../packages/native/lib/jsx-runtime.ts"],
             "@teleframe/view/native/jsx-dev-runtime": ["../packages/native/lib/jsx-dev-runtime.ts"],
+            "@teleframe/view/native/helpers": ["../packages/native/lib/helpers/index.ts"],
             "@teleframe/view/rich/jsx-runtime": ["../packages/rich/lib/jsx-runtime.ts"],
-            "@teleframe/view/rich/jsx-dev-runtime": ["../packages/rich/lib/jsx-dev-runtime.ts"]
+            "@teleframe/view/rich/jsx-dev-runtime": ["../packages/rich/lib/jsx-dev-runtime.ts"],
+            "@teleframe/view/rich/helpers": ["../packages/rich/lib/helpers/index.ts"]
         },
 
         // Type checking & best practices
@@ -42,6 +44,7 @@
         "noUnusedParameters": false,
 
         // Development runtime mode
+        "allowImportingTsExtensions": true,
         "noEmit": true
     },
     "include": ["**/*.ts", "**/*.tsx"],

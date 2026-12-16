@@ -2,9 +2,6 @@
     "$schema": "https://deno.land/x/deno/cli/schemas/config-file.v1.json",
     "name": "@teleframe/view",
     "version": "0.4.1",
-    "unstable": [
-        "sloppy-imports"
-    ],
     "compilerOptions": {
         "jsx": "react-jsx",
         "jsxImportSource": "@teleframe/view"
@@ -26,16 +23,22 @@
         "@rich/": "./packages/rich/lib/",
         "@teleframe/view": "./src/index.ts",
         "@teleframe/view/native": "./packages/native/lib/index.ts",
+        "@teleframe/view/native/helpers": "./packages/native/lib/helpers/index.ts",
         "@teleframe/view/rich": "./packages/rich/lib/index.ts",
+        "@teleframe/view/rich/helpers": "./packages/rich/lib/helpers/index.ts",
         "@teleframe/view/jsx-runtime": "./src/jsx-runtime.ts",
         "@teleframe/view/jsx-dev-runtime": "./src/jsx-dev-runtime.ts",
+        "@teleframe/view/native/jsx-runtime": "./packages/native/lib/jsx-runtime.ts",
+        "@teleframe/view/native/jsx-dev-runtime": "./packages/native/lib/jsx-dev-runtime.ts",
         "@teleframe/view/rich/jsx-runtime": "./packages/rich/lib/jsx-runtime.ts",
         "@teleframe/view/rich/jsx-dev-runtime": "./packages/rich/lib/jsx-dev-runtime.ts"
     },
     "exports": {
         ".": "./src/index.ts",
         "./native": "./packages/native/lib/index.ts",
+        "./native/helpers": "./packages/native/lib/helpers/index.ts",
         "./rich": "./packages/rich/lib/index.ts",
+        "./rich/helpers": "./packages/rich/lib/helpers/index.ts",
         "./jsx-runtime": "./src/jsx-runtime.ts",
         "./jsx-dev-runtime": "./src/jsx-dev-runtime.ts",
         "./native/jsx-runtime": "./packages/native/lib/jsx-runtime.ts",
@@ -45,7 +48,7 @@
     },
     "tasks": {
         "build": "bun run build",
-        "check": "deno check src/index.ts src/jsx-runtime.ts packages/core/lib/index.ts packages/native/lib/index.ts packages/rich/lib/index.ts",
+        "check": "deno check src/index.ts src/jsx-runtime.ts src/jsx-dev-runtime.ts packages/core/lib/index.ts packages/native/lib/index.ts packages/native/lib/helpers/index.ts packages/native/lib/jsx-runtime.ts packages/native/lib/jsx-dev-runtime.ts packages/rich/lib/index.ts packages/rich/lib/helpers/index.ts packages/rich/lib/jsx-runtime.ts packages/rich/lib/jsx-dev-runtime.ts tests/deno.test.tsx",
         "test": "deno test tests/deno.test.tsx",
         "verify": "bun scripts/verify-release.ts"
     }

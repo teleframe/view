@@ -4,6 +4,7 @@
     "private": true,
     "description": "Telegram Bot API Rich Messages formatting module for @teleframe/view",
     "type": "module",
+    "sideEffects": false,
     "main": "./dist/index.js",
     "module": "./dist/index.js",
     "types": "./dist/index.d.ts",
@@ -11,29 +12,35 @@
         ".": {
             "types": "./dist/index.d.ts",
             "deno": "./dist/index.js",
-            "bun": "./dist/bun/index.js",
+            "bun": "./dist/index.js",
             "import": "./dist/index.js",
             "default": "./dist/index.js"
         },
         "./jsx-runtime": {
             "types": "./dist/jsx-runtime.d.ts",
             "deno": "./dist/jsx-runtime.js",
-            "bun": "./dist/bun/jsx-runtime.js",
+            "bun": "./dist/jsx-runtime.js",
             "import": "./dist/jsx-runtime.js",
             "default": "./dist/jsx-runtime.js"
         },
         "./jsx-dev-runtime": {
             "types": "./dist/jsx-dev-runtime.d.ts",
             "deno": "./dist/jsx-dev-runtime.js",
-            "bun": "./dist/bun/jsx-dev-runtime.js",
+            "bun": "./dist/jsx-dev-runtime.js",
             "import": "./dist/jsx-dev-runtime.js",
             "default": "./dist/jsx-dev-runtime.js"
+        },
+        "./helpers": {
+            "types": "./dist/helpers.d.ts",
+            "deno": "./dist/helpers.js",
+            "bun": "./dist/helpers.js",
+            "import": "./dist/helpers.js",
+            "default": "./dist/helpers.js"
         }
     },
     "files": [
         "dist",
-        "README.md",
-        "LICENSE"
+        "README.md"
     ],
     "scripts": {
         "build": "bun ../../build.ts",
@@ -44,5 +51,10 @@
     "license": "MIT",
     "peerDependencies": {
         "typescript": ">=5.0.0"
+    },
+    "peerDependenciesMeta": {
+        "typescript": {
+            "optional": true
+        }
     }
 }
