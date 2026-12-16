@@ -3,7 +3,7 @@
  * @module @teleframe/view/core/time
  */
 
-import { TeleframeError } from './errors';
+import { TeleframeError } from './errors.ts';
 
 /**
  * Human-readable aliases mapped to Telegram Bot API raw time format strings:

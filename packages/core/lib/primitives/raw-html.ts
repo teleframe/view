@@ -3,8 +3,8 @@
  * @module @teleframe/view/core/primitives/raw-html
  */
 
-import { RAW_HTML_TYPE, type TeleframeElement } from '../tree';
-import type { PrimitiveChildren } from './shared';
+import { RAW_HTML_TYPE, type TeleframeElement } from '../tree.ts';
+import type { PrimitiveChildren } from './shared.ts';
 
 /** Properties for `<RawHtml>` trusted HTML pass-through primitive. */
 export interface RawHtmlProps {

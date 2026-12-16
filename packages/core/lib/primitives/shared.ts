@@ -3,7 +3,7 @@
  * @module @teleframe/view/core/primitives/shared
  */
 
-import type { TeleframeElement } from '../tree';
+import { TELEFRAME_TAG_SYMBOL, type TeleframeElement } from '../tree.ts';
 
 /** Any valid child node accepted by TeleFrame primitive components. */
 export type PrimitiveChildren = unknown;
@@ -19,7 +19,10 @@ export const isPropsObject = (
     if ('type' in value && 'props' in value) {
         return false;
     }
-    return propKeys.some((k) => k in value);
+    for (let i = 0; i < propKeys.length; i++) {
+        if (propKeys[i]! in value) return true;
+    }
+    return Object.getPrototypeOf(value) === Object.prototype && Object.keys(value).length === 0;
 };
 
 /** Dual JSX/functional component signature for basic formatting tags. */
@@ -54,5 +57,6 @@ export const createTagFactory = (tagName: string): TagComponent => {
             props: { children: propsOrChildren },
         };
     }
+    (Component as unknown as Record<symbol, unknown>)[TELEFRAME_TAG_SYMBOL] = tagName;
     return Component;
 };

@@ -3,7 +3,7 @@
  * @module @teleframe/view/core/primitives/formatting
  */
 
-import { createTagFactory, type TagComponent } from './shared';
+import { createTagFactory, type TagComponent } from './shared.ts';
 
 /** Bold text component (`<b>`). */
 export const Bold: TagComponent = createTagFactory('b');

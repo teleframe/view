@@ -3,10 +3,10 @@
  * @module @teleframe/view/core/primitives/link
  */
 
-import { TeleframeError } from '../errors';
-import type { TeleframeElement } from '../tree';
-import type { PrimitiveChildren } from './shared';
-import { User } from './user';
+import { TelegramValidationError } from '../errors.ts';
+import { TELEFRAME_TAG_SYMBOL, type TeleframeElement } from '../tree.ts';
+import type { PrimitiveChildren } from './shared.ts';
+import { User } from './user.ts';
 
 /** Properties for `<Link>` hyperlink, user mention, or anchor primitive. */
 export interface LinkProps {
@@ -40,9 +40,9 @@ export function Link(
         }
         const resolvedHref = href ?? url;
         if (!resolvedHref && !name) {
-            throw new TeleframeError(
+            throw new TelegramValidationError(
                 '<Link> requires either an "href"/"url", "userId", or "name" prop.',
-                { scope: 'Telegram Markup', code: 'VALIDATION', tagPath: 'a' },
+                { tagPath: 'a' },
             );
         }
         return {
@@ -61,9 +61,7 @@ export function Link(
 
     if (typeof propsOrTarget === 'string') {
         if (!propsOrTarget.trim()) {
-            throw new TeleframeError('<Link> requires a non-empty "href" prop.', {
-                scope: 'Telegram Markup',
-                code: 'VALIDATION',
+            throw new TelegramValidationError('<Link> requires a non-empty "href" prop.', {
                 tagPath: 'a',
             });
         }
@@ -73,12 +71,11 @@ export function Link(
         };
     }
 
-    throw new TeleframeError('link requires target URL string or userId number.', {
-        scope: 'Telegram Markup',
-        code: 'VALIDATION',
+    throw new TelegramValidationError('link requires target URL string or userId number.', {
         tagPath: 'a',
     });
 }
+(Link as unknown as Record<symbol, unknown>)[TELEFRAME_TAG_SYMBOL] = 'a';
 /** Functional helper for `<Link>`. */
 export const link: typeof Link = Link;
 /** HTML `<a>` alias for `<Link>`. */

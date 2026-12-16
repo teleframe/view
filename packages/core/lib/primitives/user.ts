@@ -3,9 +3,9 @@
  * @module @teleframe/view/core/primitives/user
  */
 
-import { TelegramSecurityError } from '../errors';
-import type { TeleframeElement } from '../tree';
-import type { PrimitiveChildren } from './shared';
+import { TelegramSecurityError } from '../errors.ts';
+import { TELEFRAME_TAG_SYMBOL, type TeleframeElement } from '../tree.ts';
+import type { PrimitiveChildren } from './shared.ts';
 
 /** Properties for `<User>` inline Telegram user mention primitive. */
 export interface UserProps {
@@ -51,5 +51,6 @@ export function User(
         props: { href: `tg://user?id=${numId}`, children: c },
     };
 }
+(User as unknown as Record<symbol, unknown>)[TELEFRAME_TAG_SYMBOL] = 'user';
 /** Functional helper for `<User>`. */
 export const user: typeof User = User;

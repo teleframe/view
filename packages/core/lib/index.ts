@@ -3,9 +3,10 @@
  * @module @teleframe/view/core
  */
 
-export * from './entities';
-export * from './errors';
-export * from './primitives';
-export * from './sanitizer';
-export * from './time';
-export * from './tree';
+export * from './entities.ts';
+export * from './errors.ts';
+export * from './primitives/index.ts';
+export * from './sanitizer.ts';
+export * from './time.ts';
+export * from './tree.ts';
+export * from './utf8.ts';
