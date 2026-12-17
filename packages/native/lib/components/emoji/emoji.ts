@@ -3,9 +3,9 @@
  * @module @teleframe/view/native/components/emoji/emoji
  */
 
-import { TelegramSecurityError } from '../../sanitizer';
-import type { EmojiChildren, TelegramNativeElement } from '../../tags/base';
-import type { NativeEmojiProps } from './types';
+import { TelegramSecurityError } from '../../sanitizer/index.ts';
+import type { EmojiChildren, TelegramNativeElement } from '../../tags/base.ts';
+import type { NativeEmojiProps } from './types.ts';
 
 /**
  * Custom animated emoji component rendering `<tg-emoji>`.

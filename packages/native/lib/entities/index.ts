@@ -3,6 +3,6 @@
  * @module @teleframe/view/native/entities
  */
 
-export * from './compiler';
-export * from './types';
-export * from './validation';
+export * from './compiler.ts';
+export * from './types.ts';
+export * from './validation.ts';

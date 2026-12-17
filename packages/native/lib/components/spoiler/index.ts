@@ -3,5 +3,5 @@
  * @module @teleframe/view/native/components/spoiler
  */
 
-export * from './spoiler';
-export * from './types';
+export * from './spoiler.ts';
+export * from './types.ts';

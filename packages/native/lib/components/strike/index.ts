@@ -3,5 +3,5 @@
  * @module @teleframe/view/native/components/strike
  */
 
-export * from './strike';
-export * from './types';
+export * from './strike.ts';
+export * from './types.ts';

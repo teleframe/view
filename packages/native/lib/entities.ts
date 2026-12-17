@@ -4,4 +4,4 @@
  * @module @teleframe/view/native/entities
  */
 
-export * from './entities/index';
+export * from './entities/index.ts';

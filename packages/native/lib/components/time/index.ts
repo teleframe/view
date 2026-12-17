@@ -3,5 +3,5 @@
  * @module @teleframe/view/native/components/time
  */
 
-export * from './time';
-export * from './types';
+export * from './time.ts';
+export * from './types.ts';

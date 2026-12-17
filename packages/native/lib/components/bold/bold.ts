@@ -3,8 +3,8 @@
  * @module @teleframe/view/native/components/bold/bold
  */
 
-import type { NativeChildren, TelegramNativeElement } from '../../tags/base';
-import type { NativeBoldProps } from './types';
+import type { NativeChildren, TelegramNativeElement } from '../../tags/base.ts';
+import type { NativeBoldProps } from './types.ts';
 
 /**
  * Bold text component rendering `<b>` or `<strong>`.

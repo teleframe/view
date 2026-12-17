@@ -3,8 +3,8 @@
  * @module @teleframe/view/native/components/br/br
  */
 
-import type { TelegramNativeElement } from '../../tags/base';
-import type { NativeBrProps } from './types';
+import type { TelegramNativeElement } from '../../tags/base.ts';
+import type { NativeBrProps } from './types.ts';
 
 /**
  * Line break component for Telegram formatted text.

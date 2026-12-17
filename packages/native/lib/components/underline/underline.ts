@@ -3,8 +3,8 @@
  * @module @teleframe/view/native/components/underline/underline
  */
 
-import type { NativeChildren, TelegramNativeElement } from '../../tags/base';
-import type { NativeUnderlineProps } from './types';
+import type { NativeChildren, TelegramNativeElement } from '../../tags/base.ts';
+import type { NativeUnderlineProps } from './types.ts';
 
 /**
  * Underline text component rendering `<u>` or `<ins>`.

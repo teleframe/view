@@ -3,7 +3,7 @@
  * @module @teleframe/view/native/components/italic/types
  */
 
-import type { BaseNativeTagWithTagNameProps } from '../../tags/base';
+import type { BaseNativeTagWithTagNameProps } from '../../tags/base.ts';
 
 /**
  * Properties for `<Italic>` component.

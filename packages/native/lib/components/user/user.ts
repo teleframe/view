@@ -3,9 +3,9 @@
  * @module @teleframe/view/native/components/user/user
  */
 
-import { TelegramSecurityError } from '../../sanitizer';
-import type { NativeChildren, TelegramNativeElement } from '../../tags/base';
-import type { NativeUserProps } from './types';
+import { TelegramSecurityError } from '../../sanitizer/index.ts';
+import type { NativeChildren, TelegramNativeElement } from '../../tags/base.ts';
+import type { NativeUserProps } from './types.ts';
 
 /**
  * User mention component rendering `<user id="...">`.
@@ -62,5 +62,10 @@ export function User(
  * Functional helper for user mentions without JSX: `user(123456789, 'Alice')`.
  */
 export const user = User;
+
+/**
+ * Shorthand functional alias for `user()`.
+ */
+export const mention = User;
 
 export default User;

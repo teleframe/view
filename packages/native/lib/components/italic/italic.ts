@@ -3,8 +3,8 @@
  * @module @teleframe/view/native/components/italic/italic
  */
 
-import type { NativeChildren, TelegramNativeElement } from '../../tags/base';
-import type { NativeItalicProps } from './types';
+import type { NativeChildren, TelegramNativeElement } from '../../tags/base.ts';
+import type { NativeItalicProps } from './types.ts';
 
 /**
  * Italic text component rendering `<i>` or `<em>`.

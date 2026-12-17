@@ -3,5 +3,5 @@
  * @module @teleframe/view/native/components/br
  */
 
-export * from './br';
-export * from './types';
+export * from './br.ts';
+export * from './types.ts';

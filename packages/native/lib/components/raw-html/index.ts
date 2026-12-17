@@ -1,2 +1,2 @@
-export * from './raw-html';
-export * from './types';
+export * from './raw-html.ts';
+export * from './types.ts';

@@ -3,5 +3,5 @@
  * @module @teleframe/view/native/components/underline
  */
 
-export * from './types';
-export * from './underline';
+export * from './types.ts';
+export * from './underline.ts';

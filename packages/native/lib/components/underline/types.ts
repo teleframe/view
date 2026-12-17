@@ -3,7 +3,7 @@
  * @module @teleframe/view/native/components/underline/types
  */
 
-import type { BaseNativeTagWithTagNameProps } from '../../tags/base';
+import type { BaseNativeTagWithTagNameProps } from '../../tags/base.ts';
 
 /**
  * Properties for `<Underline>` component.

@@ -3,8 +3,8 @@
  * @module @teleframe/view/native/components/spoiler/spoiler
  */
 
-import type { NativeChildren, TelegramNativeElement } from '../../tags/base';
-import type { NativeSpoilerProps } from './types';
+import type { NativeChildren, TelegramNativeElement } from '../../tags/base.ts';
+import type { NativeSpoilerProps } from './types.ts';
 
 /**
  * Spoiler text component rendering `<tg-spoiler>` or `<span class="tg-spoiler">`.

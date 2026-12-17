@@ -3,9 +3,16 @@
  * @module @teleframe/view/native/sanitizer/attributes
  */
 
-import { normalizeTimeFormat, normalizeTimestamp } from '../tags/time';
-import { isValidUrl, TelegramSecurityError } from './escape';
+import { normalizeTimeFormat, normalizeTimestamp } from '../tags/time.ts';
+import {
+    isValidUrl,
+    parseTelegramUserMentionId,
+    TelegramSecurityError,
+    TelegramValidationError,
+    validateCodeLanguage,
+} from './escape.ts';
 
+/** Set of HTML tag names permitted by Telegram Bot API HTML formatting mode. */
 export const TELEGRAM_ALLOWED_TAGS: Set<string> = new Set([
     'b',
     'strong',
@@ -37,26 +44,20 @@ export const filterTelegramAttributes = (
 
     switch (tagName) {
         case 'a': {
-            const href = props.href;
-            if (typeof href !== 'string' || href.trim() === '') {
-                throw new Error(
-                    '[Telegram Markup] Invalid attribute: <a> tag requires a non-empty "href" attribute.',
+            const href = typeof props.href === 'string' ? props.href.trim() : '';
+            if (!href) {
+                throw new TelegramValidationError(
+                    'Invalid attribute: <a> tag requires a non-empty "href" attribute.',
+                    { tagPath: 'a' },
                 );
             }
             if (!isValidUrl(href)) {
                 throw new TelegramSecurityError(
-                    `[Telegram Markup] Security Error: Invalid or prohibited URL in <a href="${href}">. Only http, https, tg, mailto, and tel schemes are allowed.`,
+                    `Security Error: Invalid or prohibited URL in <a href="${href}">. Only http, https, tg, mailto, and tel schemes are allowed.`,
+                    { tagPath: 'a', actual: href },
                 );
             }
-            if (/^tg:\/\/user\?id=/i.test(href)) {
-                const userIdStr = href.slice('tg://user?id='.length);
-                const userId = Number(userIdStr);
-                if (!Number.isSafeInteger(userId) || userId <= 0) {
-                    throw new TelegramSecurityError(
-                        `[Telegram Markup] Invalid user ID in mention link: "${href}". User ID must be a positive integer.`,
-                    );
-                }
-            }
+            parseTelegramUserMentionId(href);
             validAttrs.href = href;
             break;
         }
@@ -64,14 +65,16 @@ export const filterTelegramAttributes = (
         case 'tg-emoji': {
             const emojiId = props['emoji-id'] ?? props.emojiId ?? (props as any).id;
             if (emojiId === undefined || emojiId === null || String(emojiId).trim() === '') {
-                throw new Error(
-                    '[Telegram Markup] Invalid attribute: <tg-emoji> requires a non-empty "emoji-id" attribute.',
+                throw new TelegramValidationError(
+                    'Invalid attribute: <tg-emoji> requires a non-empty "emoji-id" attribute.',
+                    { tagPath: 'tg-emoji' },
                 );
             }
             const strId = String(emojiId).trim();
             if (!/^\d+$/.test(strId)) {
                 throw new TelegramSecurityError(
-                    `[Telegram Markup] Invalid emoji-id: "${emojiId}". Telegram custom emoji ID must be a numeric string of digits.`,
+                    `Invalid emoji-id: "${emojiId}". Telegram custom emoji ID must be a numeric string of digits.`,
+                    { tagPath: 'tg-emoji', actual: strId },
                 );
             }
             validAttrs['emoji-id'] = strId;
@@ -84,8 +87,9 @@ export const filterTelegramAttributes = (
                 props.unix === null ||
                 String(props.unix).trim() === ''
             ) {
-                throw new Error(
-                    '[Telegram Markup] Invalid attribute: <tg-time> requires a valid "unix" attribute.',
+                throw new TelegramValidationError(
+                    'Invalid attribute: <tg-time> requires a valid "unix" attribute.',
+                    { tagPath: 'tg-time' },
                 );
             }
             validAttrs.unix = String(normalizeTimestamp(props.unix));
@@ -109,8 +113,16 @@ export const filterTelegramAttributes = (
 
         case 'code': {
             const className = (props.class ?? props.className) as string | undefined;
-            if (typeof className === 'string' && /^language-[\w#+-]+$/.test(className)) {
-                validAttrs.class = className;
+            if (typeof className === 'string' && className.startsWith('language-')) {
+                const lang = validateCodeLanguage(className.slice('language-'.length));
+                if (lang) {
+                    validAttrs.class = `language-${lang}`;
+                }
+            } else if (props.language !== undefined && props.language !== null) {
+                const lang = validateCodeLanguage(props.language);
+                if (lang) {
+                    validAttrs.class = `language-${lang}`;
+                }
             }
             break;
         }

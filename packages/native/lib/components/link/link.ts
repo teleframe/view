@@ -3,9 +3,10 @@
  * @module @teleframe/view/native/components/link/link
  */
 
-import type { NativeChildren, TelegramNativeElement } from '../../tags/base';
-import { User } from '../user';
-import type { NativeLinkProps } from './types';
+import { TelegramValidationError } from '@core';
+import type { NativeChildren, TelegramNativeElement } from '../../tags/base.ts';
+import { User } from '../user/index.ts';
+import type { NativeLinkProps } from './types.ts';
 
 /**
  * Hyperlink and user mention component.
@@ -37,7 +38,10 @@ export function Link(
             return User({ id: userId, children: c });
         }
         if (!href) {
-            throw new Error('[Telegram Markup] <Link> requires either an "href" or "userId" prop.');
+            throw new TelegramValidationError(
+                '<Link> requires either an "href" or "userId" prop.',
+                { tagPath: 'a' },
+            );
         }
         return {
             type: 'a',
@@ -51,7 +55,9 @@ export function Link(
 
     if (typeof propsOrTarget === 'string') {
         if (!propsOrTarget.trim()) {
-            throw new Error('[Telegram Markup] <Link> requires a non-empty "href" prop.');
+            throw new TelegramValidationError('<Link> requires a non-empty "href" prop.', {
+                tagPath: 'a',
+            });
         }
         return {
             type: 'a',
@@ -59,7 +65,9 @@ export function Link(
         };
     }
 
-    throw new Error('[Telegram Markup] link requires target URL string or userId number.');
+    throw new TelegramValidationError('link requires target URL string or userId number.', {
+        tagPath: 'a',
+    });
 }
 
 /**

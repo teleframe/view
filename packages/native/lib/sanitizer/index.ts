@@ -3,5 +3,5 @@
  * @module @teleframe/view/native/sanitizer
  */
 
-export * from './attributes';
-export * from './escape';
+export * from './attributes.ts';
+export * from './escape.ts';

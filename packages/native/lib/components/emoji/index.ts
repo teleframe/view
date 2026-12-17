@@ -3,5 +3,5 @@
  * @module @teleframe/view/native/components/emoji
  */
 
-export * from './emoji';
-export * from './types';
+export * from './emoji.ts';
+export * from './types.ts';
