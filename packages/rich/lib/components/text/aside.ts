@@ -3,7 +3,7 @@
  * @module @teleframe/view/rich/components/text/aside
  */
 
-import { createRichTag, type RichTagComponent } from '../shared';
+import { createRichTag, type RichTagComponent } from '../shared.ts';
 
 /**
  * Pull-quotation block (`<aside>`), compiled to `InputRichBlockPullQuotation`.

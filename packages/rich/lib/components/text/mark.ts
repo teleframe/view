@@ -3,7 +3,7 @@
  * @module @teleframe/view/rich/components/text/mark
  */
 
-import { createRichTag, type RichTagComponent } from '../shared';
+import { createRichTag, type RichTagComponent } from '../shared.ts';
 
 /**
  * Inline highlighted text (`<mark>`), compiled to a `mark` entity in `RichText.entities`.

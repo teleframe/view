@@ -3,7 +3,7 @@
  * @module @teleframe/view/rich/components/text/p
  */
 
-import { createRichTag, type RichTagComponent } from '../shared';
+import { createRichTag, type RichTagComponent } from '../shared.ts';
 
 /**
  * Paragraph block (`<p>`), compiled to `InputRichBlockParagraph`.

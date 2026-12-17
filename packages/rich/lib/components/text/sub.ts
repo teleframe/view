@@ -3,7 +3,7 @@
  * @module @teleframe/view/rich/components/text/sub
  */
 
-import { createRichTag, type RichTagComponent } from '../shared';
+import { createRichTag, type RichTagComponent } from '../shared.ts';
 
 /**
  * Inline subscript text (`<sub>`), compiled to a `subscript` entity in `RichText.entities`.

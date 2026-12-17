@@ -3,16 +3,16 @@
  * @module @teleframe/view/rich/components/media/video
  */
 
-import type { TeleframeElement } from '@core';
-import type { RichMediaTagProps } from '../../jsx-types';
+import type { RichMediaTagProps } from '../../jsx-types.ts';
+import type { RichElement } from '../shared.ts';
 
 /**
  * Video attachment (`<video>`). Accepts either `url` (http/https) or Telegram `fileId`, plus optional `spoiler`.
  *
  * @param props - Media source (`url` or `fileId`) and display options
- * @returns Teleframe element representing `<video>`
+ * @returns Rich element representing `<video>`
  */
-export function Video(props: RichMediaTagProps): TeleframeElement {
+export function Video(props: RichMediaTagProps): RichElement {
     const { key, ...rest } = props ?? {};
     return {
         type: 'video',

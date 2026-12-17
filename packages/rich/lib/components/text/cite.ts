@@ -3,7 +3,7 @@
  * @module @teleframe/view/rich/components/text/cite
  */
 
-import { createRichTag, type RichTagComponent } from '../shared';
+import { createRichTag, type RichTagComponent } from '../shared.ts';
 
 /**
  * Attribution/source label (`<cite>`) inside `<Blockquote>`, `<Aside>`, or `<Footer>`.

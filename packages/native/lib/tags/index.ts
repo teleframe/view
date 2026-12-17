@@ -3,25 +3,25 @@
  * @module @teleframe/view/native/tags
  */
 
-export type * from './base';
-export type * from './intrinsic';
-export type * from './languages';
-export type { TelegramRawTimeFormat, TimeFormat, TimeFormatAlias } from './time';
+export type * from './base.ts';
+export type * from './intrinsic.ts';
+export type * from './languages.ts';
+export type { TelegramRawTimeFormat, TimeFormat, TimeFormatAlias } from './time.ts';
 export { TIME_FORMAT_ALIASES } from '@core';
 
 // Component props and styling type definitions
-export type * from '../components/blockquote/types';
-export type * from '../components/bold/types';
-export type * from '../components/br/types';
-export type * from '../components/code/types';
-export type * from '../components/codeblock/types';
-export type * from '../components/emoji/types';
-export type * from '../components/italic/types';
-export type * from '../components/link/types';
-export type * from '../components/mono/types';
-export type * from '../components/pre/types';
-export type * from '../components/spoiler/types';
-export type * from '../components/strike/types';
-export type * from '../components/time/types';
-export type * from '../components/underline/types';
-export type * from '../components/user/types';
+export type * from '../components/blockquote/types.ts';
+export type * from '../components/bold/types.ts';
+export type * from '../components/br/types.ts';
+export type * from '../components/code/types.ts';
+export type * from '../components/codeblock/types.ts';
+export type * from '../components/emoji/types.ts';
+export type * from '../components/italic/types.ts';
+export type * from '../components/link/types.ts';
+export type * from '../components/mono/types.ts';
+export type * from '../components/pre/types.ts';
+export type * from '../components/spoiler/types.ts';
+export type * from '../components/strike/types.ts';
+export type * from '../components/time/types.ts';
+export type * from '../components/underline/types.ts';
+export type * from '../components/user/types.ts';

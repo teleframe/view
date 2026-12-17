@@ -3,7 +3,7 @@
  * @module @teleframe/view/rich/components/text/ul
  */
 
-import { createRichTag, type RichTagComponent } from '../shared';
+import { createRichTag, type RichTagComponent } from '../shared.ts';
 
 /**
  * Unordered list block (`<ul>`), compiled to `InputRichBlockList` (items omit `value` and `type`).

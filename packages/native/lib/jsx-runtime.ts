@@ -3,12 +3,25 @@
  * @module @teleframe/view/native/jsx-runtime
  */
 
-import { TelegramSecurityError } from './sanitizer';
-import type { NativeChildren, TelegramNativeElement } from './tags/base';
-import { normalizeTimeFormat } from './tags/time';
+import {
+    TelegramSecurityError,
+    TelegramValidationError,
+    validateCodeLanguage,
+} from './sanitizer/index.ts';
+import type { NativeChildren, TelegramNativeElement } from './tags/base.ts';
+import { normalizeTimestamp, normalizeTimeFormat } from './tags/time.ts';
 
-export * from './jsx-types';
-export * from './tags';
+export * from './jsx-types.ts';
+export * from './tags/index.ts';
+
+const INTRINSIC_TAG_ALIASES: Record<string, string> = {
+    spoiler: 'tg-spoiler',
+    emoji: 'tg-emoji',
+    time: 'tg-time',
+    quote: 'blockquote',
+    break: 'br',
+    newline: 'br',
+};
 
 const wrapLanguage = (
     language: string,
@@ -34,16 +47,21 @@ const wrapLanguage = (
  * Creates and transforms a Telegram virtual native JSX element node.
  */
 export const jsx = (type: any, props: any, key?: any): TelegramNativeElement => {
-    // 1. Transform virtual <user id={...}> into Telegram user mention link <a href="tg://user?id=...">
-    if (type === 'user') {
+    const resolvedType = typeof type === 'string' ? (INTRINSIC_TAG_ALIASES[type] ?? type) : type;
+
+    // 1. Transform virtual <user id={...}> or <link userId={...} | href={...}> into <a>
+    if (resolvedType === 'user') {
         const { id, children, ...rest } = props ?? {};
         if (id === undefined || id === null || String(id).trim() === '') {
-            throw new Error('[Telegram Markup] <user> requires a valid "id" prop.');
+            throw new TelegramValidationError('<user> requires a valid "id" prop.', {
+                tagPath: 'user',
+            });
         }
         const numId = Number(id);
         if (!Number.isSafeInteger(numId) || numId <= 0) {
             throw new TelegramSecurityError(
-                `[Telegram Markup] Invalid user ID: "${id}". Telegram user ID must be a positive integer.`,
+                `Invalid user ID: "${id}". Telegram user ID must be a positive integer.`,
+                { tagPath: 'user', actual: String(id) },
             );
         }
         return {
@@ -53,35 +71,82 @@ export const jsx = (type: any, props: any, key?: any): TelegramNativeElement => 
         };
     }
 
-    // 2. Transform virtual <mono>...</mono> into Telegram inline <code>...</code>
-    if (type === 'mono') {
-        return { type: 'code', props, key };
-    }
-
-    // 3. Normalize format aliases on <tg-time unix="..." format="...">
-    if (type === 'tg-time' && props?.format) {
-        const { format, ...rest } = props;
+    if (resolvedType === 'a') {
+        const { href, url, children, ...rest } = props ?? {};
+        const resolvedHref = href === undefined ? url : href;
         return {
-            type: 'tg-time',
-            props: { ...rest, format: normalizeTimeFormat(format) },
+            type: 'a',
+            props:
+                resolvedHref !== undefined
+                    ? { ...rest, href: resolvedHref, children }
+                    : { ...rest, children },
             key,
         };
     }
 
-    // 4. Transform virtual <codeblock language="..."> into Telegram code block
-    if (type === 'codeblock' || type === 'code' || type === 'pre') {
-        const { language, children, ...rest } = props ?? {};
-        if (language) {
-            return wrapLanguage(language, children, rest, key);
+    if (resolvedType === 'link') {
+        const { href, userId, children, ...rest } = props ?? {};
+        if (userId !== undefined) {
+            return jsx('user', { id: userId, children, ...rest }, key);
         }
         return {
-            type: type === 'codeblock' ? 'pre' : type,
+            type: 'a',
+            props: { ...rest, href, children },
+            key,
+        };
+    }
+
+    // 2. Transform virtual <mono>...</mono> into Telegram inline <code>...</code>
+    if (resolvedType === 'mono') {
+        return { type: 'code', props, key };
+    }
+
+    // 3. Normalize <emoji id="..."> / <tg-emoji id="..." | emojiId="..."> to emoji-id
+    if (resolvedType === 'tg-emoji') {
+        const { id, 'emoji-id': emojiId, emojiId: camelEmojiId, ...rest } = props ?? {};
+        return {
+            type: 'tg-emoji',
+            props: { ...rest, 'emoji-id': emojiId ?? camelEmojiId ?? id },
+            key,
+        };
+    }
+
+    // 4. Normalize date and format aliases on <tg-time> / <time>
+    if (resolvedType === 'tg-time') {
+        const { date, unix, format, ...rest } = props ?? {};
+        const nextProps: Record<string, any> = { ...rest };
+        if (unix !== undefined) {
+            nextProps.unix = unix;
+        } else if (date !== undefined) {
+            nextProps.unix = normalizeTimestamp(date);
+        }
+        if (format) {
+            nextProps.format = normalizeTimeFormat(format);
+        }
+        return {
+            type: 'tg-time',
+            props: nextProps,
+            key,
+        };
+    }
+
+    // 5. Transform virtual <codeblock language="..."> into Telegram code block
+    if (resolvedType === 'codeblock' || resolvedType === 'code' || resolvedType === 'pre') {
+        const { language, children, ...rest } = props ?? {};
+        if (language !== undefined && language !== null) {
+            const validated = validateCodeLanguage(language);
+            if (validated) {
+                return wrapLanguage(validated, children, rest, key);
+            }
+        }
+        return {
+            type: resolvedType === 'codeblock' ? 'pre' : resolvedType,
             props: { ...rest, children },
             key,
         };
     }
 
-    return { type, props, key };
+    return { type: resolvedType, props, key };
 };
 
 /**

@@ -3,21 +3,20 @@
  * @module @teleframe/view/rich/components/text/ol
  */
 
-import type { TeleframeElement } from '@core';
-import type { RichChildren, RichOlTagProps } from '../../jsx-types';
-import { isPropsObject } from '../shared';
+import type { RichChildren, RichOlTagProps } from '../../jsx-types.ts';
+import { isPropsObject, type RichElement } from '../shared.ts';
 
 /**
  * Ordered list block (`<ol>`), compiled to `InputRichBlockList` with `value` and `type` on items.
  * Supports `start`, `type` (`'1' | 'a' | 'A' | 'i' | 'I'`), and `reversed`.
  *
  * @param props - List numbering options and `<Li>` children
- * @returns Teleframe element representing `<ol>`
+ * @returns Rich element representing `<ol>`
  */
-export function Ol(props: RichOlTagProps): TeleframeElement;
+export function Ol(props: RichOlTagProps): RichElement;
 /** Functional overload rendering `<ol>` from `<Li>` children directly. */
-export function Ol(children: RichChildren): TeleframeElement;
-export function Ol(propsOrChildren: RichOlTagProps | RichChildren): TeleframeElement {
+export function Ol(children: RichChildren): RichElement;
+export function Ol(propsOrChildren: RichOlTagProps | RichChildren): RichElement {
     if (
         isPropsObject<RichOlTagProps>(propsOrChildren, [
             'children',

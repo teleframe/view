@@ -3,7 +3,7 @@
  * @module @teleframe/view/rich/components/text/h4
  */
 
-import { createRichTag, type RichTagComponent } from '../shared';
+import { createRichTag, type RichTagComponent } from '../shared.ts';
 
 /**
  * Level-4 section heading (`<h4>`), compiled to `InputRichBlockSectionHeading` (`size: 4`).

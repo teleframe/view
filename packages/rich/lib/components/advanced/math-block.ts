@@ -3,7 +3,7 @@
  * @module @teleframe/view/rich/components/advanced/math-block
  */
 
-import { createRichTag, type RichTagComponent } from '../shared';
+import { createRichTag, type RichTagComponent } from '../shared.ts';
 
 /**
  * Block-level LaTeX mathematical expression (`<tg-math-block>`), compiled to `mathematical_expression`.

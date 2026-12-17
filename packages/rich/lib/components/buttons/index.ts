@@ -1,3 +1,3 @@
-export * from './button';
-export * from './button-row';
-export * from './thinking';
+export * from './button.ts';
+export * from './button-row.ts';
+export * from './thinking.ts';

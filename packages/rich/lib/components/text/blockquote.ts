@@ -3,22 +3,19 @@
  * @module @teleframe/view/rich/components/text/blockquote
  */
 
-import type { TeleframeElement } from '@core';
-import type { RichBlockquoteTagProps, RichChildren } from '../../jsx-types';
-import { isPropsObject } from '../shared';
+import type { RichBlockquoteTagProps, RichChildren } from '../../jsx-types.ts';
+import { isPropsObject, type RichElement } from '../shared.ts';
 
 /**
  * Quotation block (`<blockquote>`), compiled to `block_quotation` or `expandable_block_quotation`.
  *
  * @param props - Optional `expandable` flag and block/inline children
- * @returns Teleframe element representing `<blockquote>`
+ * @returns Rich element representing `<blockquote>`
  */
-export function Blockquote(props: RichBlockquoteTagProps): TeleframeElement;
+export function Blockquote(props: RichBlockquoteTagProps): RichElement;
 /** Functional overload rendering `<blockquote>` from child nodes directly. */
-export function Blockquote(children: RichChildren): TeleframeElement;
-export function Blockquote(
-    propsOrChildren: RichBlockquoteTagProps | RichChildren,
-): TeleframeElement {
+export function Blockquote(children: RichChildren): RichElement;
+export function Blockquote(propsOrChildren: RichBlockquoteTagProps | RichChildren): RichElement {
     if (isPropsObject<RichBlockquoteTagProps>(propsOrChildren, ['children', 'expandable', 'key'])) {
         const { children, expandable, key } = propsOrChildren;
         return {

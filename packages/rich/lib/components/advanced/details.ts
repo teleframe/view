@@ -3,9 +3,8 @@
  * @module @teleframe/view/rich/components/advanced/details
  */
 
-import type { TeleframeElement } from '@core';
-import type { RichChildren, RichDetailsTagProps } from '../../jsx-types';
-import { isPropsObject } from '../shared';
+import type { RichChildren, RichDetailsTagProps } from '../../jsx-types.ts';
+import { isPropsObject, type RichElement } from '../shared.ts';
 
 /**
  * Collapsible disclosure block (`<details>`).
@@ -25,12 +24,12 @@ import { isPropsObject } from '../shared';
  * ```
  *
  * @param props - `open` state, optional `summary`, and nested block children
- * @returns Teleframe element representing `<details>`
+ * @returns Rich element representing `<details>`
  */
-export function Details(props: RichDetailsTagProps): TeleframeElement;
+export function Details(props: RichDetailsTagProps): RichElement;
 /** Functional overload rendering `<details>` from child nodes directly. */
-export function Details(children: RichChildren): TeleframeElement;
-export function Details(propsOrChildren: RichDetailsTagProps | RichChildren): TeleframeElement {
+export function Details(children: RichChildren): RichElement;
+export function Details(propsOrChildren: RichDetailsTagProps | RichChildren): RichElement {
     if (
         isPropsObject<RichDetailsTagProps>(propsOrChildren, ['children', 'open', 'summary', 'key'])
     ) {

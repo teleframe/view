@@ -53,9 +53,9 @@ export {
     type UserProps,
 } from '@core';
 
-export * from './advanced';
-export * from './buttons';
-export * from './media';
-export type { RichTagComponent } from './shared';
-export * from './table';
-export * from './text';
+export * from './advanced/index.ts';
+export * from './buttons/index.ts';
+export * from './media/index.ts';
+export type { RichElement, RichTagComponent } from './shared.ts';
+export * from './table/index.ts';
+export * from './text/index.ts';

@@ -3,16 +3,16 @@
  * @module @teleframe/view/rich/components/media/voice
  */
 
-import type { TeleframeElement } from '@core';
-import type { RichMediaTagProps } from '../../jsx-types';
+import type { RichMediaTagProps } from '../../jsx-types.ts';
+import type { RichElement } from '../shared.ts';
 
 /**
  * Voice note attachment (`<tg-voice>`). Accepts either `url` (http/https) or Telegram `fileId`.
  *
  * @param props - Media source (`url` or `fileId`)
- * @returns Teleframe element representing `<tg-voice>`
+ * @returns Rich element representing `<tg-voice>`
  */
-export function Voice(props: RichMediaTagProps): TeleframeElement {
+export function Voice(props: RichMediaTagProps): RichElement {
     const { key, ...rest } = props ?? {};
     return {
         type: 'tg-voice',

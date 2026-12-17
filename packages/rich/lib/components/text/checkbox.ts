@@ -3,9 +3,8 @@
  * @module @teleframe/view/rich/components/text/checkbox
  */
 
-import type { TeleframeElement } from '@core';
-import type { RichCheckboxTagProps, RichChildren } from '../../jsx-types';
-import { isPropsObject } from '../shared';
+import type { RichCheckboxTagProps, RichChildren } from '../../jsx-types.ts';
+import { isPropsObject, type RichElement } from '../shared.ts';
 
 /**
  * Task list item (`<checkbox>`), compiled into an `InputRichBlockListItem`
@@ -21,12 +20,12 @@ import { isPropsObject } from '../shared';
  * ```
  *
  * @param props - Task item options (`checked`) and non-empty label text
- * @returns Teleframe element representing `<checkbox>`
+ * @returns Rich element representing `<checkbox>`
  */
-export function Checkbox(props: RichCheckboxTagProps): TeleframeElement;
+export function Checkbox(props: RichCheckboxTagProps): RichElement;
 /** Functional overload rendering an unchecked `<checkbox>` from child nodes directly. */
-export function Checkbox(children: RichChildren): TeleframeElement;
-export function Checkbox(propsOrChildren: RichCheckboxTagProps | RichChildren): TeleframeElement {
+export function Checkbox(children: RichChildren): RichElement;
+export function Checkbox(propsOrChildren: RichCheckboxTagProps | RichChildren): RichElement {
     if (isPropsObject<RichCheckboxTagProps>(propsOrChildren, ['children', 'checked', 'key'])) {
         const { children, checked, key } = propsOrChildren;
         return {

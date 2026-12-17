@@ -3,8 +3,8 @@
  * @module @teleframe/view/rich/components/buttons/button
  */
 
-import type { TeleframeElement } from '@core';
-import type { RichButtonTagProps } from '../../jsx-types';
+import type { RichButtonTagProps } from '../../jsx-types.ts';
+import type { RichElement } from '../shared.ts';
 
 /**
  * Interactive button inside a `<ButtonRow>` (`<tg-button>`).
@@ -38,9 +38,9 @@ import type { RichButtonTagProps } from '../../jsx-types';
  * ```
  *
  * @param props - Button configuration and label (`children` or `text`)
- * @returns Teleframe element representing `<tg-button>`
+ * @returns Rich element representing `<tg-button>`
  */
-export function Button(props: RichButtonTagProps): TeleframeElement {
+export function Button(props: RichButtonTagProps): RichElement {
     const { key, ...rest } = props ?? {};
     return {
         type: 'tg-button',

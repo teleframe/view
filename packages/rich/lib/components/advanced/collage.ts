@@ -3,7 +3,7 @@
  * @module @teleframe/view/rich/components/advanced/collage
  */
 
-import { createRichTag, type RichTagComponent } from '../shared';
+import { createRichTag, type RichTagComponent } from '../shared.ts';
 
 /**
  * Grid collage of media elements (`<Img>`, `<Video>`, `<Animation>`, or `<Figure>`).

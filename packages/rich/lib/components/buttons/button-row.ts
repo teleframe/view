@@ -3,9 +3,8 @@
  * @module @teleframe/view/rich/components/buttons/button-row
  */
 
-import type { TeleframeElement } from '@core';
-import type { RichButtonRowTagProps, RichChildren } from '../../jsx-types';
-import { isPropsObject } from '../shared';
+import type { RichButtonRowTagProps, RichChildren } from '../../jsx-types.ts';
+import { isPropsObject, type RichElement } from '../shared.ts';
 
 /**
  * Horizontal row of `<Button>` elements (`<tg-button-row>`).
@@ -21,12 +20,12 @@ import { isPropsObject } from '../shared';
  * ```
  *
  * @param props - Row alignment (`left` | `center` | `right`) and button children
- * @returns Teleframe element representing `<tg-button-row>`
+ * @returns Rich element representing `<tg-button-row>`
  */
-export function ButtonRow(props: RichButtonRowTagProps): TeleframeElement;
+export function ButtonRow(props: RichButtonRowTagProps): RichElement;
 /** Functional overload rendering `<tg-button-row>` from button children directly. */
-export function ButtonRow(children: RichChildren): TeleframeElement;
-export function ButtonRow(propsOrChildren: RichButtonRowTagProps | RichChildren): TeleframeElement {
+export function ButtonRow(children: RichChildren): RichElement;
+export function ButtonRow(propsOrChildren: RichButtonRowTagProps | RichChildren): RichElement {
     if (isPropsObject<RichButtonRowTagProps>(propsOrChildren, ['children', 'align', 'key'])) {
         const { children, align, key } = propsOrChildren;
         return {

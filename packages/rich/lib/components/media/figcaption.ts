@@ -3,7 +3,7 @@
  * @module @teleframe/view/rich/components/media/figcaption
  */
 
-import { createRichTag, type RichTagComponent } from '../shared';
+import { createRichTag, type RichTagComponent } from '../shared.ts';
 
 /**
  * Caption text for a media element inside `<Figure>`.

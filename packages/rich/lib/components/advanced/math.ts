@@ -3,7 +3,7 @@
  * @module @teleframe/view/rich/components/advanced/math
  */
 
-import { createRichTag, type RichTagComponent } from '../shared';
+import { createRichTag, type RichTagComponent } from '../shared.ts';
 
 /**
  * Inline LaTeX mathematical expression (`<tg-math>`). Formatting tags inside are forbidden.

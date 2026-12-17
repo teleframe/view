@@ -15,6 +15,7 @@ import type {
     NativeEmTagProps,
     NativeInsTagProps,
     NativeITagProps,
+    NativeLinkTagProps,
     NativeMonoTagProps,
     NativePreTagProps,
     NativeSpoilerSpanTagProps,
@@ -27,7 +28,7 @@ import type {
     NativeUserLinkTagProps,
     NativeUTagProps,
     TelegramNativeElement,
-} from './tags';
+} from './tags/index.ts';
 
 /**
  * JSX namespace and intrinsic element types for Telegram Native markup.
@@ -105,6 +106,11 @@ export namespace JSX {
          */
         'tg-spoiler': NativeTgSpoilerTagProps;
         /**
+         * Unprefixed spoiler alias (`<spoiler>`). Equivalent to `<tg-spoiler>` / `<Spoiler>`.
+         * @example `<spoiler>Secret</spoiler>`
+         */
+        spoiler: NativeTgSpoilerTagProps;
+        /**
          * Legacy spoiler span (`<span class="tg-spoiler">`). Equivalent to `<tg-spoiler>` / `<Spoiler>`.
          * @example `<span class="tg-spoiler">Secret</span>`
          */
@@ -116,6 +122,11 @@ export namespace JSX {
          */
         a: NativeDefaultLinkTagProps;
         /**
+         * Hyperlink or user mention alias (`<link>`). Equivalent to `<Link>` / `link()`.
+         * @example `<link href="https://example.com">Docs</link>`
+         */
+        link: NativeLinkTagProps;
+        /**
          * Inline user mention (`<user id="...">`). Equivalent to `<User>` / `user()`.
          * @example `<user id={123456789}>Alice</user>`
          */
@@ -125,13 +136,23 @@ export namespace JSX {
          * Custom animated emoji (`<tg-emoji>`). Equivalent to `<Emoji>` / `emoji()`.
          * @example `<tg-emoji emoji-id="5368324170671202286">👍</tg-emoji>`
          */
-        'tg-emoji': NativeEmojiTagProps;
+        'tg-emoji': NativeTgEmojiTagProps;
+        /**
+         * Unprefixed custom emoji alias (`<emoji>`). Equivalent to `<tg-emoji>` / `<Emoji>`.
+         * @example `<emoji id="5368324170671202286">👍</emoji>`
+         */
+        emoji: NativeEmojiTagProps;
 
         /**
          * Formatted date and time (`<tg-time>`). Equivalent to `<Time>` / `time()`.
          * @example `<tg-time unix={1718000000} format="r">today</tg-time>`
          */
         'tg-time': NativeTgTimeTagProps;
+        /**
+         * Unprefixed date and time alias (`<time>`). Equivalent to `<tg-time>` / `<Time>`.
+         * @example `<time date={new Date()} format="relative" />`
+         */
+        time: NativeTgTimeTagProps;
 
         /**
          * Inline monospace text (`<mono>`). Equivalent to `<Mono>` / `mono()`.
@@ -160,11 +181,26 @@ export namespace JSX {
          * @example `<blockquote expandable>Quoted text</blockquote>`
          */
         blockquote: NativeBlockquoteTagProps;
+        /**
+         * Block quotation alias (`<quote>`). Equivalent to `<blockquote>` / `<Blockquote>`.
+         * @example `<quote expandable>Quoted text</quote>`
+         */
+        quote: NativeBlockquoteTagProps;
 
         /**
          * Line break (`<br>`). Equivalent to `<Br>` / `br()`.
          * @example `<br count={2} />`
          */
         br: NativeBrTagProps;
+        /**
+         * Line break alias (`<break>`). Equivalent to `<br>` / `<Br>`.
+         * @example `<break count={2} />`
+         */
+        break: NativeBrTagProps;
+        /**
+         * Line break alias (`<newline>`). Equivalent to `<br>` / `<Br>`.
+         * @example `<newline />`
+         */
+        newline: NativeBrTagProps;
     }
 }

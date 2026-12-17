@@ -3,15 +3,15 @@
  * @module @teleframe/view/rich/components/text/hr
  */
 
-import type { TeleframeElement } from '@core';
+import type { RichElement } from '../shared.ts';
 
 /**
  * Horizontal divider block (`<hr>`), compiled to `InputRichBlockDivider`.
  *
  * @param props - Optional JSX `key`
- * @returns Teleframe element representing `<hr>`
+ * @returns Rich element representing `<hr>`
  */
-export const Hr = (props?: { key?: string | number | null }): TeleframeElement => ({
+export const Hr = (props?: { key?: string | number | null }): RichElement => ({
     type: 'hr',
     props: {},
     ...(props?.key !== undefined ? { key: props.key } : {}),
