@@ -3,7 +3,7 @@
  * @module @teleframe/view/native/components/link/types
  */
 
-import type { NativeChildren } from '../../tags/base';
+import type { NativeChildren } from '../../tags/base.ts';
 
 /**
  * Base properties shared by link and user-mention variants of `<Link>`.

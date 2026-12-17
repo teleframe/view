@@ -3,8 +3,8 @@
  * @module @teleframe/view/native/components/blockquote/blockquote
  */
 
-import type { NativeChildren, TelegramNativeElement } from '../../tags/base';
-import type { NativeBlockquoteProps } from './types';
+import type { NativeChildren, TelegramNativeElement } from '../../tags/base.ts';
+import type { NativeBlockquoteProps } from './types.ts';
 
 /**
  * Block quotation component rendering `<blockquote>`.
@@ -51,5 +51,11 @@ export const blockquote = (
 ): TelegramNativeElement => {
     return expandable !== undefined ? Blockquote({ children, expandable }) : Blockquote(children);
 };
+
+/**
+ * Shorthand functional alias for `blockquote()`.
+ */
+export const quote: (children: NativeChildren, expandable?: boolean) => TelegramNativeElement =
+    blockquote;
 
 export default Blockquote;

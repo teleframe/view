@@ -3,8 +3,8 @@
  * @module @teleframe/view/native/entities/validation
  */
 
-import { TelegramNestingError } from '../validation/nesting';
-import type { MessageEntity } from './types';
+import { TelegramNestingError } from '../validation/nesting.ts';
+import type { MessageEntity } from './types.ts';
 
 const FORMATTING_TYPES = new Set(['bold', 'italic', 'underline', 'strikethrough', 'spoiler']);
 const CODE_TYPES = new Set(['code', 'pre']);

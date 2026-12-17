@@ -3,8 +3,8 @@
  * @module @teleframe/view/native/components/pre/types
  */
 
-import type { NativeChildren } from '../../tags/base';
-import type { Language } from '../../tags/languages';
+import type { NativeChildren } from '../../tags/base.ts';
+import type { Language } from '../../tags/languages.ts';
 
 /**
  * Properties for `<Pre>` preformatted block component.

@@ -3,5 +3,5 @@
  * @module @teleframe/view/native/components/blockquote
  */
 
-export * from './blockquote';
-export * from './types';
+export * from './blockquote.ts';
+export * from './types.ts';

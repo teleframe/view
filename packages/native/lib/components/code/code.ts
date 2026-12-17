@@ -3,9 +3,9 @@
  * @module @teleframe/view/native/components/code/code
  */
 
-import type { CodeChildren, TelegramNativeElement } from '../../tags/base';
-import type { Language } from '../../tags/languages';
-import type { NativeCodeProps } from './types';
+import type { CodeChildren, TelegramNativeElement } from '../../tags/base.ts';
+import type { Language } from '../../tags/languages.ts';
+import type { NativeCodeProps } from './types.ts';
 
 /**
  * Monospace code component rendering `<code>`.

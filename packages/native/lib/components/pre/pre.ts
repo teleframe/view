@@ -3,9 +3,9 @@
  * @module @teleframe/view/native/components/pre/pre
  */
 
-import type { NativeChildren, TelegramNativeElement } from '../../tags/base';
-import type { Language } from '../../tags/languages';
-import type { NativePreProps } from './types';
+import type { NativeChildren, TelegramNativeElement } from '../../tags/base.ts';
+import type { Language } from '../../tags/languages.ts';
+import type { NativePreProps } from './types.ts';
 
 /**
  * Preformatted code block component rendering `<pre>`.

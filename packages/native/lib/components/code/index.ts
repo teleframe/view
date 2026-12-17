@@ -3,5 +3,5 @@
  * @module @teleframe/view/native/components/code
  */
 
-export * from './code';
-export * from './types';
+export * from './code.ts';
+export * from './types.ts';

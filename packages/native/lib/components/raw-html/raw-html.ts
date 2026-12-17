@@ -4,8 +4,8 @@
  */
 
 import { RAW_HTML_TYPE } from '@core';
-import type { TelegramNativeElement } from '../../tags/base';
-import type { NativeRawHtmlProps } from './types';
+import type { TelegramNativeElement } from '../../tags/base.ts';
+import type { NativeRawHtmlProps } from './types.ts';
 
 export { RAW_HTML_TYPE };
 
@@ -34,5 +34,10 @@ export function RawHtml(propsOrHtml: NativeRawHtmlProps | string): TelegramNativ
 export const rawHtml = (htmlOrProps: string | NativeRawHtmlProps): TelegramNativeElement => {
     return typeof htmlOrProps === 'string' ? RawHtml(htmlOrProps) : RawHtml(htmlOrProps);
 };
+
+/**
+ * Shorthand functional alias for `rawHtml()`.
+ */
+export const raw: (htmlOrProps: string | NativeRawHtmlProps) => TelegramNativeElement = rawHtml;
 
 export default RawHtml;

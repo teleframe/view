@@ -3,8 +3,8 @@
  * @module @teleframe/view/native/components/time/types
  */
 
-import type { TimeChildren } from '../../tags/base';
-import type { TimeFormat } from '../../tags/time';
+import type { TimeChildren } from '../../tags/base.ts';
+import type { TimeFormat } from '../../tags/time.ts';
 
 /**
  * Common properties shared across all `<Time>` prop variants.

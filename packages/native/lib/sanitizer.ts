@@ -4,4 +4,4 @@
  * @module @teleframe/view/native/sanitizer
  */
 
-export * from './sanitizer/index';
+export * from './sanitizer/index.ts';

@@ -3,5 +3,5 @@
  * @module @teleframe/view/native/components/mono
  */
 
-export * from './mono';
-export * from './types';
+export * from './mono.ts';
+export * from './types.ts';

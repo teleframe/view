@@ -3,8 +3,8 @@
  * @module @teleframe/view/native/components/strike/strike
  */
 
-import type { NativeChildren, TelegramNativeElement } from '../../tags/base';
-import type { NativeStrikeProps } from './types';
+import type { NativeChildren, TelegramNativeElement } from '../../tags/base.ts';
+import type { NativeStrikeProps } from './types.ts';
 
 /**
  * Strikethrough text component rendering `<s>`, `<strike>`, or `<del>`.

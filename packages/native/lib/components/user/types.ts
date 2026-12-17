@@ -3,7 +3,7 @@
  * @module @teleframe/view/native/components/user/types
  */
 
-import type { NativeChildren } from '../../tags/base';
+import type { NativeChildren } from '../../tags/base.ts';
 
 /**
  * Properties for `<User>` mention component.

@@ -3,5 +3,5 @@
  * @module @teleframe/view/native/components/italic
  */
 
-export * from './italic';
-export * from './types';
+export * from './italic.ts';
+export * from './types.ts';

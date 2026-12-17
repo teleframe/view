@@ -3,8 +3,8 @@
  * @module @teleframe/view/native/components/code/types
  */
 
-import type { CodeChildren } from '../../tags/base';
-import type { Language } from '../../tags/languages';
+import type { CodeChildren } from '../../tags/base.ts';
+import type { Language } from '../../tags/languages.ts';
 
 /**
  * Properties for `<Code>` component.

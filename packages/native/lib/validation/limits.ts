@@ -13,8 +13,14 @@ export const TELEGRAM_LIMITS = {
     CAPTION_MAX_LENGTH: 1024,
 } as const;
 
+const TELEGRAM_LIMIT_ERROR_SYMBOL = Symbol.for('teleframe.error.native.limit');
+
 /** Error thrown when a rendered message or caption violates Telegram Bot API length limits. */
 export class TelegramLimitError extends TeleframeError {
+    /** Cross-realm brand symbol unique to `TelegramLimitError`. */
+    static override readonly ERROR_BRAND: symbol = TELEGRAM_LIMIT_ERROR_SYMBOL;
+    /** Instance marker for cross-realm `instanceof TelegramLimitError`. */
+    readonly [TELEGRAM_LIMIT_ERROR_SYMBOL] = true;
     /** Whether the violation occurred on a `'message'` or `'caption'` */
     public readonly limitType: 'message' | 'caption';
     /** Measured UTF-16 code unit length */

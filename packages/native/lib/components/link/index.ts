@@ -3,5 +3,5 @@
  * @module @teleframe/view/native/components/link
  */
 
-export * from './link';
-export * from './types';
+export * from './link.ts';
+export * from './types.ts';

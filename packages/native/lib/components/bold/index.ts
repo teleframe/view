@@ -3,5 +3,5 @@
  * @module @teleframe/view/native/components/bold
  */
 
-export * from './bold';
-export * from './types';
+export * from './bold.ts';
+export * from './types.ts';

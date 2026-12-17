@@ -3,8 +3,8 @@
  * @module @teleframe/view/native/components/mono/mono
  */
 
-import type { CodeChildren, TelegramNativeElement } from '../../tags/base';
-import type { NativeMonoProps } from './types';
+import type { CodeChildren, TelegramNativeElement } from '../../tags/base.ts';
+import type { NativeMonoProps } from './types.ts';
 
 /**
  * Idiomatic inline monospace alias for `<code>`.

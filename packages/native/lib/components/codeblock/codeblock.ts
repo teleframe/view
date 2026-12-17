@@ -3,8 +3,8 @@
  * @module @teleframe/view/native/components/codeblock/codeblock
  */
 
-import type { TelegramNativeElement } from '../../tags/base';
-import type { NativeCodeblockProps } from './types';
+import type { TelegramNativeElement } from '../../tags/base.ts';
+import type { NativeCodeblockProps } from './types.ts';
 
 /**
  * Multi-line code block component with syntax highlighting.

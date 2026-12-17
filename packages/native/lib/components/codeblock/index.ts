@@ -3,5 +3,5 @@
  * @module @teleframe/view/native/components/codeblock
  */
 
-export * from './codeblock';
-export * from './types';
+export * from './codeblock.ts';
+export * from './types.ts';

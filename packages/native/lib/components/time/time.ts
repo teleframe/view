@@ -3,10 +3,10 @@
  * @module @teleframe/view/native/components/time/time
  */
 
-import type { TelegramNativeElement } from '../../tags/base';
-import type { TimeFormat } from '../../tags/time';
-import { normalizeTimeFormat, normalizeTimestamp } from '../../tags/time';
-import type { NativeTimeProps } from './types';
+import type { TelegramNativeElement } from '../../tags/base.ts';
+import type { TimeFormat } from '../../tags/time.ts';
+import { normalizeTimeFormat, normalizeTimestamp } from '../../tags/time.ts';
+import type { NativeTimeProps } from './types.ts';
 
 /**
  * Formatted Date & Time component for Telegram Bot API 9.0 `<tg-time>`.
