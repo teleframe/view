@@ -3,7 +3,7 @@
  * @module @teleframe/view/rich/types/buttons
  */
 
-import type { RichText } from './text';
+import type { RichText } from './text.ts';
 
 /**
  * Visual color/emphasis style for a Rich Message button.

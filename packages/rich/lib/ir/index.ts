@@ -4,7 +4,7 @@
  */
 
 import { resolveTree } from '@core';
-import type { RichRenderOptions } from '../types';
+import type { RichRenderOptions } from '../types/index.ts';
 import {
     assertBlockLimit,
     assertMediaLimit,
@@ -12,34 +12,40 @@ import {
     countBlockStats,
     countTotalMedia,
     validateRichTree,
-} from '../validation';
-import { createBlockCompiler } from './blocks';
-import { createInlineCompiler } from './inline';
-import { createMediaRegistry } from './media';
-import type { RichIR } from './shared';
+} from '../validation/index.ts';
+import { createBlockCompiler } from './blocks.ts';
+import { createInlineCompiler } from './inline.ts';
+import { createMediaRegistry } from './media.ts';
+import type { RichIR } from './shared.ts';
 
-export type { RichIR } from './shared';
+export type { RichIR } from './shared.ts';
 
 /**
- * Resolves, validates, and compiles a Rich JSX or functional tree into an intermediate
- * representation (`RichIR`) containing both structured blocks and sanitized HTML fragments.
+ * Resolves, validates, and compiles a Rich JSX or functional tree into a single-pass intermediate
+ * representation (`RichIR`) containing structured blocks and (unless `emitMode === 'blocks'`)
+ * sanitized HTML fragments.
  *
  * @param node - JSX element, array, primitive, or functional tree
- * @param options - Optional render flags (`draft`, `isRtl`, `skipEntityDetection`)
+ * @param options - Optional render flags (`draft`, `stripThinking`, `isRtl`, `skipEntityDetection`, `emitMode`)
  * @returns Compiled intermediate representation
  */
 export const buildRichIR = (node: unknown, options?: RichRenderOptions): RichIR => {
     const draft = options?.draft === true;
+    const stripThinking = options?.stripThinking === true && !draft;
+    const emitHtml = options?.emitMode !== 'blocks';
     const resolved = resolveTree(node, { propKeys: ['summary', 'caption'] });
-    validateRichTree(resolved, { draft });
+    validateRichTree(resolved, { draft, stripThinking });
 
     const registry = createMediaRegistry();
-    let hasRawHtml = false;
+    let rawHtmlCount = 0;
     const state = {
-        hasRawHtml: () => hasRawHtml,
+        hasRawHtml: () => rawHtmlCount > 0,
+        getRawHtmlCount: () => rawHtmlCount,
         markRawHtml: () => {
-            hasRawHtml = true;
+            rawHtmlCount += 1;
         },
+        emitHtml,
+        stripThinking,
     };
 
     const { toRichText } = createInlineCompiler(state);
@@ -55,7 +61,7 @@ export const buildRichIR = (node: unknown, options?: RichRenderOptions): RichIR 
         blocks: compiled.blocks,
         htmlFragments: compiled.htmlFragments,
         media: registry.media,
-        hasRawHtml,
+        hasRawHtml: rawHtmlCount > 0,
         draft,
         isRtl: options?.isRtl,
         skipEntityDetection: options?.skipEntityDetection,

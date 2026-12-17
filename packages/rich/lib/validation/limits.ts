@@ -3,7 +3,8 @@
  * @module @teleframe/view/rich/validation/limits
  */
 
-import { RichLimitError } from '../errors';
+import { utf8ByteLength } from '@core';
+import { RichLimitError } from '../errors.ts';
 import type {
     InputRichBlock,
     InputRichMessageMedia,
@@ -11,7 +12,7 @@ import type {
     RichMessageButton,
     RichText,
     RichTextNode,
-} from '../types';
+} from '../types/index.ts';
 
 /** Maximum UTF-8 byte length permitted across all Rich Message text fields (32 KiB). */
 export const MAX_RICH_UTF8_BYTES = 32_768;
@@ -24,10 +25,7 @@ export const MAX_RICH_MEDIA = 50;
 /** Maximum number of columns permitted in a Rich Message `<table>` (20). */
 export const MAX_TABLE_COLUMNS = 20;
 
-const textEncoder = new TextEncoder();
-
-/** Computes exact UTF-8 byte length of a string. */
-export const utf8ByteLength = (str: string): number => textEncoder.encode(str).length;
+export { utf8ByteLength };
 
 /** Throws `RichLimitError` when `actual` exceeds `MAX_RICH_UTF8_BYTES`. */
 export const assertUtf8ByteLimit = (actual: number, contextTag?: string): void => {

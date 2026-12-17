@@ -3,9 +3,9 @@
  * @module @teleframe/view/rich/render
  */
 
-import { RichValidationError } from './errors';
-import { buildRichIR } from './ir';
-import type { InputRichMessage, RichRenderOptions } from './types';
+import { RichValidationError } from './errors.ts';
+import { buildRichIR } from './ir/index.ts';
+import type { InputRichMessage, RichRenderOptions } from './types/index.ts';
 
 /**
  * Compiles a Rich JSX or functional tree into a Telegram Bot API `InputRichMessage` (`blocks[]`).
@@ -17,7 +17,7 @@ import type { InputRichMessage, RichRenderOptions } from './types';
  * @returns Telegram `InputRichMessage` payload
  */
 export const render = (node: unknown, options?: RichRenderOptions): InputRichMessage => {
-    const ir = buildRichIR(node, options);
+    const ir = buildRichIR(node, { ...options, emitMode: 'blocks' });
 
     if (ir.hasRawHtml) {
         throw new RichValidationError(
@@ -35,3 +35,12 @@ export const render = (node: unknown, options?: RichRenderOptions): InputRichMes
     }
     return result;
 };
+
+/**
+ * Compiles a Rich JSX or functional tree into a final `InputRichMessage`,
+ * stripping any `<Thinking>` draft blocks automatically.
+ */
+export const renderFinal = (
+    node: unknown,
+    options?: Omit<RichRenderOptions, 'draft' | 'stripThinking'>,
+): InputRichMessage => render(node, { ...options, draft: false, stripThinking: true });

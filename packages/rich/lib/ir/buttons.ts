@@ -6,13 +6,21 @@
 import {
     escapeAttr,
     escapeHtml,
+    isProhibitedUrlScheme,
     isValidUrl,
+    parseTelegramUserMentionId,
     type ResolvedNode,
     type TeleframeElement,
+    TelegramSecurityError,
 } from '@core';
-import { RichValidationError } from '../errors';
-import type { RichButtonStyle, RichButtonType, RichMessageButton, RichText } from '../types';
-import { utf8ByteLength } from '../validation/limits';
+import { RichValidationError } from '../errors.ts';
+import type {
+    RichButtonStyle,
+    RichButtonType,
+    RichMessageButton,
+    RichText,
+} from '../types/index.ts';
+import { utf8ByteLength } from '../validation/limits.ts';
 
 export type RichTextCompiler = (input: ResolvedNode) => {
     richText: RichText;
@@ -63,7 +71,14 @@ const isButtonTextEmpty = (text: RichText): boolean => {
 };
 
 const assertHttpsUrl = (raw: unknown, btnType: 'web_app' | 'login_url'): string => {
-    const url = typeof raw === 'string' ? raw.trim() : '';
+    const rawStr = typeof raw === 'string' ? raw : '';
+    const url = rawStr.trim();
+    if (rawStr && (isProhibitedUrlScheme(rawStr) || isProhibitedUrlScheme(url))) {
+        throw new TelegramSecurityError(
+            `Prohibited URL scheme in <Button type="${btnType}">: "${url}".`,
+            { scope: 'Telegram Rich', tagPath: 'tg-button', actual: url },
+        );
+    }
     if (!url || !isValidUrl(url)) {
         throw new RichValidationError(`<Button type="${btnType}"> requires a valid HTTPS URL.`, {
             tagPath: 'tg-button',
@@ -86,13 +101,37 @@ const assertHttpsUrl = (raw: unknown, btnType: 'web_app' | 'login_url'): string 
 };
 
 const assertButtonUrl = (raw: unknown): string => {
-    const url = typeof raw === 'string' ? raw.trim() : '';
-    if (!url || !isValidUrl(url)) {
+    const rawStr = typeof raw === 'string' ? raw : '';
+    const url = rawStr.trim();
+    if (rawStr && (isProhibitedUrlScheme(rawStr) || isProhibitedUrlScheme(url))) {
+        throw new TelegramSecurityError(`Prohibited URL scheme in <Button type="url">: "${url}".`, {
+            scope: 'Telegram Rich',
+            tagPath: 'tg-button',
+            actual: url,
+        });
+    }
+    if (!url) {
         throw new RichValidationError(
             '<Button type="url"> requires a valid HTTP(S) or tg:// URL.',
-            {
+            { tagPath: 'tg-button' },
+        );
+    }
+    try {
+        parseTelegramUserMentionId(url);
+    } catch (err) {
+        if (err instanceof TelegramSecurityError) {
+            throw new TelegramSecurityError(err.rawMessage, {
+                scope: 'Telegram Rich',
                 tagPath: 'tg-button',
-            },
+                actual: url,
+            });
+        }
+        throw err;
+    }
+    if (!isValidUrl(url)) {
+        throw new RichValidationError(
+            '<Button type="url"> requires a valid HTTP(S) or tg:// URL.',
+            { tagPath: 'tg-button' },
         );
     }
     if (!/^tg:\/\//i.test(url)) {
@@ -154,7 +193,19 @@ export const buildButton = (
         base.style = style as RichButtonStyle;
         attrs.push(`style="${escapeAttr(style)}"`);
     }
-    if (props.url !== undefined) attrs.push(`url="${escapeAttr(props.url)}"`);
+
+    let validatedUrl: string | undefined;
+    if (btnType === 'url') {
+        validatedUrl = assertButtonUrl(props.url);
+    } else if (btnType === 'web_app' || btnType === 'login_url') {
+        validatedUrl = assertHttpsUrl(props.url, btnType);
+    }
+
+    if (validatedUrl !== undefined) {
+        attrs.push(`url="${escapeAttr(validatedUrl)}"`);
+    } else if (props.url !== undefined) {
+        attrs.push(`url="${escapeAttr(String(props.url).trim())}"`);
+    }
     if (props.data !== undefined) attrs.push(`data="${escapeAttr(props.data)}"`);
     if (props.query !== undefined) attrs.push(`query="${escapeAttr(props.query)}"`);
     if (props.text !== undefined) attrs.push(`text="${escapeAttr(props.text)}"`);
@@ -180,16 +231,16 @@ export const buildButton = (
     let button: RichMessageButton;
     switch (btnType) {
         case 'url':
-            button = { ...base, url: assertButtonUrl(props.url) };
+            button = { ...base, url: validatedUrl! };
             break;
         case 'web_app':
-            button = { ...base, web_app: { url: assertHttpsUrl(props.url, 'web_app') } };
+            button = { ...base, web_app: { url: validatedUrl! } };
             break;
         case 'login_url':
             button = {
                 ...base,
                 login_url: {
-                    url: assertHttpsUrl(props.url, 'login_url'),
+                    url: validatedUrl!,
                     ...(forwardText !== undefined ? { forward_text: String(forwardText) } : {}),
                     ...(reqWrite === true ? { request_write_access: true } : {}),
                 },

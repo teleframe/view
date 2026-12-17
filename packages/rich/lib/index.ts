@@ -6,6 +6,7 @@
 export {
     TeleframeError,
     TelegramSecurityError,
+    TelegramValidationError,
     type BaseMessageEntity,
     type CommonMessageEntity,
     type CustomEmojiMessageEntity,
@@ -16,21 +17,23 @@ export {
     type TeleframeErrorDetails,
     type TeleframeErrorScope,
     type TeleframeElement,
+    type TeleframeEngineKind,
     type TelegramUser,
     type TextLinkMessageEntity,
     type TextMentionMessageEntity,
 } from '@core';
-export * from './components';
-export * from './errors';
-export { buildRichIR, type RichIR } from './ir';
-export { Fragment, jsx, jsxDEV, jsxs } from './jsx-runtime';
-export * from './render';
-export * from './render-html';
-export type * from './types';
+export * from './components/index.ts';
+export * from './errors.ts';
+export { buildRichIR, type RichIR } from './ir/index.ts';
+export { Fragment, jsx, jsxDEV, jsxs } from './jsx-runtime.ts';
+export * from './render.ts';
+export * from './render-html.ts';
+export type * from './types/index.ts';
 export {
     MAX_RICH_BLOCKS,
     MAX_RICH_MEDIA,
     MAX_RICH_NESTING_DEPTH,
     MAX_RICH_UTF8_BYTES,
     MAX_TABLE_COLUMNS,
-} from './validation';
+} from './validation/index.ts';
+export { richHelpers as helpers } from './helpers/index.ts';

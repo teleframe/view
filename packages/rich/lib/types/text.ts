@@ -19,7 +19,7 @@ import type {
     RichTextReferenceLink,
     RichTextTonAddress,
     RichTextUrl,
-} from './text-entities';
+} from './text-entities.ts';
 
 /** Bold inline node (`<b>` / `<strong>`). */
 export interface RichTextBold {

@@ -4,8 +4,8 @@
  */
 
 import type { MessageEntityType } from '@core';
-import type { RichMessageButton } from './buttons';
-import type { RichText } from './text';
+import type { RichMessageButton } from './buttons.ts';
+import type { RichText } from './text.ts';
 
 /** Hyperlink inline node (`<a href="...">`). */
 export interface RichTextUrl {

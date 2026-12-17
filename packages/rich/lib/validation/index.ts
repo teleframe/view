@@ -3,7 +3,7 @@
  * @module @teleframe/view/rich/validation
  */
 
-export * from './limits';
-export * from './nesting';
-export * from './rules';
-export * from './table';
+export * from './limits.ts';
+export * from './nesting.ts';
+export * from './rules.ts';
+export * from './table.ts';

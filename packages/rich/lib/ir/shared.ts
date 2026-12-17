@@ -3,8 +3,8 @@
  * @module @teleframe/view/rich/ir/shared
  */
 
-import type { ResolvedNode, TeleframeElement } from '@core';
-import type { InputRichBlock, InputRichMessageMedia, RichMediaType } from '../types';
+import { TeleframeError, type ResolvedNode, type TeleframeElement } from '@core';
+import type { InputRichBlock, InputRichMessageMedia, RichMediaType } from '../types/index.ts';
 
 /**
  * Intermediate representation compiled from a Rich JSX or functional element tree.
@@ -38,8 +38,27 @@ export const MEDIA_TAG_TO_MEDIA_TYPE: Record<string, RichMediaType> = {
 export const isElement = (node: unknown): node is TeleframeElement =>
     typeof node === 'object' && node !== null && 'type' in (node as Record<string, unknown>);
 
-export const flattenNodes = (input: ResolvedNode): ResolvedNode[] => {
+const DEFAULT_FLATTEN_MAX_DEPTH = 64;
+
+export const flattenNodes = (
+    input: ResolvedNode,
+    depth: number = 0,
+    maxDepth: number = DEFAULT_FLATTEN_MAX_DEPTH,
+): ResolvedNode[] => {
+    if (depth > maxDepth) {
+        throw new TeleframeError(
+            `Maximum node flattening depth (${maxDepth}) exceeded. Check for deeply nested or circular arrays.`,
+            { scope: 'Telegram Rich', code: 'RECURSION', depth, actual: depth, limit: maxDepth },
+        );
+    }
     if (input === null || input === undefined || typeof input === 'boolean') return [];
-    if (Array.isArray(input)) return input.flatMap(flattenNodes);
+    if (Array.isArray(input)) {
+        const out: ResolvedNode[] = [];
+        for (let i = 0; i < input.length; i++) {
+            const flat = flattenNodes(input[i], depth + 1, maxDepth);
+            for (let j = 0; j < flat.length; j++) out.push(flat[j]!);
+        }
+        return out;
+    }
     return [input];
 };

@@ -4,11 +4,11 @@
  */
 
 import { type ResolvedNode, type TeleframeElement } from '@core';
-import { RichValidationError } from '../errors';
-import type { InputRichBlock, RichText } from '../types';
-import type { RichTextCompiler } from './buttons';
-import type { BlockCompiler } from './containers';
-import { flattenNodes, isElement } from './shared';
+import { RichValidationError } from '../errors.ts';
+import type { InputRichBlock, RichText } from '../types/index.ts';
+import type { RichTextCompiler } from './buttons.ts';
+import type { BlockCompiler } from './containers.ts';
+import { flattenNodes, isElement } from './shared.ts';
 
 export const buildQuoteBlock = (
     tag: 'blockquote' | 'aside',

@@ -3,9 +3,9 @@
  * @module @teleframe/view/rich/validation/table
  */
 
-import { RichLimitError, RichValidationError } from '../errors';
-import type { InputRichBlockTable } from '../types';
-import { MAX_TABLE_COLUMNS } from './limits';
+import { RichLimitError, RichValidationError } from '../errors.ts';
+import type { InputRichBlockTable } from '../types/index.ts';
+import { MAX_TABLE_COLUMNS } from './limits.ts';
 
 export const validateTableBlock = (table: InputRichBlockTable, blockIndex?: number): void => {
     const totalRows = table.cells.length;

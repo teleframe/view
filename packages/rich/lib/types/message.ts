@@ -3,8 +3,8 @@
  * @module @teleframe/view/rich/types/message
  */
 
-import type { InputRichBlock } from './blocks';
-import type { InputRichMessageMedia } from './media';
+import type { InputRichBlock } from './blocks.ts';
+import type { InputRichMessageMedia } from './media.ts';
 
 /**
  * Top-level payload accepted by Telegram Rich Message methods (`sendRichMessage`, etc.).
@@ -30,10 +30,14 @@ export interface InputRichMessage {
 export interface RichRenderOptions {
     /** Allow draft-only blocks such as `<Thinking>` */
     draft?: boolean;
+    /** Strip `<Thinking>` blocks when rendering a non-draft final message */
+    stripThinking?: boolean;
     /** Set `is_rtl: true` on the compiled `InputRichMessage` */
     isRtl?: boolean;
     /** Set `skip_entity_detection: true` on the compiled `InputRichMessage` */
     skipEntityDetection?: boolean;
+    /** Output mode optimization hint (`'blocks'` skips HTML serialization; `'html'` emits HTML; `'both'` emits both) */
+    emitMode?: 'blocks' | 'html' | 'both';
 }
 
 /**

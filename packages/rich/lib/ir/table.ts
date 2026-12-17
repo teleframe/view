@@ -4,11 +4,11 @@
  */
 
 import { escapeAttr, type ResolvedNode, type TeleframeElement } from '@core';
-import { RichValidationError } from '../errors';
-import type { InputRichBlock, RichBlockTableCell } from '../types';
-import { validateTableBlock } from '../validation';
-import type { RichTextCompiler } from './buttons';
-import { flattenNodes, isElement } from './shared';
+import { RichValidationError } from '../errors.ts';
+import type { InputRichBlock, RichBlockTableCell } from '../types/index.ts';
+import { validateTableBlock } from '../validation/index.ts';
+import type { RichTextCompiler } from './buttons.ts';
+import { flattenNodes, isElement } from './shared.ts';
 
 export const buildTableBlock = (
     props: Record<string, unknown>,

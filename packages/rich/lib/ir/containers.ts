@@ -4,16 +4,16 @@
  */
 
 import { escapeAttr, type ResolvedNode, type TeleframeElement } from '@core';
-import { RichValidationError } from '../errors';
+import { RichValidationError } from '../errors.ts';
 import type {
     InputRichBlock,
     InputRichBlockList,
     InputRichBlockListItem,
     RichBlockCaption,
     RichText,
-} from '../types';
-import type { RichTextCompiler } from './buttons';
-import { flattenNodes, isElement } from './shared';
+} from '../types/index.ts';
+import type { RichTextCompiler } from './buttons.ts';
+import { flattenNodes, isElement } from './shared.ts';
 
 /** Compiles a list of resolved child nodes into Rich blocks and HTML fragments. */
 export type BlockCompiler = (input: ResolvedNode) => {
