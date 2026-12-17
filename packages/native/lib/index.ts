@@ -3,12 +3,19 @@
  * @module @teleframe/view/native
  */
 
-export * from './components';
+export {
+    renderChunks,
+    renderHtmlChunks,
+    splitRenderedMessage,
+    type ChunkOptions,
+} from './chunking.ts';
+export * from './components/index.ts';
 export {
     TIME_FORMAT_ALIASES,
     type PrimitiveChildren,
     type TagComponent,
     type TeleframeElement,
+    type TeleframeEngineKind,
     type TeleframeErrorScope,
 } from '@core';
 export type {
@@ -23,19 +30,24 @@ export type {
     TelegramUser,
     TextLinkMessageEntity,
     TextMentionMessageEntity,
-} from './entities';
-export { Fragment, h, jsx, jsxDEV, jsxs } from './jsx-runtime';
-export * from './render';
+} from './entities/index.ts';
+export { Fragment, h, jsx, jsxDEV, jsxs } from './jsx-runtime.ts';
+export * from './render.ts';
 export {
     ALLOWED_URL_SCHEMES,
     escapeAttr,
     escapeHtml,
+    isProhibitedUrlScheme,
     isValidUrl,
+    parseTelegramUserMentionId,
     TelegramSecurityError,
+    TelegramValidationError,
+    validateCodeLanguage,
     type UrlValidationOptions,
-} from './sanitizer';
-export type * from './tags';
+} from './sanitizer/index.ts';
+export type * from './tags/index.ts';
 export {
+    RICH_ONLY_TAGS,
     TELEGRAM_LIMITS,
     TelegramLimitError,
     TelegramNestingError,
@@ -43,4 +55,5 @@ export {
     validateMessageLength,
     validateNesting,
     type LimitValidationOptions,
-} from './validation';
+} from './validation/index.ts';
+export { nativeHelpers as helpers } from './helpers/index.ts';
