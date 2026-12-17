@@ -10,9 +10,9 @@ import type {
     InputRichBlockMedia,
     InputRichBlockSlideshow,
     InputRichBlockTable,
-} from './blocks-media';
-import type { RichMessageButton } from './buttons';
-import type { RichText } from './text';
+} from './blocks-media.ts';
+import type { RichMessageButton } from './buttons.ts';
+import type { RichText } from './text.ts';
 
 /** Paragraph text block (`<p>`). */
 export interface InputRichBlockParagraph {

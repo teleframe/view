@@ -79,6 +79,12 @@ export const BLOCK_TAGS: Set<string> = new Set([
     ...MEDIA_TAGS,
 ]);
 
+/** Set of all recognized Rich Message tag names (inline + block). */
+export const KNOWN_RICH_TAGS: ReadonlySet<string> = new Set([
+    ...INLINE_FORMATTING_TAGS,
+    ...BLOCK_TAGS,
+]);
+
 /** Tags allowed directly inside `<blockquote>` (`InputRichBlockQuotation`). */
 export const QUOTE_ALLOWED_CHILDREN: Set<string> = new Set([
     'p',
@@ -187,10 +193,14 @@ export const isTagAllowedInParent = (parentTag: string | null, childTag: string)
             return true;
         case 'tg-collage':
         case 'tg-slideshow':
-            return COLLAGE_ALLOWED_MEDIA_TAGS.has(childTag) || childTag === 'figure';
+            return (
+                COLLAGE_ALLOWED_MEDIA_TAGS.has(childTag) ||
+                childTag === 'figure' ||
+                childTag === 'figcaption'
+            );
         default:
             if (INLINE_FORMATTING_TAGS.has(parentTag)) {
-                return INLINE_FORMATTING_TAGS.has(childTag) && childTag !== 'a';
+                return INLINE_FORMATTING_TAGS.has(childTag);
             }
             if (parentTag === 'p' || /^h[1-6]$/.test(parentTag)) {
                 return INLINE_FORMATTING_TAGS.has(childTag);

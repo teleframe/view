@@ -12,32 +12,35 @@ import {
     type ResolvedNode,
     type TeleframeElement,
 } from '@core';
-import type { RichMessageButton, RichText, RichTextNode } from '../types';
-import { buildButton } from './buttons';
+import type { RichMessageButton, RichText, RichTextNode } from '../types/index.ts';
+import { buildButton } from './buttons.ts';
 import {
     emitFormattingNode,
     emitLinkNode,
     extractPlainText,
     normalizeRichText,
-} from './inline-helpers';
-import { isElement } from './shared';
+} from './inline-helpers.ts';
+import { isElement } from './shared.ts';
 
 export interface InlineCompileState {
     markRawHtml: () => void;
+    emitHtml?: boolean;
 }
 
 export const createInlineCompiler = (state: InlineCompileState) => {
+    const emitHtml = state.emitHtml !== false;
+
     const buildNodes = (
         input: ResolvedNode,
         nodesOut: RichTextNode[],
         htmlOut: { html: string },
     ): void => {
         if (input === null || input === undefined || typeof input === 'boolean') return;
-        if (typeof input === 'string' || typeof input === 'number') {
+        if (typeof input === 'string' || typeof input === 'number' || typeof input === 'bigint') {
             const s = String(input);
             if (s.length > 0) {
                 nodesOut.push(s);
-                htmlOut.html += escapeHtml(s);
+                if (emitHtml) htmlOut.html += escapeHtml(s);
             }
             return;
         }
@@ -50,7 +53,7 @@ export const createInlineCompiler = (state: InlineCompileState) => {
         if (input.type === RAW_HTML_TYPE) {
             state.markRawHtml();
             const raw = String(input.props?.html ?? '');
-            htmlOut.html += raw;
+            if (emitHtml) htmlOut.html += raw;
             const stripped = raw.replace(/<[^>]*>/g, '');
             if (stripped.length > 0) nodesOut.push(stripped);
             return;
@@ -72,7 +75,7 @@ export const createInlineCompiler = (state: InlineCompileState) => {
             const count = normalizeInteger(props.count ?? props.lines, 1, 1, 100);
             const nl = '\n'.repeat(count);
             nodesOut.push(nl);
-            htmlOut.html += props.as === 'br' ? '<br>'.repeat(count) : nl;
+            if (emitHtml) htmlOut.html += props.as === 'br' ? '<br>'.repeat(count) : nl;
             return;
         }
 
@@ -82,7 +85,7 @@ export const createInlineCompiler = (state: InlineCompileState) => {
                 toRichText,
             );
             nodesOut.push({ type: 'button', button: built.button });
-            htmlOut.html += built.html;
+            if (emitHtml) htmlOut.html += built.html;
             return;
         }
 
@@ -95,32 +98,38 @@ export const createInlineCompiler = (state: InlineCompileState) => {
             const isSpoiler = props.class === 'tg-spoiler' || props.className === 'tg-spoiler';
             if (isSpoiler) {
                 if (innerRt !== '') nodesOut.push({ type: 'spoiler', text: innerRt });
-                htmlOut.html += `<span class="tg-spoiler">${innerHtml.html}</span>`;
+                if (emitHtml) htmlOut.html += `<span class="tg-spoiler">${innerHtml.html}</span>`;
             } else {
                 nodesOut.push(...innerNodes);
-                htmlOut.html += innerHtml.html;
+                if (emitHtml) htmlOut.html += innerHtml.html;
             }
             return;
         }
 
         if (tag === 'a') {
-            const href = (props.href ?? props.url) as string | undefined;
-            if (href !== undefined) {
-                if (innerRt !== '') emitLinkNode(href, innerRt, nodesOut);
-                htmlOut.html += `<a href="${escapeAttr(href)}">${innerHtml.html}</a>`;
+            const rawHref = props.href ?? props.url;
+            if (rawHref !== undefined) {
+                const href = String(rawHref).trim();
+                const plainText = extractPlainText(innerNodes);
+                if (innerRt !== '') emitLinkNode(href, innerRt, plainText, nodesOut);
+                if (emitHtml) htmlOut.html += `<a href="${escapeAttr(href)}">${innerHtml.html}</a>`;
             }
             return;
         }
 
         if (tag === 'tg-emoji') {
-            const emojiId = String(props['emoji-id'] ?? '');
+            const rawEmojiId = props['emoji-id'] ?? props.emojiId ?? props.id;
+            const emojiId =
+                rawEmojiId !== undefined && rawEmojiId !== null ? String(rawEmojiId).trim() : '';
             const altText = extractPlainText(innerNodes) || '👍';
             nodesOut.push({
                 type: 'custom_emoji',
                 custom_emoji_id: emojiId,
                 alternative_text: altText,
             });
-            htmlOut.html += `<tg-emoji emoji-id="${escapeAttr(emojiId)}">${innerHtml.html}</tg-emoji>`;
+            if (emitHtml) {
+                htmlOut.html += `<tg-emoji emoji-id="${escapeAttr(emojiId)}">${innerHtml.html}</tg-emoji>`;
+            }
             return;
         }
 
@@ -135,15 +144,19 @@ export const createInlineCompiler = (state: InlineCompileState) => {
                     date_time_format: format,
                 });
             }
-            const fmtAttr = format ? ` format="${escapeAttr(format)}"` : '';
-            htmlOut.html += `<tg-time unix="${unix}"${fmtAttr}>${innerHtml.html}</tg-time>`;
+            if (emitHtml) {
+                const fmtAttr = format ? ` format="${escapeAttr(format)}"` : '';
+                htmlOut.html += `<tg-time unix="${unix}"${fmtAttr}>${innerHtml.html}</tg-time>`;
+            }
             return;
         }
 
         if (tag === 'tg-reference') {
             const name = String(props.name ?? '');
             if (innerRt !== '') nodesOut.push({ type: 'reference', text: innerRt, name });
-            htmlOut.html += `<tg-reference name="${escapeAttr(name)}">${innerHtml.html}</tg-reference>`;
+            if (emitHtml) {
+                htmlOut.html += `<tg-reference name="${escapeAttr(name)}">${innerHtml.html}</tg-reference>`;
+            }
             return;
         }
 
@@ -151,11 +164,11 @@ export const createInlineCompiler = (state: InlineCompileState) => {
             const expr = extractPlainText(innerNodes);
             if (expr.length > 0)
                 nodesOut.push({ type: 'mathematical_expression', expression: expr });
-            htmlOut.html += `<tg-math>${innerHtml.html}</tg-math>`;
+            if (emitHtml) htmlOut.html += `<tg-math>${innerHtml.html}</tg-math>`;
             return;
         }
 
-        htmlOut.html += `<${tag}>${innerHtml.html}</${tag}>`;
+        if (emitHtml) htmlOut.html += `<${tag}>${innerHtml.html}</${tag}>`;
         if (innerRt !== '') emitFormattingNode(tag, innerRt, innerNodes, nodesOut);
     };
 

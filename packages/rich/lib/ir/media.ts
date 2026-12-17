@@ -3,15 +3,20 @@
  * @module @teleframe/view/rich/ir/media
  */
 
-import { escapeAttr, type TeleframeElement } from '@core';
-import { RichValidationError } from '../errors';
+import {
+    escapeAttr,
+    isProhibitedUrlScheme,
+    type TeleframeElement,
+    TelegramSecurityError,
+} from '@core';
+import { RichValidationError } from '../errors.ts';
 import type {
     InputRichBlockMedia,
     InputRichMessageMedia,
     RichBlockCaption,
     RichMediaType,
-} from '../types';
-import { MEDIA_TAG_TO_MEDIA_TYPE } from './shared';
+} from '../types/index.ts';
+import { MEDIA_TAG_TO_MEDIA_TYPE } from './shared.ts';
 
 export interface MediaRegistry {
     media: InputRichMessageMedia[];
@@ -50,11 +55,18 @@ export const createMediaRegistry = (): MediaRegistry => {
         }
 
         if (url !== undefined) {
-            const trimmed = String(url).trim();
+            const rawStr = String(url);
+            const trimmed = rawStr.trim();
             if (/^attach:\/\//i.test(trimmed)) {
                 throw new RichValidationError(
                     `<${tag}> scheme "attach://" is not supported yet; use http/https "url" or "fileId".`,
                     { tagPath: tag },
+                );
+            }
+            if (isProhibitedUrlScheme(rawStr) || isProhibitedUrlScheme(trimmed)) {
+                throw new TelegramSecurityError(
+                    `Prohibited URL scheme in <${tag}>: "${trimmed}".`,
+                    { scope: 'Telegram Rich', tagPath: tag, actual: trimmed },
                 );
             }
             let parsed: URL;

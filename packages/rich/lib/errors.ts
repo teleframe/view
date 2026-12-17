@@ -5,6 +5,9 @@
 
 import { TeleframeError, type TeleframeErrorDetails } from '@core';
 
+const RICH_LIMIT_ERROR_SYMBOL = Symbol.for('teleframe.error.rich.limit');
+const RICH_VALIDATION_ERROR_SYMBOL = Symbol.for('teleframe.error.rich.validation');
+
 /** Category of size, count, or depth limit exceeded in a Rich Message. */
 export type RichLimitType = 'utf8_bytes' | 'blocks' | 'nesting' | 'media' | 'table_columns';
 
@@ -16,6 +19,10 @@ export interface RichErrorContext extends Omit<TeleframeErrorDetails, 'scope' | 
  * (UTF-8 bytes, block count, nesting depth, media attachments, or table columns).
  */
 export class RichLimitError extends TeleframeError {
+    /** Cross-realm brand symbol unique to `RichLimitError`. */
+    static override readonly ERROR_BRAND: symbol = RICH_LIMIT_ERROR_SYMBOL;
+    /** Instance marker for cross-realm `instanceof RichLimitError`. */
+    readonly [RICH_LIMIT_ERROR_SYMBOL] = true;
     /** Specific limit category that was exceeded. */
     readonly limitType: RichLimitType;
     /** Measured value that exceeded the limit. */
@@ -49,6 +56,11 @@ export class RichLimitError extends TeleframeError {
  * Error thrown when a Rich Message JSX tree violates structural, nesting, media, or URL rules.
  */
 export class RichValidationError extends TeleframeError {
+    /** Cross-realm brand symbol unique to `RichValidationError`. */
+    static override readonly ERROR_BRAND: symbol = RICH_VALIDATION_ERROR_SYMBOL;
+    /** Instance marker for cross-realm `instanceof RichValidationError`. */
+    readonly [RICH_VALIDATION_ERROR_SYMBOL] = true;
+
     /** Creates a `RichValidationError` with `code: 'VALIDATION'`. */
     constructor(message: string, context?: RichErrorContext) {
         super(message, {

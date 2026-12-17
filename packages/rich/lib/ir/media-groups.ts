@@ -4,12 +4,13 @@
  */
 
 import type { ResolvedNode, TeleframeElement } from '@core';
-import { RichValidationError } from '../errors';
-import type { InputRichBlock, RichBlockCaption } from '../types';
-import type { RichTextCompiler } from './buttons';
-import { parseCaptionElement } from './containers';
-import { buildMediaElement, type MediaRegistry } from './media';
-import { flattenNodes, isElement, MEDIA_TAG_TO_MEDIA_TYPE } from './shared';
+import { RichValidationError } from '../errors.ts';
+import type { InputRichBlock, RichBlockCaption } from '../types/index.ts';
+import { COLLAGE_ALLOWED_MEDIA_TAGS } from '../validation/rules.ts';
+import type { RichTextCompiler } from './buttons.ts';
+import { parseCaptionElement } from './containers.ts';
+import { buildMediaElement, type MediaRegistry } from './media.ts';
+import { flattenNodes, isElement, MEDIA_TAG_TO_MEDIA_TYPE } from './shared.ts';
 
 export const buildMapBlock = (
     mapProps: Record<string, unknown>,
@@ -76,9 +77,31 @@ export const buildFigureBlock = (
         if (typeof fc === 'string' && !fc.trim()) continue;
         if (isElement(fc) && typeof fc.type === 'string') {
             const ft = fc.type.toLowerCase();
-            if (ft in MEDIA_TAG_TO_MEDIA_TYPE) mediaEl = fc;
-            else if (ft === 'tg-map') mapEl = fc;
-            else if (ft === 'figcaption') captionEl = fc;
+            if (ft in MEDIA_TAG_TO_MEDIA_TYPE) {
+                if (mediaEl || mapEl) {
+                    throw new RichValidationError(
+                        '<figure> may contain at most one media or map element.',
+                        { tagPath: 'figure' },
+                    );
+                }
+                mediaEl = fc;
+            } else if (ft === 'tg-map') {
+                if (mediaEl || mapEl) {
+                    throw new RichValidationError(
+                        '<figure> may contain at most one media or map element.',
+                        { tagPath: 'figure' },
+                    );
+                }
+                mapEl = fc;
+            } else if (ft === 'figcaption') {
+                if (captionEl) {
+                    throw new RichValidationError(
+                        '<figure> may contain at most one <figcaption>.',
+                        { tagPath: 'figure' },
+                    );
+                }
+                captionEl = fc;
+            }
         }
     }
     if (!mediaEl && !mapEl) {
@@ -108,6 +131,11 @@ export const buildMediaGroupBlock = (
         if (!isElement(gc) || typeof gc.type !== 'string') continue;
         const gt = gc.type.toLowerCase();
         if (gt === 'figcaption') {
+            if (groupCaption) {
+                throw new RichValidationError(`<${tag}> may contain at most one <figcaption>.`, {
+                    tagPath: tag,
+                });
+            }
             const cap = parseCaptionElement(gc, toRichText);
             groupCaption = cap.caption;
             itemHtmls.push(`<figcaption>${cap.html}</figcaption>`);
@@ -116,9 +144,32 @@ export const buildMediaGroupBlock = (
             let mEl: TeleframeElement | undefined;
             let cEl: TeleframeElement | undefined;
             for (const fk of figKids) {
+                if (typeof fk === 'string' && !fk.trim()) continue;
                 if (isElement(fk) && typeof fk.type === 'string') {
-                    if (fk.type.toLowerCase() in MEDIA_TAG_TO_MEDIA_TYPE) mEl = fk;
-                    else if (fk.type.toLowerCase() === 'figcaption') cEl = fk;
+                    const fkt = fk.type.toLowerCase();
+                    if (fkt in MEDIA_TAG_TO_MEDIA_TYPE) {
+                        if (!COLLAGE_ALLOWED_MEDIA_TAGS.has(fkt)) {
+                            throw new RichValidationError(
+                                `<${fkt}> is not allowed inside <${tag}>.`,
+                                { tagPath: `${tag} > figure > ${fkt}` },
+                            );
+                        }
+                        if (mEl) {
+                            throw new RichValidationError(
+                                '<figure> may contain at most one media element.',
+                                { tagPath: `${tag} > figure` },
+                            );
+                        }
+                        mEl = fk;
+                    } else if (fkt === 'figcaption') {
+                        if (cEl) {
+                            throw new RichValidationError(
+                                '<figure> may contain at most one <figcaption>.',
+                                { tagPath: `${tag} > figure` },
+                            );
+                        }
+                        cEl = fk;
+                    }
                 }
             }
             if (mEl) {
@@ -128,10 +179,20 @@ export const buildMediaGroupBlock = (
                 itemHtmls.push(built.html);
             }
         } else if (gt in MEDIA_TAG_TO_MEDIA_TYPE) {
+            if (!COLLAGE_ALLOWED_MEDIA_TAGS.has(gt)) {
+                throw new RichValidationError(`<${gt}> is not allowed inside <${tag}>.`, {
+                    tagPath: `${tag} > ${gt}`,
+                });
+            }
             const built = buildMediaElement(registry, gc);
             mediaBlocks.push(built.block);
             itemHtmls.push(built.html);
         }
+    }
+    if (mediaBlocks.length === 0) {
+        throw new RichValidationError(`<${tag}> must contain at least one media item.`, {
+            tagPath: tag,
+        });
     }
     return {
         block: {

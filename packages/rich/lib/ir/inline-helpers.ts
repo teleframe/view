@@ -3,7 +3,8 @@
  * @module @teleframe/view/rich/ir/inline-helpers
  */
 
-import type { RichText, RichTextNode } from '../types';
+import { parseTelegramUserMentionId } from '@core';
+import type { RichText, RichTextNode } from '../types/index.ts';
 
 export const extractPlainText = (nodes: RichTextNode[]): string => {
     let out = '';
@@ -41,18 +42,35 @@ export const normalizeRichText = (nodes: RichTextNode[]): RichText => {
     return compacted;
 };
 
-export const emitLinkNode = (href: string, text: RichText, nodesOut: RichTextNode[]): void => {
+export const emitLinkNode = (
+    href: string,
+    text: RichText,
+    plainText: string,
+    nodesOut: RichTextNode[],
+): void => {
     if (href.startsWith('#')) {
         nodesOut.push({ type: 'anchor_link', text, anchor_name: href.slice(1) });
-    } else if (href.startsWith('mailto:')) {
-        nodesOut.push({ type: 'email_address', text });
-    } else if (href.startsWith('tel:')) {
-        nodesOut.push({ type: 'phone_number', text });
-    } else if (href.startsWith('tg://user?id=')) {
-        const userId = Number(href.slice('tg://user?id='.length));
-        nodesOut.push({ type: 'text_mention', text, user: { id: userId } });
+    } else if (/^mailto:/i.test(href)) {
+        const target = href.slice(7).trim().toLowerCase();
+        if (plainText.trim().toLowerCase() === target) {
+            nodesOut.push({ type: 'email_address', text });
+        } else {
+            nodesOut.push({ type: 'url', text, url: href });
+        }
+    } else if (/^tel:/i.test(href)) {
+        const target = href.slice(4).trim();
+        if (plainText.trim() === target) {
+            nodesOut.push({ type: 'phone_number', text });
+        } else {
+            nodesOut.push({ type: 'url', text, url: href });
+        }
     } else {
-        nodesOut.push({ type: 'url', text, url: href });
+        const userId = parseTelegramUserMentionId(href);
+        if (userId !== null) {
+            nodesOut.push({ type: 'text_mention', text, user: { id: userId } });
+        } else {
+            nodesOut.push({ type: 'url', text, url: href });
+        }
     }
 };
 

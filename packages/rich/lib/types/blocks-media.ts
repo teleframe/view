@@ -10,9 +10,9 @@ import type {
     InputRichMediaPhoto,
     InputRichMediaVideo,
     InputRichMediaVoiceNote,
-} from './media';
-import type { RichText } from './text';
-import type { InputRichBlock } from './blocks';
+} from './media.ts';
+import type { RichText } from './text.ts';
+import type { InputRichBlock } from './blocks.ts';
 
 /** Caption and optional `<Cite>` attribution attached to a media, map, or gallery block. */
 export interface RichBlockCaption {
