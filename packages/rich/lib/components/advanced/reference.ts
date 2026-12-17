@@ -3,23 +3,23 @@
  * @module @teleframe/view/rich/components/advanced/reference
  */
 
-import type { TeleframeElement } from '@core';
-import type { RichChildren, RichReferenceTagProps } from '../../jsx-types';
+import type { RichChildren, RichReferenceTagProps } from '../../jsx-types.ts';
+import type { RichElement } from '../shared.ts';
 
 /**
  * Inline reference linking to an `<Anchor>` or footnote by `name` (`<tg-reference>`).
  *
  * @param propsOrName - Reference props `{ name, children }` or target anchor name string
  * @param children - Optional label text when called with a string name
- * @returns Teleframe element representing `<tg-reference>`
+ * @returns Rich element representing `<tg-reference>`
  */
-export function Reference(props: RichReferenceTagProps): TeleframeElement;
+export function Reference(props: RichReferenceTagProps): RichElement;
 /** Functional overload rendering `<tg-reference>` from an anchor name and optional label. */
-export function Reference(name: string, children?: RichChildren): TeleframeElement;
+export function Reference(name: string, children?: RichChildren): RichElement;
 export function Reference(
     propsOrName: RichReferenceTagProps | string,
     children?: RichChildren,
-): TeleframeElement {
+): RichElement {
     if (typeof propsOrName === 'string') {
         return {
             type: 'tg-reference',

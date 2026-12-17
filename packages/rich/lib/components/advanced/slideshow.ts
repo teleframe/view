@@ -3,7 +3,7 @@
  * @module @teleframe/view/rich/components/advanced/slideshow
  */
 
-import { createRichTag, type RichTagComponent } from '../shared';
+import { createRichTag, type RichTagComponent } from '../shared.ts';
 
 /**
  * Swipeable slideshow of media elements (`<Img>`, `<Video>`, `<Animation>`, or `<Figure>`).

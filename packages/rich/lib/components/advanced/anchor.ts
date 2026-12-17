@@ -3,7 +3,7 @@
  * @module @teleframe/view/rich/components/advanced/anchor
  */
 
-import type { TeleframeElement } from '@core';
+import type { RichElement } from '../shared.ts';
 
 /** Properties for `<Anchor>` named target block component. */
 export interface AnchorProps {
@@ -17,9 +17,9 @@ export interface AnchorProps {
  * Named anchor target (`<a name="...">`), compiled to `InputRichBlockAnchor`.
  *
  * @param props - Anchor props `{ name }` or anchor name string
- * @returns Teleframe element representing `<a name="...">`
+ * @returns Rich element representing `<a name="...">`
  */
-export function Anchor(props: AnchorProps | string): TeleframeElement {
+export function Anchor(props: AnchorProps | string): RichElement {
     if (typeof props === 'string') {
         return { type: 'a', props: { name: props } };
     }

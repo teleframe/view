@@ -3,7 +3,7 @@
  * @module @teleframe/view/native/tags/formatting
  */
 
-import type { BaseNativeTagProps } from './base';
+import type { BaseNativeTagProps } from './base.ts';
 
 /** Props for intrinsic `<b>` bold tag. */
 export interface NativeBTagProps extends BaseNativeTagProps {}

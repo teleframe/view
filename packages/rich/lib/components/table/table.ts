@@ -3,9 +3,8 @@
  * @module @teleframe/view/rich/components/table/table
  */
 
-import type { TeleframeElement } from '@core';
-import type { RichChildren, RichTableTagProps } from '../../jsx-types';
-import { isPropsObject } from '../shared';
+import type { RichChildren, RichTableTagProps } from '../../jsx-types.ts';
+import { isPropsObject, type RichElement } from '../shared.ts';
 
 /**
  * Table block component (`<table>`).
@@ -27,12 +26,12 @@ import { isPropsObject } from '../shared';
  * ```
  *
  * @param props - Table styling flags (`bordered`, `striped`, `compact`), optional `caption`, and rows
- * @returns Teleframe element representing `<table>`
+ * @returns Rich element representing `<table>`
  */
-export function Table(props: RichTableTagProps): TeleframeElement;
+export function Table(props: RichTableTagProps): RichElement;
 /** Functional overload rendering `<table>` from row children directly. */
-export function Table(children: RichChildren): TeleframeElement;
-export function Table(propsOrChildren: RichTableTagProps | RichChildren): TeleframeElement {
+export function Table(children: RichChildren): RichElement;
+export function Table(propsOrChildren: RichTableTagProps | RichChildren): RichElement {
     if (
         isPropsObject<RichTableTagProps>(propsOrChildren, [
             'children',

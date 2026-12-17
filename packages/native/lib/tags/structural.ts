@@ -3,9 +3,9 @@
  * @module @teleframe/view/native/tags/structural
  */
 
-import type { CodeChildren, EmojiChildren, NativeChildren, TimeChildren } from './base';
-import type { Language } from './languages';
-import type { TimeFormat } from './time';
+import type { CodeChildren, EmojiChildren, NativeChildren, TimeChildren } from './base.ts';
+import type { Language } from './languages.ts';
+import type { TimeFormat } from './time.ts';
 
 /** Props for intrinsic `<a href="...">` hyperlink tag. */
 export interface NativeDefaultLinkTagProps {
@@ -17,6 +17,27 @@ export interface NativeDefaultLinkTagProps {
     key?: string | number | null;
 }
 
+/** Props for intrinsic `<link>` hyperlink or user mention tag. */
+export type NativeLinkTagProps =
+    | {
+          /** Target URL (`http:`, `https:`, `tg:`, `mailto:`, `tel:`) */
+          href: string;
+          userId?: never;
+          /** Link label content */
+          children?: NativeChildren;
+          /** Optional element key */
+          key?: string | number | null;
+      }
+    | {
+          /** Telegram numeric user ID for mention link */
+          userId: number | string | bigint;
+          href?: never;
+          /** Mention label content */
+          children?: NativeChildren;
+          /** Optional element key */
+          key?: string | number | null;
+      };
+
 /** Props for intrinsic `<user id="...">` inline mention tag. */
 export interface NativeUserLinkTagProps {
     /** Telegram numeric user ID */
@@ -27,23 +48,36 @@ export interface NativeUserLinkTagProps {
     key?: string | number | null;
 }
 
-/** Props for intrinsic `<emoji>` custom emoji tag. */
-export interface NativeEmojiTagProps {
-    /** Unique Telegram custom emoji identifier */
-    'emoji-id': string | number | bigint;
-    /** Fallback Unicode emoji character */
-    children?: EmojiChildren;
-    /** Optional element key */
-    key?: string | number | null;
-}
+/** Props for intrinsic `<emoji>` and `<tg-emoji>` custom emoji tags. */
+export type NativeEmojiTagProps =
+    | {
+          /** Unique Telegram custom emoji identifier */
+          'emoji-id': string | number | bigint;
+          id?: never;
+          /** Fallback Unicode emoji character */
+          children?: EmojiChildren;
+          /** Optional element key */
+          key?: string | number | null;
+      }
+    | {
+          /** Shorthand alias for `emoji-id` */
+          id: string | number | bigint;
+          'emoji-id'?: never;
+          /** Fallback Unicode emoji character */
+          children?: EmojiChildren;
+          /** Optional element key */
+          key?: string | number | null;
+      };
 
 /** Props for intrinsic `<tg-emoji>` custom emoji tag. */
 export type NativeTgEmojiTagProps = NativeEmojiTagProps;
 
-/** Props for intrinsic `<tg-time>` formatted date/time tag. */
+/** Props for intrinsic `<tg-time>` and `<time>` formatted date/time tags. */
 export interface NativeTgTimeTagProps {
     /** Unix timestamp in seconds or milliseconds */
-    unix: string | number | bigint;
+    unix?: string | number | bigint;
+    /** Date object, ISO string, or Unix timestamp shorthand */
+    date?: Date | string | number;
     /** Telegram date/time format string or alias */
     format?: TimeFormat;
     /** Fallback plain text displayed on older clients */
@@ -94,7 +128,7 @@ export interface NativePreTagProps {
     key?: string | number | null;
 }
 
-/** Props for intrinsic `<blockquote>` quotation tag. */
+/** Props for intrinsic `<blockquote>` and `<quote>` quotation tags. */
 export interface NativeBlockquoteTagProps {
     /** Whether the quotation is collapsible in Telegram */
     expandable?: boolean;
@@ -104,7 +138,7 @@ export interface NativeBlockquoteTagProps {
     key?: string | number | null;
 }
 
-/** Props for intrinsic `<br>` line break tag. */
+/** Props for intrinsic `<br>`, `<break>`, and `<newline>` line break tags. */
 export interface NativeBrTagProps {
     /** Number of consecutive line breaks (default: 1) */
     count?: number;

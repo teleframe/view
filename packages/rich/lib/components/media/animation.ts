@@ -3,16 +3,16 @@
  * @module @teleframe/view/rich/components/media/animation
  */
 
-import type { TeleframeElement } from '@core';
-import type { RichMediaTagProps } from '../../jsx-types';
+import type { RichMediaTagProps } from '../../jsx-types.ts';
+import type { RichElement } from '../shared.ts';
 
 /**
  * Animation/GIF attachment (`<tg-animation>`). Accepts either `url` (http/https) or Telegram `fileId`, plus optional `spoiler`.
  *
  * @param props - Media source (`url` or `fileId`) and display options
- * @returns Teleframe element representing `<tg-animation>`
+ * @returns Rich element representing `<tg-animation>`
  */
-export function Animation(props: RichMediaTagProps): TeleframeElement {
+export function Animation(props: RichMediaTagProps): RichElement {
     const { key, ...rest } = props ?? {};
     return {
         type: 'tg-animation',

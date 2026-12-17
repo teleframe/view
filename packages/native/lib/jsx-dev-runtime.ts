@@ -3,4 +3,4 @@
  * @module @teleframe/view/native/jsx-dev-runtime
  */
 
-export * from './jsx-runtime';
+export * from './jsx-runtime.ts';

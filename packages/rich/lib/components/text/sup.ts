@@ -3,7 +3,7 @@
  * @module @teleframe/view/rich/components/text/sup
  */
 
-import { createRichTag, type RichTagComponent } from '../shared';
+import { createRichTag, type RichTagComponent } from '../shared.ts';
 
 /**
  * Inline superscript text (`<sup>`), compiled to a `superscript` entity in `RichText.entities`.

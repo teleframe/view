@@ -3,20 +3,19 @@
  * @module @teleframe/view/rich/components/table/td
  */
 
-import type { TeleframeElement } from '@core';
-import type { RichChildren, RichTableCellTagProps } from '../../jsx-types';
-import { isPropsObject } from '../shared';
+import type { RichChildren, RichTableCellTagProps } from '../../jsx-types.ts';
+import { isPropsObject, type RichElement } from '../shared.ts';
 
 /**
  * Data cell (`<td>`) inside `<Tr>`. Supports `colspan`, `rowspan`, `align`, and `valign`.
  *
  * @param props - Cell span/alignment props and inline children
- * @returns Teleframe element representing `<td>`
+ * @returns Rich element representing `<td>`
  */
-export function Td(props: RichTableCellTagProps): TeleframeElement;
+export function Td(props: RichTableCellTagProps): RichElement;
 /** Functional overload rendering `<td>` from inline children directly. */
-export function Td(children: RichChildren): TeleframeElement;
-export function Td(propsOrChildren: RichTableCellTagProps | RichChildren): TeleframeElement {
+export function Td(children: RichChildren): RichElement;
+export function Td(propsOrChildren: RichTableCellTagProps | RichChildren): RichElement {
     if (
         isPropsObject<RichTableCellTagProps>(propsOrChildren, [
             'children',

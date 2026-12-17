@@ -3,8 +3,8 @@
  * @module @teleframe/view/rich/components/media/img
  */
 
-import type { TeleframeElement } from '@core';
-import type { RichMediaTagProps } from '../../jsx-types';
+import type { RichMediaTagProps } from '../../jsx-types.ts';
+import type { RichElement } from '../shared.ts';
 
 /**
  * Photo attachment (`<img>`). Accepts either `url` (http/https) or Telegram `fileId`, plus optional `spoiler`.
@@ -16,9 +16,9 @@ import type { RichMediaTagProps } from '../../jsx-types';
  * ```
  *
  * @param props - Media source (`url` or `fileId`) and display options
- * @returns Teleframe element representing `<img>`
+ * @returns Rich element representing `<img>`
  */
-export function Img(props: RichMediaTagProps): TeleframeElement {
+export function Img(props: RichMediaTagProps): RichElement {
     const { key, ...rest } = props ?? {};
     return {
         type: 'img',

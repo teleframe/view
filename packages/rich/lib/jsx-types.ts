@@ -4,7 +4,7 @@
  */
 
 import type { TeleframeElement } from '@core';
-import type { RichButtonStyle, RichButtonType } from './types';
+import type { RichButtonStyle, RichButtonType } from './types/index.ts';
 
 /** Valid child types accepted by Rich Message JSX elements. */
 export type RichChildren = unknown;
@@ -173,8 +173,8 @@ export interface RichReferenceTagProps extends RichBaseTagProps {
 
 /** TypeScript JSX namespace for `@teleframe/view/rich`. */
 export namespace JSX {
-    /** Compiled JSX element type. */
-    export type Element = TeleframeElement;
+    /** Compiled JSX element type accepting universal and Rich-branded elements. */
+    export type Element = TeleframeElement<Record<string, unknown>, 'universal' | 'rich'>;
 
     /** JSX children attribute configuration. */
     export interface ElementChildrenAttribute {
@@ -221,11 +221,20 @@ export namespace JSX {
         a: RichLinkTagProps;
         /** Custom animated emoji (`<tg-emoji>`). Alias: `<emoji>`. Component: `<Emoji>`. @example `<tg-emoji emoji-id="5368324170671202286">👍</tg-emoji>` */
         'tg-emoji': RichBaseTagProps & {
-            'emoji-id': string | number | bigint;
+            /** Telegram custom emoji identifier (digits only) */
+            'emoji-id'?: string | number | bigint;
+            /** CamelCase alias for `emoji-id` */
+            emojiId?: string | number | bigint;
+            /** Shorthand alias for `emoji-id` */
+            id?: string | number | bigint;
         };
         /** Formatted date/time (`<tg-time>`). Alias: `<time>`. Component: `<Time>`. @example `<tg-time unix={1718000000} format="r">today</tg-time>` */
         'tg-time': RichBaseTagProps & {
-            unix: string | number | bigint;
+            /** Unix timestamp in seconds */
+            unix?: string | number | bigint;
+            /** Date value alias normalized to `unix` */
+            date?: string | number | bigint | Date;
+            /** Optional Telegram date/time format token */
             format?: string;
         };
         /** Line break (`<br>`). Equivalent to `<Br>` / `br()`. @example `<br count={2} />` */
@@ -329,17 +338,26 @@ export namespace JSX {
         'tg-slideshow': RichBaseTagProps;
         /** Embedded map (`<tg-map>`). Alias: `<map>`. Component: `<Map>`. @example `<tg-map lat={55.7558} long={37.6173} zoom={12} />` */
         'tg-map': RichMapTagProps;
-        /** Footnote/reference marker (`<tg-reference>`). Alias: `<reference>`. Component: `<Reference>`. @example `<tg-reference target="note-1">1</tg-reference>` */
+        /** Footnote/reference marker (`<tg-reference>`). Alias: `<reference>`. Component: `<Reference>`. @example `<tg-reference name="note-1">1</tg-reference>` */
         'tg-reference': RichReferenceTagProps;
         /** Alias for `<tg-spoiler>`. Equivalent to `<Spoiler>` / `spoiler()`. @example `<spoiler>Secret</spoiler>` */
         spoiler: RichBaseTagProps;
         /** Alias for `<tg-emoji>`. Equivalent to `<Emoji>` / `emoji()`. @example `<emoji emoji-id="5368324170671202286">👍</emoji>` */
         emoji: RichBaseTagProps & {
-            'emoji-id': string | number | bigint;
+            /** Telegram custom emoji identifier (digits only) */
+            'emoji-id'?: string | number | bigint;
+            /** CamelCase alias for `emoji-id` */
+            emojiId?: string | number | bigint;
+            /** Shorthand alias for `emoji-id` */
+            id?: string | number | bigint;
         };
         /** Alias for `<tg-time>`. Equivalent to `<Time>` / `time()`. @example `<time unix={1718000000} format="r">today</time>` */
         time: RichBaseTagProps & {
-            unix: string | number | bigint;
+            /** Unix timestamp in seconds */
+            unix?: string | number | bigint;
+            /** Date value alias normalized to `unix` */
+            date?: string | number | bigint | Date;
+            /** Optional Telegram date/time format token */
             format?: string;
         };
         /** Alias for `<tg-voice>`. Equivalent to `<Voice>` / `voice()`. @example `<voice fileId="AwAC..." />` */
@@ -371,7 +389,7 @@ export namespace JSX {
         slideshow: RichBaseTagProps;
         /** Alias for `<tg-map>`. Equivalent to `<Map>` / `map()`. @example `<map lat={55.7558} long={37.6173} zoom={12} />` */
         map: RichMapTagProps;
-        /** Alias for `<tg-reference>`. Equivalent to `<Reference>` / `reference()`. @example `<reference target="note-1">1</reference>` */
+        /** Alias for `<tg-reference>`. Equivalent to `<Reference>` / `reference()`. @example `<reference name="note-1">1</reference>` */
         reference: RichReferenceTagProps;
     }
 }

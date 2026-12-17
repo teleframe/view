@@ -3,7 +3,7 @@
  * @module @teleframe/view/rich/components/text/h5
  */
 
-import { createRichTag, type RichTagComponent } from '../shared';
+import { createRichTag, type RichTagComponent } from '../shared.ts';
 
 /**
  * Level-5 section heading (`<h5>`), compiled to `InputRichBlockSectionHeading` (`size: 5`).

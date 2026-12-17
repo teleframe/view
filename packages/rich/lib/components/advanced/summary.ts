@@ -3,7 +3,7 @@
  * @module @teleframe/view/rich/components/advanced/summary
  */
 
-import { createRichTag, type RichTagComponent } from '../shared';
+import { createRichTag, type RichTagComponent } from '../shared.ts';
 
 /**
  * Summary heading (`<summary>`) for `<Details>`.

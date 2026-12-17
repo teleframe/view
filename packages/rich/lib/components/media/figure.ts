@@ -3,7 +3,7 @@
  * @module @teleframe/view/rich/components/media/figure
  */
 
-import { createRichTag, type RichTagComponent } from '../shared';
+import { createRichTag, type RichTagComponent } from '../shared.ts';
 
 /**
  * Wraps a single media component (`<Img>`, `<Video>`, `<Audio>`, `<Voice>`, `<Animation>`, `<Document>`)

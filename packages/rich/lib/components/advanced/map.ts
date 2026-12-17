@@ -3,8 +3,8 @@
  * @module @teleframe/view/rich/components/advanced/map
  */
 
-import type { TeleframeElement } from '@core';
-import type { RichMapTagProps } from '../../jsx-types';
+import type { RichMapTagProps } from '../../jsx-types.ts';
+import type { RichElement } from '../shared.ts';
 
 /**
  * Embedded map block (`<tg-map>`).
@@ -17,9 +17,9 @@ import type { RichMapTagProps } from '../../jsx-types';
  * ```
  *
  * @param props - Coordinates (`lat`, `long`) and optional `zoom`, `width`, `height`, `caption`
- * @returns Teleframe element representing `<tg-map>`
+ * @returns Rich element representing `<tg-map>`
  */
-export function Map(props: RichMapTagProps): TeleframeElement {
+export function Map(props: RichMapTagProps): RichElement {
     const { key, ...rest } = props;
     return {
         type: 'tg-map',

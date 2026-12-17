@@ -4,5 +4,5 @@
  * @module @teleframe/view/native/tags/intrinsic
  */
 
-export * from './formatting';
-export * from './structural';
+export * from './formatting.ts';
+export * from './structural.ts';

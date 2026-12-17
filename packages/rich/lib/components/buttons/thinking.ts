@@ -3,7 +3,7 @@
  * @module @teleframe/view/rich/components/buttons/thinking
  */
 
-import { createRichTag, type RichTagComponent } from '../shared';
+import { createRichTag, type RichTagComponent } from '../shared.ts';
 
 /**
  * Collapsible thinking block for streaming drafts (`sendRichMessageDraft`).
@@ -13,7 +13,7 @@ import { createRichTag, type RichTagComponent } from '../shared';
  * ```tsx
  * const draft = render(
  *     <>
- *         <Thinking summary="Checking logs">Reading container output...</Thinking>
+ *         <Thinking>Reading container output...</Thinking>
  *         <P>Found 2 warnings in auth service.</P>
  *     </>,
  *     { draft: true },

@@ -3,20 +3,19 @@
  * @module @teleframe/view/rich/components/text/li
  */
 
-import type { TeleframeElement } from '@core';
-import type { RichChildren, RichLiTagProps } from '../../jsx-types';
-import { isPropsObject } from '../shared';
+import type { RichChildren, RichLiTagProps } from '../../jsx-types.ts';
+import { isPropsObject, type RichElement } from '../shared.ts';
 
 /**
  * List item (`<li>`) inside `<Ul>` or `<Ol>`. Supports `value` and `type`.
  *
  * @param props - Item options (`value`, `type`) and inline or nested list children
- * @returns Teleframe element representing `<li>`
+ * @returns Rich element representing `<li>`
  */
-export function Li(props: RichLiTagProps): TeleframeElement;
+export function Li(props: RichLiTagProps): RichElement;
 /** Functional overload rendering `<li>` from child nodes directly. */
-export function Li(children: RichChildren): TeleframeElement;
-export function Li(propsOrChildren: RichLiTagProps | RichChildren): TeleframeElement {
+export function Li(children: RichChildren): RichElement;
+export function Li(propsOrChildren: RichLiTagProps | RichChildren): RichElement {
     if (isPropsObject<RichLiTagProps>(propsOrChildren, ['children', 'value', 'type', 'key'])) {
         const { children, value, type, key } = propsOrChildren;
         return {

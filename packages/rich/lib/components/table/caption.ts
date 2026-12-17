@@ -3,7 +3,7 @@
  * @module @teleframe/view/rich/components/table/caption
  */
 
-import { createRichTag, type RichTagComponent } from '../shared';
+import { createRichTag, type RichTagComponent } from '../shared.ts';
 
 /**
  * Caption element (`<caption>`) for `<Table>`.

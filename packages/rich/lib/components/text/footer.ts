@@ -3,7 +3,7 @@
  * @module @teleframe/view/rich/components/text/footer
  */
 
-import { createRichTag, type RichTagComponent } from '../shared';
+import { createRichTag, type RichTagComponent } from '../shared.ts';
 
 /**
  * Muted footer block (`<footer>`), compiled to `InputRichBlockFooter`.
