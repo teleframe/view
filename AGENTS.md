@@ -4,21 +4,23 @@ Instructions and architectural invariants for AI agents working in `@teleframe/v
 
 ## Overview
 
-`@teleframe/view` is a Bun-built TypeScript monorepo providing a declarative JSX/TSX and functional markup engine for Telegram bots (`MessageEntity[]` compilation and sanitized HTML rendering), with zero external runtime dependencies.
+`@teleframe/view` is a Bun-built TypeScript monorepo providing declarative JSX/TSX and functional markup compilers for Telegram bots (classic `MessageEntity[]` / sanitized HTML and Bot API 10.5 Rich Messages), with zero external runtime dependencies.
 
 ## Repository Layout
 
-- `src/` — Unified root entrypoints (`index.ts`, `jsx-runtime.ts`, `jsx-dev-runtime.ts`, `native.ts`) re-exporting from `packages/native/lib`.
-- `packages/native/` — Core Telegram Bot API native markup engine (`lib/components/`, `lib/entities/`, `lib/sanitizer/`, `lib/tags/`, `lib/validation/`, `lib/render.ts`, `lib/render-html.ts`, `lib/tree.ts`, `lib/jsx-runtime.ts`, `docs/`, `tests/`).
-- `packages/rich/` — Rich formatting package scaffold (`lib/index.ts`, `lib/components/`).
+- `src/` — Unified root entrypoints (`index.ts` re-exporting `native`, `Native`, `rich`, `Rich`, plus flat native exports; universal JSX runtimes `jsx-runtime.ts` and `jsx-dev-runtime.ts` supporting both Native and Rich intrinsic tags).
+- `packages/core/` — Internal format-independent utilities (`@core`: `errors.ts` with cross-realm `Symbol.for` `ERROR_BRAND` hierarchy, `sanitizer.ts`, `time.ts`, `tree.ts`, `utf8.ts`, `entities.ts`, `primitives/`).
+- `packages/native/` — Classic Telegram Bot API markup engine (`lib/components/`, `lib/entities/`, `lib/sanitizer/`, `lib/tags/`, `lib/validation/`, `lib/chunking.ts` with `renderChunks`/`renderHtmlChunks`/`splitRenderedMessage`, `lib/helpers/` exported as `@teleframe/view/native/helpers` & `helpers`, `lib/render.ts`, `lib/render-html.ts`, `lib/jsx-runtime.ts`, `docs/`, `tests/`).
+- `packages/rich/` — Bot API 10.5 Rich Messages compiler (`lib/components/`, `lib/ir/` with mode-specialized `emitMode: 'blocks' | 'html'`, `lib/validation/` with strict tag allowlist, `lib/helpers/` exported as `@teleframe/view/rich/helpers` & `helpers` including `createRichDraftStream`/`isSameRichMessage`/`toRichWebhookMessage`, `lib/errors.ts`, `lib/render.ts`, `lib/render-html.ts`, `lib/jsx-runtime.ts`, `docs/`, `tests/`).
+- `packages/keyboards/`, `packages/widgets/` — Planned module directories/scaffolds.
 - `scripts/` — Tooling scripts:
     - `scripts/build/` — Monorepo package discovery, CLI/env option parsing, and `.d.ts` declaration generation/normalization used by `build.ts`.
     - `scripts/fnox/` & `scripts/fnox.ts` — Local (`fnox.local.toml`) and `age`-encrypted (`fnox.toml`) secret management helpers.
     - `scripts/check-branch.ts` — Git branch naming validation.
-    - `scripts/verify-release.ts` — Pre-release checks (formatting, typechecking, tests, build, clean `npm pack` install, Deno checks).
+    - `scripts/verify-release.ts` — Pre-release checks (version parity, formatting, typechecking, tests, build, clean `npm pack` install, Deno checks).
 - `example/` — Interactive grammY bot (`@teleframe/view-example`) and local/live test & benchmark suites (`src/pages/`, `src/tasks/`, `src/topics/`, `src/benchmark/`, `src/live/`, `src/smoke/`).
 - `tests/` — Cross-runtime tests (e.g., `tests/deno.test.tsx`).
-- `build.ts` — Root monorepo build orchestrator targeting `node` and `bun` ESM outputs in `dist/` and mirroring artifacts to `packages/*/dist/`.
+- `build.ts` — Root monorepo build orchestrator emitting a single pure-ESM `dist/` build (Bun/Node/Deno compatible) with `.d.ts` declarations and mirroring artifacts to `packages/*/dist/`.
 
 ## Commands
 
@@ -31,10 +33,11 @@ Instructions and architectural invariants for AI agents working in `@teleframe/v
 
 ## Core Invariants
 
-1. **Sanitization & URL Safety**: All interpolated text, list markers, dividers, and attributes are escaped (`packages/native/lib/sanitizer/`). `<Link>` allows only `http:`, `https:`, `tg:`, `mailto:`, and `tel:` schemes; `javascript:`, `data:`, and `vbscript:` throw `TelegramSecurityError`.
-2. **Pre-flight Validation**: `render()` and `renderToString()` validate Telegram tag nesting rules (no nested blockquotes, no formatting inside `<code>`, only `<code>` inside `<pre>`) and optionally enforce UTF-16 parsed text limits (`1..4096` for messages, `0..1024` for captions).
-3. **Version Parity**: `package.json`, `deno.json`, `packages/native/package.json`, and `.release-please-manifest.json` versions must stay aligned (`scripts/verify-release.ts`).
-4. **Code Style**: Follow `bunfig.toml` formatting (4-space indentation, single quotes, semicolons). Do not break zero-dependency runtime guarantees in `packages/native`.
+1. **Sanitization & URL Safety**: All interpolated text, attributes, and content are escaped (`@core` / `packages/native/lib/sanitizer/`). `<Link>` allows only `http:`, `https:`, `tg:`, `mailto:`, and `tel:` (plus `#anchor` in Rich); `javascript:`, `data:`, and `vbscript:` throw `TelegramSecurityError`. Rich enforces a strict tag allowlist (`<script>`, `<iframe>`, `<object>`, `<embed>`, `<style>` throw `TelegramSecurityError`; unknown tags throw `RichValidationError`).
+2. **Pre-flight Validation & Chunking**: Native validates Telegram tag nesting with a zero-allocation bitmask (`validateNesting`) and optionally enforces UTF-16 parsed text limits (`1..4096` for messages, `0..1024` for captions); `renderChunks()` / `renderHtmlChunks()` / `splitRenderedMessage()` split oversized trees without cutting surrogate pairs or atomic entities. Rich enforces Bot API 10.5 limits (`32,768` UTF-8 bytes, `500` blocks, `16` depth, `50` media, `20` table columns).
+3. **Version Parity**: `package.json`, `deno.json`, `packages/core/package.json`, `packages/native/package.json`, `packages/rich/package.json`, and `.release-please-manifest.json` versions must stay aligned (`scripts/verify-release.ts`).
+4. **Code Style & Zero Dependencies**: Follow `bunfig.toml` formatting (4-space indentation, single quotes, semicolons). Do not break zero-dependency runtime guarantees across `packages/core`, `packages/native`, and `packages/rich`.
+5. **Doc Export Parity**: Every symbol imported from `@teleframe/view/native` or `@teleframe/view/rich` in `README*.md` and package READMEs/docs must exist as an export (`packages/native/tests/docs-exports.test.ts`, `packages/rich/tests/docs-exports.test.ts`), and native docs must not reference missing `assets/native-demo.gif`.
 
 ## EGM Reports
 

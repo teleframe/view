@@ -42,13 +42,11 @@ import {
 
 ---
 
-## 2. Spacing & Dividers
+## 2. Line Breaks & Raw HTML
 
-Numeric layout values are normalized before string repetition: non-finite values fall back to defaults, fractions are truncated, and values are clamped. Current bounds include 1–100 for line/list spacing, 0–100 for blank lines and indentation, 1–4096 for divider length, and 1–4096 for progress-bar size. Custom marker and glyph strings are not length-limited.
+Line break counts are normalized before repetition: non-finite values fall back to `1`, fractions are truncated, and values are clamped to `1..100`.
 
-### Clean Line Breaks (`<Br />`)
-
-Template literals often suffer from messy `\n\n` sequences. The `<Br>` component provides clean, readable spacing:
+### Line Breaks (`<Br />`)
 
 ```tsx
 import { Br } from '@teleframe/view/native';
@@ -58,81 +56,10 @@ import { Br } from '@teleframe/view/native';
 <Br count={3} as="br" /> // 3 Telegram HTML breaks: '<br><br><br>'
 ```
 
-### Paragraphs (`<Paragraph />` / `<P />` / `<p>`)
-
-Visually and semantically separate blocks of text with automatic trailing line breaks:
+### Raw HTML (`<RawHtml />`)
 
 ```tsx
-import { Paragraph, P } from '@teleframe/view/native';
+import { RawHtml } from '@teleframe/view/native';
 
-// Default spacing appends \n\n (standard paragraph separation)
-<Paragraph>
-  Welcome to our service! Here you can manage your subscriptions.
-</Paragraph>
-
-// Shorthand <P> or intrinsic <p>
-<P>
-  Please make sure your account is verified.
-</P>
-
-// Custom spacing or padding:
-<Paragraph spacing={1}>Compact paragraph with 1 newline.</Paragraph>
-<Paragraph before={1} after={2}>Custom before and after line breaks.</Paragraph>
-```
-
-### Horizontal Dividers (`<Divider />` / `<Hr />`)
-
-```tsx
-import { Divider, Hr } from '@teleframe/view/native';
-
-<Divider />                      // \n────────────────────\n
-<Divider char="━" length={15} /> // \n━━━━━━━━━━━━━━━\n
-<Hr char="=" length={25} before={0} after={1} />
-```
-
----
-
-## 3. Declarative Control Flow
-
-### `<Show>`
-
-Eliminates verbose and error-prone ternary operators. It unwraps truthy values directly into a typed callback:
-
-```tsx
-import { Show } from '@teleframe/view/native';
-
-<Show when={user.isVip} fallback={<i>Standard Tier</i>}>
-  <b>🌟 VIP Member</b>
-</Show>
-
-// Value unwrapping pattern:
-<Show when={currentUser}>
-  {(user) => <b>Welcome back, {user.name}!</b>}
-</Show>
-```
-
-### `<Each>`
-
-A high-DX collection mapper supporting multiple presentation layouts:
-
-```tsx
-import { Each } from '@teleframe/view/native';
-
-// 1. Plain items with default line breaks
-<Each items={['Item 1', 'Item 2', 'Item 3']} />
-
-// 2. Custom inline delimiter
-<Each items={tags} separator=" • ">
-  {(tag) => `#${tag}`}
-</Each>
-
-// 3. Automatic Unordered List
-<Each items={fruits} as="ul" marker="— ">
-  {(fruit) => <i>{fruit}</i>}
-</Each>
-
-// 4. Automatic Ordered List
-<Each items={steps} as="ol" start={1}>
-  {(step) => step.title}
-</Each>
+<RawHtml html="<b>trusted <i>HTML</i> markup</b>" />;
 ```

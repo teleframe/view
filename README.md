@@ -1,83 +1,369 @@
-# Teleframe View
+# @teleframe/view
 
-**English** · [Русский](./README.ru.md)
+**English** | [Русский](./README.ru.md)
 
-[![npm](https://img.shields.io/npm/v/@teleframe/view)](https://www.npmjs.com/package/@teleframe/view)
-[![CI](https://github.com/teleframe/view/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/teleframe/view/actions/workflows/ci.yml)
-[![MIT](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
+[![npm version](https://img.shields.io/npm/v/@teleframe/view.svg)](https://www.npmjs.com/package/@teleframe/view)
+[![JSR](https://jsr.io/badges/@teleframe/view)](https://jsr.io/@teleframe/view)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Bun](https://img.shields.io/badge/Bun-1.4+-black.svg)](https://bun.sh)
+[![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-brightgreen.svg)](./package.json)
 
-**Build Telegram messages with reusable components instead of hand-built strings.**
+**The zero-dependency JSX/TSX and functional markup compiler for Telegram bots.** Compile classic `MessageEntity[]`, sanitized HTML, and Bot API 10.5 **Rich Messages** from one universal runtime — on Bun, Node.js, and Deno.
 
-Teleframe View turns JavaScript functions or JSX into data for the Telegram Bot API. Use it with grammY, Telegraf, or your existing API client. It handles rendering; your bot still handles updates, state, and delivery. JSX does not require React.
+---
 
-## Try it without a bot
+<!-- DEMO_SLOT: docs/assets/hero-rich-message.gif -->
 
-```sh
-npm install @teleframe/view
+> [!NOTE]
+> **Preview coming soon:** `docs/assets/hero-rich-message.gif` — Bot API 10.5 Rich Message featuring a `<Table>`, collapsible `<Details>`, `<Checkbox>` checklist, and `<ButtonRow>`.
+
+## Stop Fighting Telegram Formatting Bugs
+
+Hand-assembling Telegram strings breaks in production in the exact same three ways:
+
+```ts
+// ❌ Fragile manual strings
+const text = `<b>${user.name}</b> 🚀 Order #${id}\n${longReport}`;
+// 1. user.name = "John & Co <Dev>"  → 400 Bad Request: can't parse entities
+// 2. "🚀" is 2 UTF-16 code units     → Manual entity offsets shift & scramble styling
+// 3. longReport > 4,096 UTF-16 chars → Hard rejection or silent truncation mid-emoji
 ```
 
-Save the snippet as `preview.mjs` and run `node preview.mjs`. No token or Telegram request is involved.
+```tsx
+// ✅ @teleframe/view — type-safe, escaped, UTF-16 exact, chunked
+import { Bold, Br, renderChunks } from '@teleframe/view/native';
 
-```js
-import { bold, render, renderToString } from '@teleframe/view';
-
-const view = bold('A & B 👋');
-console.log(render(view)); // { text: 'A & B 👋', entities: [{ type: 'bold', offset: 0, length: 8 }] }
-console.log(renderToString(view)); // <b>A &amp; B 👋</b>
+const chunks = renderChunks(
+    <>
+        <Bold>{user.name}</Bold> 🚀 Order #{id}
+        <Br count={2} />
+        {longReport}
+    </>,
+);
+for (const { text, entities } of chunks) {
+    await bot.api.sendMessage(chatId, text, { entities });
+}
 ```
 
-Entity offsets follow Telegram's UTF-16 rules. The HTML renderer escapes ordinary text, so data such as `A & B` does not become markup. The library has no runtime dependencies.
+Every text node, attribute, URL scheme, tag nesting rule, and Bot API payload limit is verified locally **before** a single HTTP request leaves your process.
 
-## Send the same view with grammY
+---
 
-Install the transport with `npm install grammy`. Save this as `bot.mjs`, set `BOT_TOKEN` in your environment, run `node bot.mjs`, and send `/start` to your bot. Keep the token out of source control.
+## 60-Second Quick Start
 
-```js
-import { Bot } from 'grammy';
-import { bold, render } from '@teleframe/view';
+### 1. Install
 
-const token = process.env.BOT_TOKEN;
-if (!token) throw new Error('Set BOT_TOKEN before starting the bot.');
-const bot = new Bot(token);
+```bash
+bun add @teleframe/view     # Bun
+npm install @teleframe/view # Node.js
+deno add jsr:@teleframe/view # Deno / JSR
+```
 
-bot.command('start', (ctx) => {
-    const { text, entities } = render(bold('Hello, Telegram!'));
-    return ctx.reply(text, { entities });
+### 2. Enable the Universal JSX Runtime
+
+One `tsconfig.json` setting unlocks **both** Native and Rich JSX tags with **zero per-file pragmas**:
+
+```json
+{
+    "compilerOptions": {
+        "jsx": "react-jsx",
+        "jsxImportSource": "@teleframe/view"
+    }
+}
+```
+
+> **Prefer no JSX?** Skip `tsconfig.json` entirely and call lowercase helpers (`bold()`, `link()`, `p()`, `button()`) in plain `.ts` or `.js` files.
+
+### 3. Import Namespaces or Subpaths
+
+```tsx
+import { Native, Rich } from '@teleframe/view';
+// Or tree-shake directly from '@teleframe/view/native' and '@teleframe/view/rich'
+```
+
+---
+
+## Modules
+
+| Module          | Import Path                                   | Status & Purpose                                                                               | Docs                                       |
+| :-------------- | :-------------------------------------------- | :--------------------------------------------------------------------------------------------- | :----------------------------------------- |
+| **`native`**    | `@teleframe/view` or `@teleframe/view/native` | Production-ready: classic `MessageEntity[]`, sanitized HTML, UTF-16 chunking                   | [Native Docs](./packages/native/README.md) |
+| **`rich`**      | `@teleframe/view/rich`                        | Bot API 10.5: `InputRichMessage` (`blocks[]`), Rich HTML, `media[]` dedup, `<Thinking>` drafts | [Rich Docs](./packages/rich/README.md)     |
+| **`keyboards`** | `@teleframe/view/keyboards`                   | 🚧 _Planned:_ Grid-first Inline & Reply keyboards with typed `callback_data`                   | [Roadmap](./ROADMAP.md)                    |
+| **`widgets`**   | `@teleframe/view/widgets`                     | 🚧 _Planned:_ Bot API 10.4 HTML Widgets (`<= 4096B deflate`)                                   | [Roadmap](./ROADMAP.md)                    |
+
+---
+
+## Feature Showcases
+
+### 1. Native `MessageEntity[]` & HTML
+
+Compile once to exact UTF-16 `MessageEntity[]` or escaped `parse_mode: 'HTML'` with pre-flight length checks (`1..4096` for messages, `0..1024` for captions):
+
+```tsx
+import {
+    Blockquote,
+    Bold,
+    Br,
+    Code,
+    Link,
+    renderCaption,
+    renderMessage,
+} from '@teleframe/view/native';
+import { toMessagePayload } from '@teleframe/view/native/helpers';
+
+const message = (
+    <>
+        <Bold>Deployment Complete</Bold>
+        <Br count={2} />
+        Service: <Code>api-gateway</Code>
+        <Br />
+        <Blockquote expandable>All 12 healthchecks passed in 1.4s.</Blockquote>
+        <Br />
+        <Link href="https://status.example.com">View Dashboard</Link>
+    </>
+);
+
+const { text, entities } = renderMessage(message); // validates 1..4096 UTF-16
+const caption = renderCaption(<Bold>Release #482</Bold>); // validates 0..1024 UTF-16
+const payload = toMessagePayload(message); // ready for sendMessage / editMessageText
+```
+
+### 2. Smart Long-Message Chunking
+
+Split arbitrarily long trees into `<= 4096` UTF-16 chunks without splitting surrogate-pair emojis, atomic entities (`custom_emoji`, `date_time`), or formatting boundaries:
+
+```tsx
+import { Bold, Br, renderChunks, renderHtmlChunks } from '@teleframe/view/native';
+
+const chunks = renderChunks(
+    <>
+        <Bold>Audit Log</Bold>
+        <Br count={2} />
+        {veryLongMarkdownFreeText}
+    </>,
+    { maxLength: 4096, preferBoundaries: true },
+);
+
+// Or split directly into Telegram HTML chunks:
+const htmlChunks = renderHtmlChunks(veryLongTree, { target: 'message' });
+```
+
+### 3. Bot API 10.5 Rich Messages
+
+No pragma needed with `"jsxImportSource": "@teleframe/view"`. Emit either structured `InputRichMessage` (`blocks[]`) or Rich HTML with automatic `fileId` deduplication into `media[]`:
+
+```tsx
+import {
+    Bold,
+    Button,
+    ButtonRow,
+    Caption,
+    Checkbox,
+    Details,
+    H1,
+    P,
+    Summary,
+    Table,
+    Td,
+    Th,
+    Tr,
+    render,
+    renderHtml,
+} from '@teleframe/view/rich';
+
+const page = (
+    <>
+        <H1>Release Report</H1>
+        <P>
+            Build <Bold>#482</Bold> is ready for rollout.
+        </P>
+        <Table bordered striped compact>
+            <Caption>Service Latency</Caption>
+            <Tr>
+                <Th>Service</Th>
+                <Th align="right">p95</Th>
+            </Tr>
+            <Tr>
+                <Td>Auth</Td>
+                <Td align="right">14 ms</Td>
+            </Tr>
+        </Table>
+        <Details>
+            <Summary>Checklist</Summary>
+            <Checkbox checked>Pre-flight schema checks passed</Checkbox>
+            <Checkbox>Notify release channel</Checkbox>
+        </Details>
+        <ButtonRow align="center">
+            <Button type="url" style="primary" url="https://example.com/release/482">
+                Open Release
+            </Button>
+        </ButtonRow>
+    </>
+);
+
+const rich_message = render(page); // { blocks: [...] } — zero HTML parsing on Telegram
+const { html, media } = renderHtml(page); // { html, media? } — deduplicates fileIds
+```
+
+### 4. AI / LLM `<Thinking>` Draft Streaming
+
+Stream reasoning steps to `sendRichMessageDraft` with built-in throttling and payload diffing, then finalize the exact same template with `<Thinking>` stripped automatically:
+
+<!-- DEMO_SLOT: docs/assets/ai-draft-streaming.gif -->
+
+> [!NOTE]
+> **Preview coming soon:** `docs/assets/ai-draft-streaming.gif` — live LLM `<Thinking>` draft streaming transitioning cleanly into the final Rich Message.
+
+```tsx
+import { P, Thinking, renderFinal } from '@teleframe/view/rich';
+import { createRichDraftStream } from '@teleframe/view/rich/helpers';
+
+const stream = createRichDraftStream({
+    minIntervalMs: 700,
+    sendDraft: (draft_id, rich_message) =>
+        bot.api.raw.sendRichMessageDraft({ chat_id: chatId, draft_id, rich_message }),
+    sendFinal: (rich_message) => bot.api.raw.sendRichMessage({ chat_id: chatId, rich_message }),
 });
 
-bot.start();
+const view = (answer: string) => (
+    <>
+        <Thinking>
+            <P>Checking inventory and shipping rates...</P>
+        </Thinking>
+        <P>{answer}</P>
+    </>
+);
+
+await stream.update(view('Drafting reply...'));
+await stream.complete(view('3 items are in stock and ready to ship.'));
+// Or call renderFinal(view('...')) directly outside a stream controller.
 ```
 
-## Use JSX instead
+### 5. Serverless & Edge Webhooks
 
-In TypeScript, set `"jsx": "react-jsx"`. The pragma selects which Teleframe JSX runtime the file uses.
+Return Telegram webhook response JSON directly from Cloudflare Workers, Hono, Elysia, or Deno Deploy — zero extra client overhead:
 
 ```tsx
-/** @jsxImportSource @teleframe/view/native */
-import { Bold, render } from '@teleframe/view/native';
+import { Bold } from '@teleframe/view/native';
+import { toWebhookMessage } from '@teleframe/view/native/helpers';
+import { H1, P } from '@teleframe/view/rich';
+import { toRichWebhookMessage } from '@teleframe/view/rich/helpers';
 
-const message = render(<Bold>Hello, Telegram!</Bold>);
+// Classic sendMessage webhook reply
+export const handlePing = (chatId: number) =>
+    Response.json(toWebhookMessage(chatId, <Bold>Pong!</Bold>));
+
+// Bot API 10.5 sendRichMessage webhook reply
+export const handleStatus = (chatId: number) =>
+    Response.json(
+        toRichWebhookMessage(
+            chatId,
+            <>
+                <H1>System Status</H1>
+                <P>All regions healthy.</P>
+            </>,
+        ),
+    );
 ```
 
-For Telegram **Rich Messages**, the separate rich entry point renders structured blocks rather than classic text entities:
+<!-- DEMO_SLOT: docs/assets/in-place-page-nav.gif -->
+
+> [!NOTE]
+> **Preview coming soon:** `docs/assets/in-place-page-nav.gif` — in-place "Every Message is a Page" navigation powered by `isSameMessage` / `isSameRichMessage`.
+
+### 6. Pre-flight Security & Typed Error Hierarchy
+
+Every error extends `TeleframeError` with structured diagnostic metadata (`scope`, `code`, `tagPath`, `actual`, `limit`) and cross-realm `Symbol.for` brand checks so `instanceof` stays isolated and reliable across bundled copies:
+
+```
+TeleframeError
+├── TelegramSecurityError   // prohibited URL schemes (javascript:, data:, vbscript:), unsafe user IDs, XSS tags (<script>, <iframe>, <style>, ...)
+├── TelegramValidationError // missing/invalid props, async components, invalid chunk options
+├── TelegramLimitError      // native UTF-16 message (1..4096) or caption (0..1024) limits
+├── TelegramNestingError    // forbidden nesting (blockquote in blockquote, formatting in code, Rich-only tags in native)
+├── RichLimitError          // 32,768 UTF-8 bytes, 500 blocks, 16 depth, 50 media, 20 table columns
+└── RichValidationError     // unknown tags, invalid nesting, draft-only <Thinking>, RawHtml in blocks mode
+```
 
 ```tsx
-/** @jsxImportSource @teleframe/view/rich */
-import { P, render } from '@teleframe/view/rich';
+import {
+    Link,
+    TelegramLimitError,
+    TelegramNestingError,
+    TelegramSecurityError,
+    renderMessage,
+} from '@teleframe/view/native';
 
-const payload = render(<P>Release notes are ready.</P>);
+try {
+    renderMessage(<Link href="javascript:alert(1)">Click</Link>);
+} catch (err) {
+    if (err instanceof TelegramSecurityError) {
+        console.error(err.code, err.tagPath); // 'SECURITY', 'a'
+    } else if (err instanceof TelegramLimitError) {
+        console.error(err.actual, err.limit);
+    } else if (err instanceof TelegramNestingError) {
+        console.error(err.message);
+    }
+}
 ```
 
-Rich Messages require a Bot API/client version that supports them. See the [Rich reference](./packages/rich/README.md) for renderer options and delivery examples.
+---
 
-## Documentation
+## Performance
 
-| I want to…                               | Start here                                                                                    |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Format classic messages or captions      | [Native reference](./packages/native/README.md)                                               |
-| Use Rich Messages, tables or media       | [Rich reference](./packages/rich/README.md)                                                   |
-| Run a larger grammY example              | [Example bot](./example/README.md)                                                            |
-| Understand the design and what's planned | [Philosophy](./PHILOSOPHY.md) · [Roadmap](./ROADMAP.md)                                       |
-| Report a bug or contribute               | [GitHub Issues](https://github.com/teleframe/view/issues) · [Contributing](./CONTRIBUTING.md) |
+Zero runtime dependencies, single-pass compilation, zero-allocation bitmask nesting validation in `native`, and mode-specialized `emitMode` in `rich` (`render()` skips HTML string generation completely).
 
-Available on [npm](https://www.npmjs.com/package/@teleframe/view) and [JSR](https://jsr.io/@teleframe/view). Check the registry version for the features you need. [MIT license](./LICENSE).
+<!-- BENCHMARK_TABLE_START -->
+
+Measured on Bun `1.4.4` (Linux x64), 5 independent rounds, median throughput (volatile sink enabled to prevent dead-code elimination):
+
+| Scenario                                      | Mode                 |       Throughput (median) |          Latency (median) |
+| :-------------------------------------------- | :------------------- | ------------------------: | ------------------------: |
+| Simple Flat (3 entities, dynamic JSX)         | `HTML`               |         `1,001,982 ops/s` |              `1.00 μs/op` |
+| Simple Flat (3 entities, dynamic JSX)         | `ENTITIES`           |           `984,376 ops/s` |              `1.02 μs/op` |
+| Simple Flat (raw template + `escapeHtml`)     | `BASELINE`           |        `12,894,507 ops/s` |              `0.08 μs/op` |
+| Medium Flat (60 entities, dynamic JSX)        | `ENTITIES`           |            `40,314 ops/s` |             `24.81 μs/op` |
+| Compound Dashboard (dynamic JSX)              | `ENTITIES`           |           `162,311 ops/s` |              `6.16 μs/op` |
+| Compound Dashboard (dynamic JSX)              | `HTML`               |           `120,552 ops/s` |              `8.30 μs/op` |
+| Exact 4,096 UTF-16 Limit Message              | `ENTITIES`           |         `1,736,271 ops/s` |              `0.58 μs/op` |
+| Exact 1,024 UTF-16 Limit Caption              | `ENTITIES`           |         `2,768,526 ops/s` |              `0.36 μs/op` |
+| Rich `<Thinking>` Draft (`draft: true`)       | `RICH_DRAFT`         |           `147,105 ops/s` |              `6.80 μs/op` |
+| Rich `<Thinking>` Final (`renderFinal`)       | `RICH_FINAL`         |           `189,884 ops/s` |              `5.27 μs/op` |
+| Rich Media Gallery (`fileId` dedup)           | `RICH_HTML`          |            `58,314 ops/s` |             `17.15 μs/op` |
+| Rich Release Report (table, details, buttons) | `RICH` / `RICH_HTML` | `25,559` / `25,707 ops/s` |   `39.12` / `38.90 μs/op` |
+| Rich 20-Column Wide Table                     | `RICH` / `RICH_HTML` |   `9,856` / `8,976 ops/s` | `101.47` / `111.41 μs/op` |
+
+_Run `bun run benchmark` to reproduce local throughput measurements on your machine._
+<!-- BENCHMARK_TABLE_END -->
+
+---
+
+## Explore Further
+
+- **Examples & Recipes:** [`example/README.md`](./example/README.md) · [`example/recipes/`](./example/recipes/)
+- **Native Engine Docs:** [English](./packages/native/README.md) · [Русский](./packages/native/README.ru.md)
+- **Rich Messages Docs:** [English](./packages/rich/README.md) · [Русский](./packages/rich/README.ru.md)
+- **Philosophy ("A Message is a Page"):** [English](./PHILOSOPHY.md) · [Русский](./PHILOSOPHY.ru.md)
+- **Roadmap (`keyboards`, `widgets`):** [English](./ROADMAP.md) · [Русский](./ROADMAP.ru.md)
+
+---
+
+## Compatibility & Development
+
+- **`@teleframe/view/native`** — Stable foundation for `MessageEntity[]` and `parse_mode: 'HTML'`. `render()` keeps length validation opt-in; `renderMessage()`, `renderCaption()`, and `renderChecked()` validate by default.
+- **`@teleframe/view/rich`** — Targets **Telegram Bot API 10.5** (`InputRichMessage` and Rich HTML), verified by schema-contract tests.
+- **Runtimes** — Pure ESM with zero external runtime dependencies, tested on Bun, Node.js, and Deno.
+
+```bash
+bun install
+bun test               # Unit & doc-export parity tests
+bun run check          # TypeScript check
+bun run fmt:check      # Formatting check
+bun run build          # Build dist/ (pure ESM + .d.ts)
+bun run verify:release # Full pre-release pipeline
+```
+
+## License
+
+[MIT](./LICENSE)

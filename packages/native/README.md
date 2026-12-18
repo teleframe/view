@@ -9,35 +9,27 @@
 
 > Native Telegram Bot API markup module for `@teleframe/view`. Compiles declarative JSX/TSX components and zero-JSX functional trees directly into Telegram `MessageEntity[]` data structures and sanitized HTML.
 
-<!-- SCREENCAST / DEMO GIF PLACEHOLDER: replace the image path below with your recording -->
-
-> [!NOTE]
-> **Demo Screencast:**
->
-> ![Native Messages Demo](../../assets/native-demo.gif)
-
 ---
 
 ## Table of Contents
 
 - [Why Native Markup Engine?](#why-native-markup-engine)
 - [Installation & Integration Styles](#installation--integration-styles)
-    - [Path 1: Dedicated Telegram Bot (Root tsconfig.json)](#path-1-dedicated-telegram-bot-recommended)
-    - [Path 2: Monorepo / Multi-Project (Subproject tsconfig.json)](#path-2-monorepo--multi-project)
-    - [Path 3: Mixed Files in Web Apps (Per-file Pragma)](#path-3-mixed-files-per-file-pragma)
+    - [Path 1: Dedicated Telegram Bot (Recommended)](#path-1-dedicated-telegram-bot-recommended)
+    - [Path 2: Monorepo / Multi-Project](#path-2-monorepo--multi-project)
+    - [Path 3: Mixed Files (Per-file Pragma)](#path-3-mixed-files-per-file-pragma)
     - [Path 4: Zero-JSX Functional Builder API (Vanilla TS/JS)](#path-4-zero-jsx-functional-builder-api-vanilla-tsjs)
-    - [💡 Best Practice: Mixing Lowercase Helpers inside JSX](#-best-practice-mixing-lowercase-helpers-inside-jsx)
+    - [Path 5: Deno Projects (`deno.json`)](#path-5-deno-projects-denojson)
+    - [Mixing Lowercase Helpers inside JSX](#mixing-lowercase-helpers-inside-jsx)
 - [Component & Function Reference](#component--function-reference)
     - [1. Typography & Inline Styles](#1-typography--inline-styles)
-    - [2. Layout, Spacing & Dividers](#2-layout-spacing--dividers)
-    - [3. Lists & Data Iteration](#3-lists--data-iteration)
-    - [4. Widgets & Control Flow](#4-widgets--control-flow)
+    - [2. Line Breaks & Raw HTML](#2-line-breaks--raw-html)
+    - [Telegram Tag, Intrinsic JSX & Component Mapping](#telegram-tag-intrinsic-jsx--component-mapping)
 - [Strict Telegram Rules: What is ALLOWED vs What is FORBIDDEN](#strict-telegram-rules-what-is-allowed-vs-what-is-forbidden)
     - [Nesting Rules Matrix](#nesting-rules-matrix)
     - [Compile-Time & Runtime Verification](#compile-time--runtime-verification)
-- [Telegram Limits & Validation](#telegram-limits--validation)
+- [Telegram Limits, Chunking & Validation](#telegram-limits-chunking--validation)
 - [Security Model & URL Scheme Whitelist](#security-model--url-scheme-whitelist)
-- [Client-Side Rendering Differences](#client-side-rendering-differences)
 - [Framework Quick Starts](#framework-quick-starts)
     - [Using grammY](#using-grammy)
     - [Using Telegraf](#using-telegraf)
@@ -122,10 +114,14 @@ If you have a web frontend (React/Next.js/Solid) and a Telegram bot backend in t
 
 ### Path 3: Mixed Files (Per-file Pragma)
 
-In an existing project where you cannot change `tsconfig.json`, add this pragma to the top of your bot template files:
+In an existing project where you cannot change `tsconfig.json`, choose either the **universal runtime** (`@teleframe/view/jsx-runtime`, supporting both Native and Rich tags in the same file) or the **strict Native-only runtime** (`@teleframe/view/native/jsx-runtime`, rejecting Rich-only tags at typecheck time):
 
 ```tsx
+// Universal runtime (Native + Rich tags in one file):
 /** @jsxImportSource @teleframe/view */
+
+// Or strict Native-only runtime:
+/** @jsxImportSource @teleframe/view/native */
 import { Bold, render } from '@teleframe/view/native';
 
 export const welcome = (name: string) => render(<Bold>Welcome, {name}!</Bold>);
@@ -136,7 +132,7 @@ export const welcome = (name: string) => render(<Bold>Welcome, {name}!</Bold>);
 No JSX configuration, no `.tsx` files, and zero `tsconfig.json` setup! Every component is available as a lowercase function:
 
 ```ts
-import { bold, italic, user, link, br, divider, renderHtml } from '@teleframe/view/native';
+import { bold, br, italic, link, renderHtml, user } from '@teleframe/view/native';
 
 const message = [
     bold('Order #1042 Updated'),
@@ -146,7 +142,7 @@ const message = [
     br(),
     'Status: ',
     italic('Delivered'),
-    divider('—', 20),
+    br(2),
     link('https://example.com/orders/1042', 'Track Order'),
 ];
 
@@ -184,21 +180,21 @@ bot.command('hello', async (ctx) => {
 bot.start();
 ```
 
-### 💡 Best Practice: Mixing Lowercase Helpers inside JSX
+### Mixing Lowercase Helpers inside JSX
 
 You don't have to choose between JSX and functional helpers! You can embed lowercase helpers directly inside JSX expressions wherever JSX tags feel too verbose:
 
 ```tsx
-import { Paragraph, br, divider, emoji, mono, time, user } from '@teleframe/view/native';
+import { br, emoji, mono, time, user } from '@teleframe/view/native';
 
 const screen = (
-    <Paragraph>
+    <>
         Hello, {user(ctx.from.id, ctx.from.first_name)}! {emoji('5368324170671202286', '👍')}
         {br(2)}
-        Registered: {time(user.createdAt, 'relative')}
-        {divider('━', 20)}
+        Registered: {time(userRecord.createdAt, 'relative')}
+        {br()}
         API Key: {mono('sk_live_9988776655')}
-    </Paragraph>
+    </>
 );
 ```
 
@@ -242,88 +238,24 @@ All components support:
 
 ---
 
-### 2. Layout, Spacing & Dividers
+### 2. Line Breaks & Raw HTML
 
-Layout counts and sizes are normalized before repetition: non-finite values use their default, fractional values are truncated, and values are clamped to component-specific bounds (for example, line counts and indentation are capped at 100; divider length is capped at 4,096). This bounds numeric repetition counts; custom strings such as divider characters and progress-bar glyphs remain caller-provided output.
+Line break counts are normalized before repetition: non-finite values use the default (`1`), fractional values are truncated, and values are clamped to `1..100`.
 
-| Component                                     | Lowercase Helper                           | Props                                                                   | Output & Behavior                                            |
-| :-------------------------------------------- | :----------------------------------------- | :---------------------------------------------------------------------- | :----------------------------------------------------------- |
-| `<Br count={2} as="newline" />`               | `br(count?)`                               | `count?: number`, `as?: 'newline' \| 'br'`                              | Appends newlines; HTML mode also supports `<br>` tags.       |
-| `<Paragraph spacing={2}>` / `<P>`             | `paragraph(children, spacing?)` / `p(...)` | `spacing?: number`, `before?: number`                                   | Text block with automatic trailing line breaks (default: 2). |
-| `<Divider char="━" length={20} />` / `<Hr />` | `divider(char?, len?)` / `hr(...)`         | `char?: string`, `length?: number`, `before?: number`, `after?: number` | Formatted horizontal rule. Auto-escapes special characters.  |
-
----
-
-### 3. Lists & Data Iteration
-
-#### Universal `<List>`, `<Ul>`, `<Ol>`:
+| Component                       | Lowercase Helper | Props                                      | Output & Behavior                                      |
+| :------------------------------ | :--------------- | :----------------------------------------- | :----------------------------------------------------- |
+| `<Br count={2} as="newline" />` | `br(count?)`     | `count?: number`, `as?: 'newline' \| 'br'` | Appends newlines; HTML mode also supports `<br>` tags. |
+| `<Break />` / `<NewLine />`     | `br(count?)`     | `count?: number`, `as?: 'newline' \| 'br'` | Aliases for `<Br />`.                                  |
+| `<RawHtml html="..." />`        | `rawHtml(html)`  | `html: string`                             | Inserts pre-sanitized, trusted HTML without escaping.  |
 
 ```tsx
-import { Ul, Ol, Li, List } from '@teleframe/view/native';
+import { Br, RawHtml } from '@teleframe/view/native';
 
-// 1. Unordered bullet presets: 'bullet' | 'dash' | 'check' | 'cross' | 'star' | 'arrow'
-<Ul bullet="check" spacing={1}>
-    <Li>Automated tests passing</Li>
-    <Li>Security audit clean</Li>
-</Ul>
-
-// 2. Numbered sequence: 'dot' (1.) | 'paren' (1)) | 'roman' (I.) | 'alpha' (A.)
-<Ol start={1} numberStyle="roman">
-    <Li>Initialize client</Li>
-    <Li>Configure webhooks</Li>
-</Ol>
-
-// 3. Custom item overrides & multiline indentation:
-<Ul indentMultiline>
-    <Li marker="⚡" indent={1}>High-priority task with multiple\nlines of detailed notes</Li>
-</Ul>
-```
-
-#### Declarative Collection Mapping (`<Each>`):
-
-```tsx
-import { Each, Li, Ul } from '@teleframe/view/native';
-
-<Each items={users} as="ul" marker="• ">
-    {(user, index) => (
-        <Li>
-            {user.name} ({user.role})
-        </Li>
-    )}
-</Each>;
-```
-
----
-
-### 4. Widgets & Control Flow
-
-#### Visual Progress Bar (`<ProgressBar>` / `progress`):
-
-```tsx
-import { ProgressBar, progress } from '@teleframe/view/native';
-
-// Styles: 'blocks' (■■□□) | 'bar' (██░░) | 'circle' (●●○○) | 'emoji' (🟩⬜) | 'slider' (━━🔘━━)
-<ProgressBar value={75} total={100} style="bar" showPercent mono />;
-// Output: <code>███████░░░ 75%</code>
-```
-
-#### Conditional Rendering (`<Show>` / `show`):
-
-```tsx
-import { Show, Bold, Italic } from '@teleframe/view/native';
-
-<Show when={user.isVip} fallback={<Italic>Standard Member</Italic>}>
-    <Bold>🌟 VIP Member Active</Bold>
-</Show>;
-```
-
-#### Raw HTML Escape Hatch (`<RawHtml>` / `rawHtml`):
-
-```tsx
-import { RawHtml } from '@teleframe/view/native';
-
-// Bypasses entity escaping ONLY for pre-sanitized, trusted HTML:
-<RawHtml html="<b>trusted <i>HTML</i> markup</b>" />;
+<>
+    Line 1
+    <Br count={2} />
+    <RawHtml html="<b>trusted <i>HTML</i> markup</b>" />
+</>;
 ```
 
 ---
@@ -332,31 +264,79 @@ import { RawHtml } from '@teleframe/view/native';
 
 Every formatting primitive can be written as a Telegram HTML intrinsic tag, a JSX alias, a PascalCase component, or a lowercase function call:
 
-| Telegram HTML                       | Intrinsic JSX (and aliases)                 | JSX Component          | Function                   |
-| :---------------------------------- | :------------------------------------------ | :--------------------- | :------------------------- |
-| `<b>` / `<strong>`                  | `<b>`, `<strong>`                           | `<Bold>`               | `bold()`, `b()`            |
-| `<i>` / `<em>`                      | `<i>`, `<em>`                               | `<Italic>`             | `italic()`, `i()`          |
-| `<u>` / `<ins>`                     | `<u>`, `<ins>`                              | `<Underline>`          | `underline()`, `u()`       |
-| `<s>` / `<strike>` / `<del>`        | `<s>`, `<strike>`, `<del>`                  | `<Strike>`             | `strike()`, `s()`, `del()` |
-| `<tg-spoiler>`                      | `<tg-spoiler>`, `<span class="tg-spoiler">` | `<Spoiler>`            | `spoiler()`                |
-| `<a href="...">`                    | `<a href="...">`                            | `<Link>`               | `link()`, `a()`            |
-| `<a href="tg://user?id=...">`       | `<user id={...}>`                           | `<User>`               | `user()`                   |
-| `<tg-emoji emoji-id="...">`         | `<tg-emoji emoji-id="...">`                 | `<Emoji>`              | `emoji()`                  |
-| `<tg-time unix="..." format="...">` | `<tg-time unix={...} format="...">`         | `<Time>`               | `time()`                   |
-| `<code>`                            | `<code>`, `<mono>`                          | `<Code>`, `<Mono>`     | `code()`, `mono()`         |
-| `<pre><code class="language-...">`  | `<pre>`, `<codeblock language="...">`       | `<Pre>`, `<CodeBlock>` | `pre()`, `codeblock()`     |
-| `<blockquote>`                      | `<blockquote>`                              | `<Blockquote>`         | `blockquote()`             |
+| Telegram HTML                       | Intrinsic JSX (and aliases)                              | JSX Component          | Function                   |
+| :---------------------------------- | :------------------------------------------------------- | :--------------------- | :------------------------- |
+| `<b>` / `<strong>`                  | `<b>`, `<strong>`                                        | `<Bold>`               | `bold()`, `b()`            |
+| `<i>` / `<em>`                      | `<i>`, `<em>`                                            | `<Italic>`             | `italic()`, `i()`          |
+| `<u>` / `<ins>`                     | `<u>`, `<ins>`                                           | `<Underline>`          | `underline()`, `u()`       |
+| `<s>` / `<strike>` / `<del>`        | `<s>`, `<strike>`, `<del>`                               | `<Strike>`             | `strike()`, `s()`, `del()` |
+| `<tg-spoiler>`                      | `<tg-spoiler>`, `<spoiler>`, `<span class="tg-spoiler">` | `<Spoiler>`            | `spoiler()`                |
+| `<a href="...">`                    | `<a href="...">`, `<link href="...">`                    | `<Link>`               | `link()`, `a()`            |
+| `<a href="tg://user?id=...">`       | `<user id={...}>`, `<link userId={...}>`                 | `<User>`               | `user()`, `mention()`      |
+| `<tg-emoji emoji-id="...">`         | `<tg-emoji emoji-id="...">`, `<emoji id="...">`          | `<Emoji>`              | `emoji()`                  |
+| `<tg-time unix="..." format="...">` | `<tg-time unix={...}>`, `<time date={...} format="...">` | `<Time>`               | `time()`                   |
+| `<code>`                            | `<code>`, `<mono>`                                       | `<Code>`, `<Mono>`     | `code()`, `mono()`         |
+| `<pre><code class="language-...">`  | `<pre>`, `<codeblock language="...">`                    | `<Pre>`, `<CodeBlock>` | `pre()`, `codeblock()`     |
+| `<blockquote>`                      | `<blockquote>`, `<quote>`                                | `<Blockquote>`         | `blockquote()`, `quote()`  |
+| `\n` / `<br>`                       | `<br>`, `<break>`, `<newline>`                           | `<Br>`                 | `br()`                     |
+| —                                   | —                                                        | `<RawHtml>`            | `rawHtml()`, `raw()`       |
 
 ```tsx
 // 1. JSX components
 <><Bold>Order #42</Bold> — <Italic>confirmed</Italic></>
 
-// 2. Intrinsic HTML tags
-<><strong>Order #42</strong> — <em>confirmed</em></>
+// 2. Intrinsic HTML tags (including unprefixed aliases)
+<><strong>Order #42</strong> — <spoiler>secret</spoiler> <emoji id="5368324170671202286">👍</emoji></>
 
 // 3. Functional helpers (no JSX)
 [bold('Order #42'), ' — ', italic('confirmed')]
 ```
+
+---
+
+### Optional Helpers (`@teleframe/view/native/helpers` & `helpers`)
+
+Core `@teleframe/view/native` models Telegram Bot API primitives directly. Convenience composition, chunking, diff, and webhook payload helpers live in `@teleframe/view/native/helpers` and are also exposed as `helpers` from `@teleframe/view/native`:
+
+```ts
+import { bold, helpers } from '@teleframe/view/native';
+import {
+    expandableQuote,
+    isSameMessage,
+    join,
+    lines,
+    renderChunks,
+    renderHtmlChunks,
+    splitRenderedMessage,
+    toHtmlPayload,
+    toMessagePayload,
+    toWebhookHtml,
+    toWebhookMessage,
+} from '@teleframe/view/native/helpers';
+
+const tree = lines(
+    bold('Deployment Complete'),
+    join(['Service:', 'api-gateway']),
+    expandableQuote('All 12 healthchecks passed.'),
+);
+
+// Ready-to-send payloads (validate 'message' length 1..4096 by default)
+const entityPayload = toMessagePayload(tree); // { text, entities }
+const htmlPayload = helpers.toHtmlPayload(tree); // { text, parse_mode: 'HTML' }
+
+// Serverless / Edge webhook payloads (Cloudflare Workers, Hono, Elysia, Deno Deploy)
+const webhookJson = toWebhookMessage(chatId, tree); // { method: 'sendMessage', chat_id, text, entities }
+const webhookHtml = toWebhookHtml(chatId, tree); // { method: 'sendMessage', chat_id, text, parse_mode: 'HTML' }
+
+// Skip redundant editMessageText calls to avoid 400 "message is not modified"
+if (!isSameMessage(previousPayload, entityPayload)) {
+    await bot.api.editMessageText(chatId, messageId, entityPayload.text, {
+        entities: entityPayload.entities,
+    });
+}
+```
+
+Available helpers: `lines(...items)`, `join(items, separator?)`, `expandableQuote(children)`, `mention(id, children)`, `isSameMessage(prev, next)`, `splitRenderedMessage(rendered, options?)`, `renderChunks(node, options?)`, `renderHtmlChunks(node, options?)`, `toMessagePayload(node, options?)`, `toHtmlPayload(node, options?)`, `toWebhookMessage(chatId, node, extra?)`, `toWebhookHtml(chatId, node, extra?)`.
 
 ---
 
@@ -415,7 +395,7 @@ Telegram Bot API enforces formatting rules. The package validates supported comp
 
 ---
 
-## Telegram Limits & Validation
+## Telegram Limits, Chunking & Validation
 
 Telegram Bot API enforces strict character count limits:
 
@@ -442,29 +422,75 @@ Telegram Bot API enforces strict character count limits:
 ### Enabling Pre-flight Validation:
 
 ```tsx
-import { render, renderToString } from '@teleframe/view/native';
+import {
+    render,
+    renderCaption,
+    renderChecked,
+    renderMessage,
+    renderToString,
+} from '@teleframe/view/native';
 
-// 1. In render() (MessageEntity mode):
-const { text, entities } = render(screen, { validate: 'message' });
+// 1. Strict helpers with length validation enabled by default:
+const { text, entities } = renderMessage(screen); // validates 'message' (1..4096)
+const { text: caption, entities: caption_entities } = renderCaption(captionTree); // validates 'caption' (0..1024)
+const checked = renderChecked(screen, 'message');
 
-// 2. For media captions:
-const { text: caption, entities: caption_entities } = render(captionTree, { validate: 'caption' });
-
-// 3. In renderToString() (HTML string mode):
+// 2. Opt-in via render() / renderToString():
+const { text: t2, entities: e2 } = render(screen, { validate: 'message' });
 const html = renderToString(screen, { validate: 'message' });
 ```
 
 > [!NOTE]
-> The package never truncates output. Length validation is opt-in; when enabled, it throws `TelegramLimitError` with the measured length and excess characters.
+> The package never silently truncates output. `renderMessage()`, `renderCaption()`, and `renderChecked()` enable length validation by default; `render()` and `renderToString()` keep it opt-in for backward compatibility. When enabled, overflow or empty message text throws `TelegramLimitError` with the measured length and excess characters.
+
+### Splitting Long Messages (`renderChunks`, `renderHtmlChunks`, `splitRenderedMessage`)
+
+When a message can legitimately exceed `4,096` UTF-16 code units (or `1,024` for captions), split it safely instead of truncating. The chunker never cuts inside UTF-16 surrogate pairs (emojis), atomic entities (`custom_emoji`, `date_time`), or breaks entity offset math:
+
+```tsx
+import {
+    Bold,
+    Br,
+    render,
+    renderChunks,
+    renderHtmlChunks,
+    splitRenderedMessage,
+} from '@teleframe/view/native';
+
+// 1. Compile and split directly into MessageEntity[] chunks
+const chunks = renderChunks(
+    <>
+        <Bold>Report</Bold>
+        <Br count={2} />
+        {longReport}
+    </>,
+    { maxLength: 4096, preferBoundaries: true }, // target: 'message' | 'caption'
+);
+for (const { text, entities } of chunks) {
+    await bot.api.sendMessage(chatId, text, { entities });
+}
+
+// 2. Compile and split directly into Telegram HTML chunks
+const htmlChunks = renderHtmlChunks(longTree, { target: 'message' });
+
+// 3. Or split an already-compiled RenderResult
+const compiled = render(longTree);
+const preSplit = splitRenderedMessage(compiled, { maxLength: 1024, target: 'caption' });
+```
 
 ---
 
 ## Security Model & URL Scheme Whitelist
 
-Security validation failures throw the exported `TelegramSecurityError` (`instanceof Error`). Other invalid component arguments may throw a regular `Error`; nesting and length validation use `TelegramNestingError` and `TelegramLimitError`, respectively.
+All errors inherit from `TeleframeError` and carry isolated cross-realm `Symbol.for` brand markers (`ERROR_BRAND`), so `err instanceof ...` checks never collide between sibling subclasses and stay reliable across duplicate bundled copies:
+
+- `TelegramSecurityError` — prohibited URL schemes (`javascript:`, `data:`, `vbscript:`) or unsafe user IDs.
+- `TelegramValidationError` — missing/invalid component props, async function components, or invalid chunking options.
+- `TelegramNestingError` — invalid Telegram tag nesting or Rich-only tags rendered with the Native engine.
+- `TelegramLimitError` — UTF-16 parsed text length outside `1..4096` (message) or `0..1024` (caption).
 
 1. **Automatic HTML Entity Escaping**:
-   All dynamic expressions, variables, list markers, and divider characters are escaped automatically:
+   All dynamic expressions, text nodes, and attributes are escaped automatically:
     - `&` → `&amp;`
     - `<` → `&lt;`
     - `>` → `&gt;`
