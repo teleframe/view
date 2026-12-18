@@ -27,10 +27,11 @@ export const ManifestoPage = () => {
                 <Code>400 Bad Request: can&apos;t parse entities</Code> errors and spamming user
                 chats with new messages on every tap.
                 <Br count={2} />
-                After authoring <Code>tg-widgets</Code> (now deprecated on npm and GitHub), an
-                epiphany emerged: all Telegram presentation formats (Native HTML, Telegraph, Rich
-                Text, Widgets) share a single tree-structured nature and should be authored with
-                familiar, type-safe JSX/TSX.
+                After authoring <Code>tg-widgets</Code> (now deprecated on npm and GitHub), a clear
+                principle emerged: every Telegram presentation target — Native HTML,{' '}
+                <Code>MessageEntity[]</Code>, and Rich Messages (Bot API 10.1–10.5) — shares the
+                same tree-structured model and belongs in type-safe, zero-dependency JSX/TSX or
+                composable helper builders.
             </Blockquote>
             <Br count={2} />
             {/* Why JSX */}

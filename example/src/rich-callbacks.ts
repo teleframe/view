@@ -3,7 +3,9 @@
  * @module examples/src/rich-callbacks
  */
 
-import type { Bot } from 'grammy';
+import type { InputRichMessage, RichHtmlResult } from '@teleframe/view/rich';
+import { isSameRichMessage } from '@teleframe/view/rich/helpers';
+import { type Bot, type Context, GrammyError } from 'grammy';
 import {
     DEFAULT_RICH_WIZARD_STATE,
     compileRichButtonsBlocks,
@@ -33,57 +35,108 @@ import {
 } from './rich-callback-state';
 import { deliverRichMessage, runRichDraftStream } from './tasks';
 
+const lastRichMessage = new Map<string, InputRichMessage>();
+
+const getMessageKey = (ctx: Context): string | undefined => {
+    const chatId = ctx.chat?.id;
+    const messageId = ctx.callbackQuery?.message?.message_id;
+    return chatId !== undefined && messageId !== undefined ? `${chatId}:${messageId}` : undefined;
+};
+
+const isMessageNotModified = (err: unknown): boolean =>
+    err instanceof GrammyError && err.description.toLowerCase().includes('message is not modified');
+
+const safeAnswer = async (ctx: Context, text?: string): Promise<void> => {
+    try {
+        await ctx.answerCallbackQuery(text ? { text } : undefined);
+    } catch {
+        // Callback query may already be answered or expired; ignore cleanly
+    }
+};
+
+/**
+ * Edits a Rich callback message, skipping redundant API calls via `isSameRichMessage()`
+ * and swallowing Telegram's `'message is not modified'` error while always answering the callback.
+ */
+const safeEditRich = async (
+    ctx: Context,
+    blocksMsg: InputRichMessage,
+    htmlResult: RichHtmlResult,
+    title: string,
+    toastText?: string,
+): Promise<void> => {
+    const key = getMessageKey(ctx);
+    if (key && isSameRichMessage(lastRichMessage.get(key), blocksMsg)) {
+        await safeAnswer(ctx, toastText);
+        return;
+    }
+
+    try {
+        await deliverRichMessage(ctx, blocksMsg, htmlResult, {
+            mode: 'edit',
+            title,
+        });
+        if (key) {
+            lastRichMessage.set(key, blocksMsg);
+        }
+    } catch (err) {
+        if (!isMessageNotModified(err)) {
+            throw err;
+        }
+    } finally {
+        await safeAnswer(ctx, toastText);
+    }
+};
+
 /**
  * Registers all Rich Message interactive callback handlers onto the bot instance.
  */
 export const registerRichCallbacks = (bot: Bot): void => {
     bot.callbackQuery('rich_overview', async (ctx) => {
         const firstName = ctx.from?.first_name ?? 'Explorer';
-        await deliverRichMessage(
+        await safeEditRich(
             ctx,
             compileRichOverviewBlocks({ firstName }),
             compileRichOverviewHtml({ firstName }),
-            { mode: 'edit', title: 'Rich Messages Overview' },
+            'Rich Messages Overview',
         );
-        await ctx.answerCallbackQuery();
     });
 
     bot.callbackQuery('rich_tables', async (ctx) => {
-        await deliverRichMessage(ctx, compileRichTablesBlocks(), compileRichTablesHtml(), {
-            mode: 'edit',
-            title: 'Rich Tables, Details & Footnotes',
-        });
-        await ctx.answerCallbackQuery();
+        await safeEditRich(
+            ctx,
+            compileRichTablesBlocks(),
+            compileRichTablesHtml(),
+            'Rich Tables, Details & Footnotes',
+        );
     });
 
     bot.callbackQuery('rich_media_math', async (ctx) => {
-        await deliverRichMessage(ctx, compileRichMediaMathBlocks(), compileRichMediaMathHtml(), {
-            mode: 'edit',
-            title: 'Rich Media, LaTeX Math & Map',
-        });
-        await ctx.answerCallbackQuery();
+        await safeEditRich(
+            ctx,
+            compileRichMediaMathBlocks(),
+            compileRichMediaMathHtml(),
+            'Rich Media, LaTeX Math & Map',
+        );
     });
 
     bot.callbackQuery('rich_functional', async (ctx) => {
-        await deliverRichMessage(ctx, compileRichFunctionalBlocks(), compileRichFunctionalHtml(), {
-            mode: 'edit',
-            title: 'Zero-JSX Functional Rich Builder',
-        });
-        await ctx.answerCallbackQuery();
+        await safeEditRich(
+            ctx,
+            compileRichFunctionalBlocks(),
+            compileRichFunctionalHtml(),
+            'Zero-JSX Functional Rich Builder',
+        );
     });
 
     bot.callbackQuery('rich_buttons_hub', async (ctx) => {
         const state = getButtonState(getSessionKey(ctx.chat?.id, ctx.from?.id));
-        await deliverRichMessage(
+        await safeEditRich(
             ctx,
             compileRichButtonsBlocks(state),
             compileRichButtonsHtml(state),
-            {
-                mode: 'edit',
-                title: 'Rich Buttons & Interaction Lab',
-            },
+            'Rich Buttons & Interaction Lab',
         );
-        await ctx.answerCallbackQuery();
     });
 
     bot.callbackQuery(/^rbtn:/, async (ctx) => {
@@ -103,30 +156,23 @@ export const registerRichCallbacks = (bot: Bot): void => {
             state.selectedPlan = plan;
             state.lastAction = `Selected tier: ${plan.toUpperCase()}`;
         }
-        await deliverRichMessage(
+        await safeEditRich(
             ctx,
             compileRichButtonsBlocks(state),
             compileRichButtonsHtml(state),
-            {
-                mode: 'edit',
-                title: 'Rich Buttons & Interaction Lab',
-            },
+            'Rich Buttons & Interaction Lab',
+            state.lastAction,
         );
-        await ctx.answerCallbackQuery({ text: state.lastAction });
     });
 
     bot.callbackQuery('rich_wizard', async (ctx) => {
         const state = getWizardState(getSessionKey(ctx.chat?.id, ctx.from?.id));
-        await deliverRichMessage(
+        await safeEditRich(
             ctx,
             compileRichWizardBlocks(state),
             compileRichWizardHtml(state),
-            {
-                mode: 'edit',
-                title: 'Interactive Rich Configurator',
-            },
+            'Interactive Rich Configurator',
         );
-        await ctx.answerCallbackQuery();
     });
 
     bot.callbackQuery(/^rwiz:/, async (ctx) => {
@@ -142,20 +188,16 @@ export const registerRichCallbacks = (bot: Bot): void => {
         else if (data === 'rwiz:toggle:skip_entities')
             state.skipEntityDetection = !state.skipEntityDetection;
         else if (data === 'rwiz:toggle:draft') state.useDraftThinking = !state.useDraftThinking;
-        await deliverRichMessage(
+        await safeEditRich(
             ctx,
             compileRichWizardBlocks(state),
             compileRichWizardHtml(state),
-            {
-                mode: 'edit',
-                title: 'Interactive Rich Configurator',
-            },
+            'Interactive Rich Configurator',
         );
-        await ctx.answerCallbackQuery();
     });
 
     bot.callbackQuery('rich_draft_start', async (ctx) => {
-        await ctx.answerCallbackQuery({ text: 'Streaming Rich draft with <Thinking>...' });
+        await safeAnswer(ctx, 'Streaming Rich draft with <Thinking>...');
         await runRichDraftStream(ctx);
     });
 
@@ -167,16 +209,12 @@ export const registerRichCallbacks = (bot: Bot): void => {
             compiledBlocks: payload.blocks,
             compiledHtml: payload.html,
         };
-        await deliverRichMessage(
+        await safeEditRich(
             ctx,
             compileRichInspectorBlocks(props),
             compileRichInspectorHtml(props),
-            {
-                mode: 'edit',
-                title: 'Rich IR & Payload Inspector',
-            },
+            'Rich IR & Payload Inspector',
         );
-        await ctx.answerCallbackQuery();
     });
 
     bot.callbackQuery(/^rinsp:/, async (ctx) => {
@@ -185,16 +223,12 @@ export const registerRichCallbacks = (bot: Bot): void => {
         const mode = (rawMode === 'html' ? 'html' : 'blocks') as RichInspectorMode;
         const payload = getInspectorTargetPayload(target);
         const props = { target, mode, compiledBlocks: payload.blocks, compiledHtml: payload.html };
-        await deliverRichMessage(
+        await safeEditRich(
             ctx,
             compileRichInspectorBlocks(props),
             compileRichInspectorHtml(props),
-            {
-                mode: 'edit',
-                title: 'Rich IR & Payload Inspector',
-            },
+            'Rich IR & Payload Inspector',
         );
-        await ctx.answerCallbackQuery();
     });
 };
 

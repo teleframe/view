@@ -19,7 +19,7 @@ export const StartPage = ({
     return (
         <>
             {/* Header title */}
-            <Bold>🚀 Welcome to Telegram Markup!</Bold>
+            <Bold>🚀 Welcome to @teleframe/view!</Bold>
             <Br count={2} />
             {/* Personalized greeting & creator links */}
             Hello, <User id={userId}>{firstName}</User>!
@@ -31,10 +31,12 @@ export const StartPage = ({
             <Blockquote expandable>
                 <Bold>💡 Concept: «A Message is a Page»</Bold>
                 <Br />
-                Telegram Markup brings the declarative power of modern web development (JSX/TSX)
-                directly into Telegram Bot API. Instead of concatenating raw strings or fighting
-                fragile Markdown parsing, you build reactive screens with component architecture,
-                strict type safety, and automatic escaping.
+                <Code>@teleframe/view</Code> brings declarative JSX/TSX and zero-JSX builders
+                directly to the Telegram Bot API with zero runtime dependencies. One universal JSX
+                runtime compiles both <Bold>Native</Bold> messages (HTML &amp;{' '}
+                <Code>MessageEntity[]</Code>) and <Bold>Rich Messages</Bold> (tables, collapsible
+                details, LaTeX math, maps, buttons, and streaming <Code>&lt;Thinking&gt;</Code>{' '}
+                drafts) with automatic escaping and pre-flight validation.
             </Blockquote>
             <Br count={2} />
             {/* Forum Topics Notice if in a forum supergroup */}
@@ -53,10 +55,10 @@ export const StartPage = ({
             ) : null}
             {/* Technology stack & navigation prompt */}
             Stack: <Link href="https://bun.sh">Bun</Link> +{' '}
-            <Link href="https://grammy.dev">grammY</Link> + <Code>JSX / TSX</Code> +{' '}
-            <Code>Zero-JSX Functional API</Code>.
+            <Link href="https://grammy.dev">grammY</Link> + <Code>Native &amp; Rich JSX</Code> +{' '}
+            <Code>Helpers &amp; Chunking</Code>.
             <Br />
-            Select a category below to explore the native markup engine:
+            Select a screen below to explore interactive Native or Rich demos:
         </>
     );
 };
