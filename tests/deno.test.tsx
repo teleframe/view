@@ -1,7 +1,7 @@
 /**
  * @fileoverview Deno runtime verification test suite
  * Tests JSX rendering, intrinsic elements, entities compilation,
- * functional helpers, sanitization, and security in native Deno environment.
+ * functional helpers, chunking, Rich Messages, sanitization, and security in native Deno environment.
  */
 
 if (typeof Deno !== 'undefined') {
@@ -30,6 +30,13 @@ if (typeof Deno !== 'undefined') {
         link,
         TelegramSecurityError,
     } = await import('@teleframe/view/native');
+
+    const { isSameMessage, toWebhookMessage, renderChunks } =
+        await import('@teleframe/view/native/helpers');
+
+    const { render: renderRich, P, H1, Thinking } = await import('@teleframe/view/rich');
+    const { isSameRichMessage, toRichWebhookMessage, createRichDraftStream } =
+        await import('@teleframe/view/rich/helpers');
 
     const rootMarkup = await import('@teleframe/view');
 
@@ -143,7 +150,98 @@ if (typeof Deno !== 'undefined') {
         if (!threw) throw new Error('Expected TelegramSecurityError for javascript: protocol');
     });
 
-    Deno.test('Deno: root umbrella package re-exports', () => {
+    Deno.test('Deno: native helpers (isSameMessage, toWebhookMessage, renderChunks)', () => {
+        const a = render(<Bold>Hello</Bold>);
+        const b = render(<Bold>Hello</Bold>);
+        if (!isSameMessage(a, b)) throw new Error('Expected isSameMessage to be true');
+
+        const webhook = toWebhookMessage(99, <Bold>Hi</Bold>);
+        if (webhook.method !== 'sendMessage' || webhook.chat_id !== 99 || webhook.text !== 'Hi') {
+            throw new Error(`Unexpected webhook payload: ${JSON.stringify(webhook)}`);
+        }
+
+        const chunks = renderChunks(<Bold>{'word '.repeat(10)}</Bold>, { maxLength: 18 });
+        if (chunks.length < 3) {
+            throw new Error(`Expected >= 3 chunks, got ${chunks.length}`);
+        }
+    });
+
+    Deno.test('Deno: rich rendering and helpers', async () => {
+        const doc = renderRich(
+            <>
+                <H1>Deno Rich</H1>
+                <P>Ready</P>
+            </>,
+        );
+        if (doc.blocks?.length !== 2) {
+            throw new Error(`Expected 2 blocks, got ${doc.blocks?.length}`);
+        }
+        if (
+            !isSameRichMessage(
+                doc,
+                renderRich(
+                    <>
+                        <H1>Deno Rich</H1>
+                        <P>Ready</P>
+                    </>,
+                ),
+            )
+        ) {
+            throw new Error('Expected isSameRichMessage to be true');
+        }
+
+        const webhook = toRichWebhookMessage(42, <P>OK</P>);
+        if (webhook.method !== 'sendRichMessage' || webhook.chat_id !== 42) {
+            throw new Error(`Unexpected rich webhook payload: ${JSON.stringify(webhook)}`);
+        }
+
+        let finalBlocks = 0;
+        const stream = createRichDraftStream({
+            draftId: 123,
+            minIntervalMs: 5000,
+            async sendDraft() {},
+            async sendFinal(payload) {
+                finalBlocks = payload.blocks?.length ?? 0;
+            },
+        });
+        const sent = await stream.update(
+            <>
+                <Thinking>Thinking...</Thinking>
+                <P>Draft</P>
+            </>,
+        );
+        if (!sent) throw new Error('Expected first draft update to send');
+        await stream.complete(
+            <>
+                <Thinking>Thinking...</Thinking>
+                <P>Final</P>
+            </>,
+        );
+        if (finalBlocks !== 1) {
+            throw new Error(`Expected Thinking stripped on complete, got ${finalBlocks} blocks`);
+        }
+    });
+
+    Deno.test('Deno: universal JSX runtime & root umbrella package re-exports', () => {
+        const nativeHtml = renderToString(
+            <>
+                <spoiler>secret</spoiler> <user id={42}>Bob</user>
+            </>,
+        );
+        if (nativeHtml !== '<tg-spoiler>secret</tg-spoiler> <a href="tg://user?id=42">Bob</a>') {
+            throw new Error(`Universal Native JSX failed: ${nativeHtml}`);
+        }
+
+        const richOut = renderRich(
+            <>
+                <h1>Title</h1>
+                <p>Body</p>
+            </>,
+        );
+        if (richOut.blocks?.length !== 2) {
+            throw new Error(`Universal Rich JSX failed: ${JSON.stringify(richOut)}`);
+        }
+
         const html = rootMarkup.renderToString(rootMarkup.Bold({ children: 'Root working!' }));
         if (html !== '<b>Root working!</b>') {
             throw new Error(`Root package failed: ${html}`);

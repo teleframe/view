@@ -3,7 +3,17 @@
  */
 
 import { describe, expect, test } from 'bun:test';
-import { escapeAttr, escapeHtml, render, renderHTML, renderToString } from '../lib/render';
+import {
+    escapeAttr,
+    escapeHtml,
+    render,
+    renderCaption,
+    renderChecked,
+    renderHTML,
+    renderMessage,
+    renderToString,
+} from '../lib/render';
+import { TelegramLimitError } from '../lib/validation';
 
 describe('HTML Escaping Utilities', () => {
     test('escapeHtml escapes &, <, and >', () => {
@@ -61,5 +71,26 @@ describe('renderToString Core Serializer', () => {
 
     test('renderHTML is alias of renderToString', () => {
         expect(renderHTML).toBe(renderToString);
+    });
+});
+
+describe('Strict Pre-flight Render Helpers', () => {
+    test('renderChecked and renderMessage validate message limits by default', () => {
+        const valid = <b>Hello</b>;
+        expect(renderChecked(valid)).toEqual(render(valid));
+        expect(renderMessage(valid)).toEqual(render(valid));
+
+        expect(() => renderChecked('')).toThrow(TelegramLimitError);
+        expect(() => renderMessage('')).toThrow(TelegramLimitError);
+        expect(() => renderChecked('a'.repeat(4097))).toThrow(TelegramLimitError);
+        expect(() => renderMessage('a'.repeat(4097))).toThrow(TelegramLimitError);
+    });
+
+    test('renderCaption and renderChecked(..., "caption") enforce caption limits', () => {
+        expect(renderCaption('')).toEqual({ text: '', entities: [] });
+        expect(renderChecked('', 'caption')).toEqual({ text: '', entities: [] });
+
+        expect(() => renderCaption('a'.repeat(1025))).toThrow(TelegramLimitError);
+        expect(() => renderChecked('a'.repeat(1025), 'caption')).toThrow(TelegramLimitError);
     });
 });

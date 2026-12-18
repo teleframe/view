@@ -3,7 +3,7 @@
  */
 
 import { describe, expect, test } from 'bun:test';
-import { RawHtml, rawHtml, renderHtml, renderToString } from '../lib';
+import { Bold, RawHtml, rawHtml, render, renderHtml, renderToString } from '../lib';
 
 describe('RawHtml - Basic Rendering and Function Signatures', () => {
     test('renders trusted raw HTML string without escaping in JSX', () => {
@@ -92,5 +92,17 @@ describe('RawHtml - Complex Telegram Tags & Formatting', () => {
         const mention = '<a href="tg://user?id=123456789">@developer</a>';
         const result = renderToString(<RawHtml html={mention} />);
         expect(result).toBe(mention);
+    });
+
+    test('decodes HTML entities and <br> in render() and aligns following entity UTF-16 offset', () => {
+        const tree = (
+            <>
+                <RawHtml html="a &#38; b<br>c" />
+                <Bold>d</Bold>
+            </>
+        );
+        const compiled = render(tree);
+        expect(compiled.text).toBe('a & b\ncd');
+        expect(compiled.entities).toEqual([{ type: 'bold', offset: 7, length: 1 }]);
     });
 });
