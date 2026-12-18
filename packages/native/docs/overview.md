@@ -24,20 +24,21 @@ Developers building Telegram bots historically face three major challenges when 
 `@teleframe/view/native` treats Telegram messages as componentized user interfaces:
 
 ```tsx
-import { Bold, Each, Italic, Link, Show, render, renderToString } from '@teleframe/view/native';
+import { Bold, Br, Italic, Link, render, renderToString } from '@teleframe/view/native';
 
 function ProfileCard({ user, orders }) {
     return (
         <>
             <Bold>{user.name}</Bold> — <Link href={`https://t.me/${user.username}`}>Profile</Link>
-            <br count={2} />
-            <Show when={user.isVip} fallback={<i>Standard Member</i>}>
-                <b>🌟 VIP Customer</b>
-            </Show>
-            <br count={2} />
-            <Each items={orders} as="ol" start={1}>
-                {(order) => `${order.title} ($${order.price})`}
-            </Each>
+            <Br count={2} />
+            {user.isVip ? <Bold>🌟 VIP Customer</Bold> : <Italic>Standard Member</Italic>}
+            <Br count={2} />
+            {orders.map((order, i) => (
+                <>
+                    {i + 1}. {order.title} (${order.price})
+                    <Br />
+                </>
+            ))}
         </>
     );
 }
@@ -54,6 +55,6 @@ const html = renderToString(<ProfileCard user={currentUser} orders={recentOrders
 ### Core Design Principles
 
 - **Automatic Sanitization**: All interpolated text is automatically sanitized for Telegram Bot API HTML (`&` $\rightarrow$ `&amp;`, `<` $\rightarrow$ `&lt;`, `>` $\rightarrow$ `&gt;`).
-- **No Runtime Dependencies**: The package has no runtime dependencies. Bun and Node.js ESM imports are covered by the package release checks; other runtimes have not been verified as part of this package's release checks.
-- **Strict Typing**: Full IntelliSense support for intrinsic Telegram tags (`<b>`, `<code>`, `<tg-spoiler>`, `<tg-time>`, etc.) and high-level layout widgets.
-- **Telegram-Focused Validation**: Runtime checks enforce the implemented nesting rules before a result is returned.
+- **No Runtime Dependencies**: The package has no runtime dependencies. Bun, Node.js ESM, and Deno are supported.
+- **Strict Typing**: Full IntelliSense support for intrinsic Telegram tags (`<b>`, `<code>`, `<tg-spoiler>`, `<tg-time>`, etc.) and components.
+- **Telegram-Focused Validation**: Runtime checks enforce the implemented nesting rules before a result is returned, and `renderMessage()` / `renderCaption()` / `renderChecked()` validate length limits by default.
