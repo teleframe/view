@@ -1,3 +1,4 @@
+/** @jsxImportSource @teleframe/view/native */
 /**
  * @fileoverview Unit tests for single-pass component evaluation and strict required value validations.
  */

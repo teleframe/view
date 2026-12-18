@@ -1,3 +1,4 @@
+/** @jsxImportSource @teleframe/view/native */
 /**
  * @fileoverview Compile-time type checking tests with @ts-expect-error
  */

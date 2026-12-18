@@ -37,6 +37,7 @@ import {
     Summary,
     Table,
     Td,
+    TelegramSecurityError,
     Th,
     Thinking,
     Time,
@@ -346,7 +347,7 @@ describe('Telegram Bot API 10.5 Rich Messages Schema Contract', () => {
                     </Button>
                 </ButtonRow>,
             ),
-        ).toThrow(RichValidationError);
+        ).toThrow(TelegramSecurityError);
         expect(() =>
             render(
                 <ButtonRow>
