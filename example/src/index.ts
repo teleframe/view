@@ -3,6 +3,8 @@
  * @module examples/src/index
  */
 
+import { Bold } from '@teleframe/view/native';
+import { toHtmlPayload } from '@teleframe/view/native/helpers';
 import type { Context } from 'grammy';
 import { bot } from './bot';
 import { registerCallbacks } from './callbacks';
@@ -82,7 +84,8 @@ bot.command('rename', async (ctx) => {
     if (threadId) {
         const name = ctx.match?.trim() || 'Native Components';
         await renameTopic(ctx, threadId, name);
-        await ctx.reply(`✅ Topic renamed to <b>${name}</b>`, { parse_mode: 'HTML' });
+        const renamed = toHtmlPayload(['✅ Topic renamed to ', Bold(name)]);
+        await ctx.reply(renamed.text, { parse_mode: renamed.parse_mode });
     }
 });
 
@@ -116,6 +119,7 @@ bot.command('lists', async (ctx) => {
 
 bot.command(['widgets', 'bars'], async (ctx) => {
     const { text, entities } = renderWidgetsPage();
+    // grammy@1.35.0 @grammyjs/types predates Bot API 9.0/10.4 entity variants (e.g. date_time)
     await ctx.reply(text, { entities: entities as never, reply_markup: getMenuKeyboard() });
 });
 

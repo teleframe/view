@@ -6,9 +6,10 @@
 import { render, renderToString } from '@teleframe/view/native';
 import type { InputRichMessage, RichHtmlResult } from '@teleframe/view/rich';
 import { bot } from '../bot';
+import { requireTargetUserId } from '../env';
 import { sendRawRichMessage, sendRawRichMessageDraft } from '../tasks/rich-delivery';
 
-export const TARGET_CHAT_ID = 2202303388;
+export const TARGET_CHAT_ID = requireTargetUserId();
 
 export interface TestReport {
     name: string;
@@ -50,6 +51,7 @@ export async function sendEntityTest(name: string, jsxTree: any): Promise<void> 
     try {
         const { text, entities } = render(jsxTree);
         const res = await bot.api.sendMessage(TARGET_CHAT_ID, text, {
+            // grammy@1.35.0 @grammyjs/types predates Bot API 9.0/10.4 entity variants (e.g. date_time)
             entities: entities as never,
         });
         reports.push({

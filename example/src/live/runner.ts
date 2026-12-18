@@ -4,11 +4,12 @@
  */
 
 import { bot } from '../bot';
+import { requireTargetUserId } from '../env';
 import { render, renderToString } from '@teleframe/view/native';
 import { stripTelegramHtml } from '../../../packages/native/lib/validation/limits';
 import type { LiveSendReport } from './types';
 
-export const TARGET_CHAT_ID = 2202303388;
+export const TARGET_CHAT_ID = requireTargetUserId();
 export const liveReports: LiveSendReport[] = [];
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -81,6 +82,7 @@ export async function sendEntitiesLive(
         const { text, entities } = render(jsxTree, validate ? { validate } : undefined);
         const res = await executeWithFloodControl(() =>
             bot.api.sendMessage(TARGET_CHAT_ID, text, {
+                // grammy@1.35.0 @grammyjs/types predates Bot API 9.0/10.4 entity variants (e.g. date_time)
                 entities: entities as never,
             }),
         );

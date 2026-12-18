@@ -21,7 +21,7 @@ import { realWorldTree } from './scenarios-nested';
 export function runEdgeScenarios() {
     console.log('\n📂 3. BOUNDARY MESSAGES (Limits & Encodings):');
     console.log(
-        '------------------------------------------------------------------------------------------------',
+        '----------------------------------------------------------------------------------------------------',
     );
 
     const limitHeader = '📏 Exact 4096 UTF-16 Code Units Limit Message\n\n';
@@ -42,9 +42,7 @@ export function runEdgeScenarios() {
         'HTML',
         1000,
         5,
-        () => {
-            renderToString(exact4096Tree, { validate: 'message' });
-        },
+        () => renderToString(exact4096Tree, { validate: 'message' }),
     );
     measureScenario(
         'Boundary Messages',
@@ -52,9 +50,7 @@ export function runEdgeScenarios() {
         'ENTITIES',
         1000,
         5,
-        () => {
-            render(exact4096Tree, { validate: 'message' });
-        },
+        () => render(exact4096Tree, { validate: 'message' }),
     );
 
     const captionHeader = '📷 Photo Caption: ';
@@ -67,9 +63,7 @@ export function runEdgeScenarios() {
         'HTML',
         2000,
         5,
-        () => {
-            renderToString(exact1024CaptionTree, { validate: 'caption' });
-        },
+        () => renderToString(exact1024CaptionTree, { validate: 'caption' }),
     );
     measureScenario(
         'Boundary Messages',
@@ -77,9 +71,7 @@ export function runEdgeScenarios() {
         'ENTITIES',
         2000,
         5,
-        () => {
-            render(exact1024CaptionTree, { validate: 'caption' });
-        },
+        () => render(exact1024CaptionTree, { validate: 'caption' }),
     );
 
     const unicodeTree = (
@@ -98,9 +90,7 @@ export function runEdgeScenarios() {
         'HTML',
         5000,
         5,
-        () => {
-            renderToString(unicodeTree);
-        },
+        () => renderToString(unicodeTree),
     );
     measureScenario(
         'Boundary Messages',
@@ -108,9 +98,7 @@ export function runEdgeScenarios() {
         'ENTITIES',
         5000,
         5,
-        () => {
-            render(unicodeTree);
-        },
+        () => render(unicodeTree),
     );
 
     const rawHtmlTree = (
@@ -128,9 +116,7 @@ export function runEdgeScenarios() {
         'HTML',
         5000,
         5,
-        () => {
-            renderToString(rawHtmlTree);
-        },
+        () => renderToString(rawHtmlTree),
     );
     measureScenario(
         'Boundary Messages',
@@ -138,16 +124,14 @@ export function runEdgeScenarios() {
         'ENTITIES',
         5000,
         5,
-        () => {
-            render(rawHtmlTree);
-        },
+        () => render(rawHtmlTree),
     );
 }
 
 export function runValidationScenarios() {
     console.log('\n📂 4. VALIDATION OVERHEAD ANALYSIS:');
     console.log(
-        '------------------------------------------------------------------------------------------------',
+        '----------------------------------------------------------------------------------------------------',
     );
 
     measureScenario(
@@ -156,9 +140,7 @@ export function runValidationScenarios() {
         'HTML',
         5000,
         5,
-        () => {
-            renderToString(realWorldTree);
-        },
+        () => renderToString(realWorldTree),
     );
     measureScenario(
         'Validation Overhead',
@@ -166,9 +148,7 @@ export function runValidationScenarios() {
         'HTML',
         5000,
         5,
-        () => {
-            renderToString(realWorldTree, { validate: 'message' });
-        },
+        () => renderToString(realWorldTree, { validate: 'message' }),
     );
     measureScenario(
         'Validation Overhead',
@@ -176,9 +156,7 @@ export function runValidationScenarios() {
         'ENTITIES',
         5000,
         5,
-        () => {
-            render(realWorldTree);
-        },
+        () => render(realWorldTree),
     );
     measureScenario(
         'Validation Overhead',
@@ -186,8 +164,6 @@ export function runValidationScenarios() {
         'ENTITIES',
         5000,
         5,
-        () => {
-            render(realWorldTree, { validate: 'message' });
-        },
+        () => render(realWorldTree, { validate: 'message' }),
     );
 }

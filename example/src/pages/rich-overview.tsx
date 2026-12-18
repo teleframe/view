@@ -46,7 +46,7 @@ export const RichOverviewPage = ({ firstName = 'Explorer' }: RichOverviewProps =
     return (
         <>
             <Anchor name="rich-top" />
-            <H1>💎 Rich Messages (Bot API 10.1 / 10.2)</H1>
+            <H1>💎 Rich Messages (Bot API 10.1–10.5)</H1>
             <P>
                 Welcome, <Bold>{firstName}</Bold>! <Code>@teleframe/view/rich</Code> compiles a
                 single JSX or functional tree into native Telegram Rich Messages via{' '}
@@ -85,15 +85,21 @@ export const RichOverviewPage = ({ firstName = 'Explorer' }: RichOverviewProps =
                 Pull-quote block (<Code>&lt;Aside&gt;</Code>) for editorial callouts.
                 <Cite>@teleframe/view/rich</Cite>
             </Aside>
-            <H3>3. Ordered Lists &amp; grammY Delivery</H3>
+            <H3>3. Ordered Lists &amp; Bot API Delivery</H3>
             <Ol start={2} type="a">
-                <Li>Build screen in TSX with @jsxImportSource @teleframe/view/rich</Li>
-                <Li>Compile via render(tree) or renderHtml(tree)</Li>
-                <Li>Send via ctx.replyWithRichMessage(msg) or ctx.api.sendRichMessage(...)</Li>
+                <Li>Author screens in TSX with the universal @teleframe/view JSX runtime</Li>
+                <Li>Compile via render(tree), renderHtml(tree), or asRichMessage(tree)</Li>
+                <Li>Send via sendRichMessage JSON or edit in place with isSameRichMessage()</Li>
             </Ol>
             <CodeBlock language="typescript">
-                {`const richMsg = render(<RichOverviewPage />);
-await ctx.replyWithRichMessage(richMsg as never);`}
+                {`import { asRichMessage } from '@teleframe/view/rich/helpers';
+
+const body = { chat_id, ...asRichMessage(<RichOverviewPage />) };
+await fetch(\`https://api.telegram.org/bot\${token}/sendRichMessage\`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+});`}
             </CodeBlock>
             <ButtonRow align="center">
                 <Button type="callback_data" style="primary" data="rich_tables">

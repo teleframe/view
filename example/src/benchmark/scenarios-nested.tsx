@@ -1,5 +1,5 @@
 /**
- * @fileoverview Nested benchmark scenario trees
+ * @fileoverview Nested benchmark scenario trees (static cached & dynamic per-request JSX)
  * @module example/benchmark/scenarios-nested
  */
 
@@ -21,11 +21,11 @@ import {
 } from '@teleframe/view/native';
 import { measureScenario } from './runner';
 
-export const realWorldTree = (
+const buildRealWorldTree = (region: string, pct: number) => (
     <>
         <Bold>🚀 Production Cluster Status</Bold>
         <br />
-        Cluster: <Link href="https://example.com/cluster">EU-Central-1</Link>
+        Cluster: <Link href="https://example.com/cluster">{region}</Link>
         <Blockquote expandable>
             <Bold>Service Checks:</Bold>
             <Br />✓ API Gateway: <Code>active</Code>
@@ -40,21 +40,23 @@ export const realWorldTree = (
             Monday, June 10, 2024
         </Time>
         <br />
-        <User id={2202303388}>Alex (Lead SRE)</User>
+        <User id={123456789}>Alex (Lead SRE)</User>
         <br />
-        {'[███████████░] 95%'}
+        {`[███████████░] ${pct}%`}
     </>
 );
+
+export const realWorldTree = buildRealWorldTree('EU-Central-1', 95);
 
 export function runNestedScenarios(): void {
     console.log('\n📂 2. NESTED MESSAGES (Deep Chains & Cascades):');
     console.log(
-        '------------------------------------------------------------------------------------------------',
+        '----------------------------------------------------------------------------------------------------',
     );
 
     const depths = [1, 2, 4, 8, 16, 24, 32];
     for (const d of depths) {
-        let tree: any = 'Leaf Nested Text';
+        let tree: unknown = 'Leaf Nested Text';
         for (let level = 0; level < d; level++) {
             const Tag =
                 level % 4 === 0
@@ -64,7 +66,7 @@ export function runNestedScenarios(): void {
                       : level % 4 === 2
                         ? Underline
                         : Strike;
-            tree = Tag(tree);
+            tree = Tag(tree as string);
         }
         measureScenario(
             'Nested Chains',
@@ -72,9 +74,7 @@ export function runNestedScenarios(): void {
             'HTML',
             3000,
             5,
-            () => {
-                renderToString(tree);
-            },
+            () => renderToString(tree as never),
         );
         measureScenario(
             'Nested Chains',
@@ -82,23 +82,47 @@ export function runNestedScenarios(): void {
             'ENTITIES',
             3000,
             5,
-            () => {
-                render(tree);
-            },
+            () => render(tree as never),
         );
     }
 
-    measureScenario('Nested Messages', '2.2 Real-World Compound Dashboard', 'HTML', 5000, 5, () => {
-        renderToString(realWorldTree);
-    });
+    let tick = 0;
     measureScenario(
         'Nested Messages',
-        '2.2 Real-World Compound Dashboard',
+        '2.2 Compound Dashboard (static cached)',
+        'HTML',
+        5000,
+        5,
+        () => renderToString(realWorldTree),
+    );
+    measureScenario(
+        'Nested Messages',
+        '2.2 Compound Dashboard (static cached)',
+        'ENTITIES',
+        5000,
+        5,
+        () => render(realWorldTree),
+    );
+    measureScenario(
+        'Nested Messages',
+        '2.2 Compound Dashboard (dynamic JSX)',
+        'HTML',
+        5000,
+        5,
+        () => {
+            tick += 1;
+            return renderToString(buildRealWorldTree('EU-Central-1', 90 + (tick % 10)));
+        },
+    );
+    measureScenario(
+        'Nested Messages',
+        '2.2 Compound Dashboard (dynamic JSX)',
         'ENTITIES',
         5000,
         5,
         () => {
-            render(realWorldTree);
+            tick += 1;
+            return render(buildRealWorldTree('EU-Central-1', 90 + (tick % 10)));
         },
     );
 
@@ -116,7 +140,7 @@ export function runNestedScenarios(): void {
                 </Time>
             </Blockquote>
             <Blockquote>
-                <User id={2202303388}>Alex</User>
+                <User id={123456789}>Alex</User>
             </Blockquote>
             <Link href="https://example.com">
                 <Bold>Bold Link</Bold>
@@ -129,9 +153,7 @@ export function runNestedScenarios(): void {
         'HTML',
         5000,
         5,
-        () => {
-            renderToString(identicalSpanTree);
-        },
+        () => renderToString(identicalSpanTree),
     );
     measureScenario(
         'Nested Messages',
@@ -139,8 +161,6 @@ export function runNestedScenarios(): void {
         'ENTITIES',
         5000,
         5,
-        () => {
-            render(identicalSpanTree);
-        },
+        () => render(identicalSpanTree),
     );
 }
