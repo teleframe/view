@@ -3,6 +3,7 @@
  * @module @teleframe/view/rich/components/buttons/button
  */
 
+import { markTag } from '@core';
 import type { RichButtonTagProps } from '../../jsx-types.ts';
 import type { RichElement } from '../shared.ts';
 
@@ -53,3 +54,4 @@ export function Button(props: RichButtonTagProps): RichElement {
  * Functional helper for `<Button>`.
  */
 export const button = Button;
+markTag(Button, 'tg-button');

@@ -3,6 +3,7 @@
  * @module @teleframe/view/rich/components/advanced/reference
  */
 
+import { markTag } from '@core';
 import type { RichChildren, RichReferenceTagProps } from '../../jsx-types.ts';
 import type { RichElement } from '../shared.ts';
 
@@ -38,3 +39,4 @@ export function Reference(
  * Functional helper for `<Reference>`.
  */
 export const reference = Reference;
+markTag(Reference, 'tg-reference');

@@ -3,6 +3,7 @@
  * @module @teleframe/view/native/components/code/code
  */
 
+import { markTag } from '@core';
 import type { CodeChildren, TelegramNativeElement } from '../../tags/base.ts';
 import type { Language } from '../../tags/languages.ts';
 import type { NativeCodeProps } from './types.ts';
@@ -48,6 +49,7 @@ export function Code(propsOrChildren: NativeCodeProps | CodeChildren): TelegramN
         props: { children: propsOrChildren as CodeChildren },
     };
 }
+markTag(Code, 'code');
 
 /**
  * Functional helper for monospace code without JSX: `code('const x = 1')`.
@@ -55,5 +57,6 @@ export function Code(propsOrChildren: NativeCodeProps | CodeChildren): TelegramN
 export const code = (children: CodeChildren, language?: Language): TelegramNativeElement => {
     return language ? Code({ children, language }) : Code(children);
 };
+markTag(code, 'code');
 
 export default Code;

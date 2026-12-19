@@ -12,7 +12,7 @@ export class TelegramNestingError extends TeleframeError {
     /** Cross-realm brand symbol unique to `TelegramNestingError`. */
     static override readonly ERROR_BRAND: symbol = TELEGRAM_NESTING_ERROR_SYMBOL;
     /** Instance marker for cross-realm `instanceof TelegramNestingError`. */
-    readonly [TELEGRAM_NESTING_ERROR_SYMBOL] = true;
+    declare readonly [TELEGRAM_NESTING_ERROR_SYMBOL]: true;
     /** Disallowed ancestor tag identifier */
     public readonly parentTag: string;
     /** Offending nested child tag identifier */
@@ -35,6 +35,7 @@ export class TelegramNestingError extends TeleframeError {
             ...details,
         });
         this.name = 'TelegramNestingError';
+        (this as unknown as Record<symbol, unknown>)[TELEGRAM_NESTING_ERROR_SYMBOL] = true;
         this.parentTag = parentTag;
         this.childTag = childTag;
         this.path = path;

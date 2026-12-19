@@ -8,7 +8,7 @@ import { createRichTag, type RichTagComponent } from '../shared.ts';
 /**
  * Inline subscript text (`<sub>`), compiled to a `subscript` entity in `RichText.entities`.
  */
-export const Sub: RichTagComponent = createRichTag('sub');
+export const Sub: RichTagComponent = /* @__PURE__ */ createRichTag('sub');
 
 /**
  * Functional helper for `<Sub>`.

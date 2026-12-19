@@ -22,7 +22,7 @@ export class RichLimitError extends TeleframeError {
     /** Cross-realm brand symbol unique to `RichLimitError`. */
     static override readonly ERROR_BRAND: symbol = RICH_LIMIT_ERROR_SYMBOL;
     /** Instance marker for cross-realm `instanceof RichLimitError`. */
-    readonly [RICH_LIMIT_ERROR_SYMBOL] = true;
+    declare readonly [RICH_LIMIT_ERROR_SYMBOL]: true;
     /** Specific limit category that was exceeded. */
     readonly limitType: RichLimitType;
     /** Measured value that exceeded the limit. */
@@ -46,6 +46,7 @@ export class RichLimitError extends TeleframeError {
             limit,
         });
         this.name = 'RichLimitError';
+        (this as unknown as Record<symbol, unknown>)[RICH_LIMIT_ERROR_SYMBOL] = true;
         this.limitType = limitType;
         this.actual = actual;
         this.limit = limit;
@@ -59,7 +60,7 @@ export class RichValidationError extends TeleframeError {
     /** Cross-realm brand symbol unique to `RichValidationError`. */
     static override readonly ERROR_BRAND: symbol = RICH_VALIDATION_ERROR_SYMBOL;
     /** Instance marker for cross-realm `instanceof RichValidationError`. */
-    readonly [RICH_VALIDATION_ERROR_SYMBOL] = true;
+    declare readonly [RICH_VALIDATION_ERROR_SYMBOL]: true;
 
     /** Creates a `RichValidationError` with `code: 'VALIDATION'`. */
     constructor(message: string, context?: RichErrorContext) {
@@ -69,5 +70,6 @@ export class RichValidationError extends TeleframeError {
             ...context,
         });
         this.name = 'RichValidationError';
+        (this as unknown as Record<symbol, unknown>)[RICH_VALIDATION_ERROR_SYMBOL] = true;
     }
 }

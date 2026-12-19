@@ -3,6 +3,7 @@
  * @module @teleframe/view/rich/components/media/document
  */
 
+import { markTag } from '@core';
 import type { RichMediaTagProps } from '../../jsx-types.ts';
 import type { RichElement } from '../shared.ts';
 
@@ -30,3 +31,4 @@ export const tgDocument = Document;
  * Shorthand functional alias for `<Document>`.
  */
 export const doc = Document;
+markTag(Document, 'tg-document');

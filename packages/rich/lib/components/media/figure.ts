@@ -17,7 +17,7 @@ import { createRichTag, type RichTagComponent } from '../shared.ts';
  * </Figure>
  * ```
  */
-export const Figure: RichTagComponent = createRichTag('figure');
+export const Figure: RichTagComponent = /* @__PURE__ */ createRichTag('figure');
 
 /**
  * Functional helper for `<Figure>`.

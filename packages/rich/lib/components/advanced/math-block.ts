@@ -8,7 +8,7 @@ import { createRichTag, type RichTagComponent } from '../shared.ts';
 /**
  * Block-level LaTeX mathematical expression (`<tg-math-block>`), compiled to `mathematical_expression`.
  */
-export const MathBlock: RichTagComponent = createRichTag('tg-math-block');
+export const MathBlock: RichTagComponent = /* @__PURE__ */ createRichTag('tg-math-block');
 
 /**
  * Functional helper for `<MathBlock>`.

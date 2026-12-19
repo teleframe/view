@@ -3,6 +3,7 @@
  * @module @teleframe/view/native/components/pre/pre
  */
 
+import { markTag } from '@core';
 import type { NativeChildren, TelegramNativeElement } from '../../tags/base.ts';
 import type { Language } from '../../tags/languages.ts';
 import type { NativePreProps } from './types.ts';
@@ -48,6 +49,7 @@ export function Pre(propsOrChildren: NativePreProps | NativeChildren): TelegramN
         props: { children: propsOrChildren as NativeChildren },
     };
 }
+markTag(Pre, 'pre');
 
 /**
  * Functional helper for preformatted block without JSX: `pre('code', 'typescript')`.
@@ -55,5 +57,6 @@ export function Pre(propsOrChildren: NativePreProps | NativeChildren): TelegramN
 export const pre = (children: NativeChildren, language?: Language): TelegramNativeElement => {
     return language ? Pre({ children, language }) : Pre(children);
 };
+markTag(pre, 'pre');
 
 export default Pre;

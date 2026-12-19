@@ -3,6 +3,7 @@
  * @module @teleframe/view/rich/components/table/td
  */
 
+import { markTag } from '@core';
 import type { RichChildren, RichTableCellTagProps } from '../../jsx-types.ts';
 import { isPropsObject, type RichElement } from '../shared.ts';
 
@@ -46,3 +47,4 @@ export function Td(propsOrChildren: RichTableCellTagProps | RichChildren): RichE
  * Functional helper for `<Td>`.
  */
 export const td = Td;
+markTag(Td, 'td');

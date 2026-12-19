@@ -3,9 +3,9 @@
  * @module @teleframe/view/native/components/time/time
  */
 
+import { Time as CoreTime, markTag } from '@core';
 import type { TelegramNativeElement } from '../../tags/base.ts';
 import type { TimeFormat } from '../../tags/time.ts';
-import { normalizeTimeFormat, normalizeTimestamp } from '../../tags/time.ts';
 import type { NativeTimeProps } from './types.ts';
 
 /**
@@ -33,75 +33,9 @@ export function Time(
     formatArg?: TimeFormat,
     fallbackArg?: string,
 ): TelegramNativeElement {
-    let props: any;
-    if (propsOrValue instanceof Date) {
-        props = { date: propsOrValue, format: formatArg, fallback: fallbackArg };
-    } else if (
-        typeof propsOrValue === 'number' ||
-        typeof propsOrValue === 'bigint' ||
-        typeof propsOrValue === 'string'
-    ) {
-        props = { unix: propsOrValue, format: formatArg, fallback: fallbackArg };
-    } else {
-        props = propsOrValue;
-    }
-
-    const {
-        children,
-        unix,
-        date,
-        format,
-        relative,
-        weekday,
-        dateShort,
-        dateLong,
-        timeShort,
-        timeLong,
-        locale,
-        fallback: fallbackProp,
-    } = props ?? {};
-
-    const timestamp = normalizeTimestamp(unix !== undefined ? unix : date);
-    const dateObj = new Date(timestamp * 1000);
-
-    let resolvedFormat = format;
-    if (!resolvedFormat) {
-        if (relative) {
-            resolvedFormat = 'r';
-        } else {
-            let parts = '';
-            if (weekday) parts += 'w';
-            if (dateLong) parts += 'D';
-            else if (dateShort) parts += 'd';
-            if (timeLong) parts += 'T';
-            else if (timeShort) parts += 't';
-
-            if (parts) resolvedFormat = parts;
-        }
-    }
-
-    const normalizedFormat = normalizeTimeFormat(resolvedFormat);
-
-    let resolvedFallback = children;
-    if (resolvedFallback === undefined || resolvedFallback === null) {
-        if (typeof fallbackProp === 'function') {
-            resolvedFallback = fallbackProp(dateObj);
-        } else if (typeof fallbackProp === 'string') {
-            resolvedFallback = fallbackProp;
-        } else {
-            resolvedFallback = locale ? dateObj.toLocaleString(locale) : dateObj.toLocaleString();
-        }
-    }
-
-    return {
-        type: 'tg-time',
-        props: {
-            unix: timestamp,
-            format: normalizedFormat,
-            children: resolvedFallback,
-        },
-    };
+    return CoreTime(propsOrValue as never, formatArg, fallbackArg) as TelegramNativeElement;
 }
+markTag(Time, 'tg-time');
 
 /**
  * Functional helper for formatted date/time without JSX: `time(date, 'relative')` or `time(props)`.
@@ -116,5 +50,6 @@ export const time = (
     }
     return Time(dateOrUnixOrProps as Date | number | string | bigint, format, fallback);
 };
+markTag(time, 'tg-time');
 
 export default Time;

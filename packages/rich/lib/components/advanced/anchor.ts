@@ -3,6 +3,7 @@
  * @module @teleframe/view/rich/components/advanced/anchor
  */
 
+import { markTag } from '@core';
 import type { RichElement } from '../shared.ts';
 
 /** Properties for `<Anchor>` named target block component. */
@@ -35,3 +36,4 @@ export function Anchor(props: AnchorProps | string): RichElement {
  * Functional helper for `<Anchor>`.
  */
 export const anchor: typeof Anchor = Anchor;
+markTag(Anchor, 'a');

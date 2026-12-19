@@ -65,7 +65,7 @@ export class TeleframeError extends Error {
     /** Cross-realm brand symbol checked by `Symbol.hasInstance`. */
     static readonly ERROR_BRAND: symbol = TELEFRAME_ERROR_SYMBOL;
     /** Cross-realm brand marker used by `Symbol.hasInstance`. */
-    readonly [TELEFRAME_ERROR_SYMBOL] = true;
+    declare readonly [TELEFRAME_ERROR_SYMBOL]: true;
     /** Engine scope that raised the error. */
     readonly scope: TeleframeErrorScope;
     /** Machine-readable error category code. */
@@ -94,6 +94,7 @@ export class TeleframeError extends Error {
         };
         const formatted = `${formatErrorHeader(resolvedDetails)} ${cleanMessage}${formatErrorFooter(resolvedDetails)}`;
         super(formatted);
+        (this as unknown as Record<symbol, unknown>)[TELEFRAME_ERROR_SYMBOL] = true;
         this.name = 'TeleframeError';
         this.rawMessage = cleanMessage;
         this.scope = resolvedDetails.scope!;
@@ -143,11 +144,12 @@ export class TelegramSecurityError extends TeleframeError {
     /** Cross-realm brand symbol unique to `TelegramSecurityError`. */
     static override readonly ERROR_BRAND: symbol = TELEGRAM_SECURITY_ERROR_SYMBOL;
     /** Instance marker for cross-realm `instanceof TelegramSecurityError`. */
-    readonly [TELEGRAM_SECURITY_ERROR_SYMBOL] = true;
+    declare readonly [TELEGRAM_SECURITY_ERROR_SYMBOL]: true;
 
     /** Creates a security validation error with `code: 'SECURITY'`. */
     constructor(message: string, details?: Omit<TeleframeErrorDetails, 'code'>) {
         super(message, { scope: 'Telegram Markup', ...details, code: 'SECURITY' });
+        (this as unknown as Record<symbol, unknown>)[TELEGRAM_SECURITY_ERROR_SYMBOL] = true;
         this.name = 'TelegramSecurityError';
     }
 }
@@ -159,11 +161,12 @@ export class TelegramValidationError extends TeleframeError {
     /** Cross-realm brand symbol unique to `TelegramValidationError`. */
     static override readonly ERROR_BRAND: symbol = TELEGRAM_VALIDATION_ERROR_SYMBOL;
     /** Instance marker for cross-realm `instanceof TelegramValidationError`. */
-    readonly [TELEGRAM_VALIDATION_ERROR_SYMBOL] = true;
+    declare readonly [TELEGRAM_VALIDATION_ERROR_SYMBOL]: true;
 
     /** Creates a validation error with `code: 'VALIDATION'`. */
     constructor(message: string, details?: Omit<TeleframeErrorDetails, 'code'>) {
         super(message, { scope: 'Telegram Markup', ...details, code: 'VALIDATION' });
+        (this as unknown as Record<symbol, unknown>)[TELEGRAM_VALIDATION_ERROR_SYMBOL] = true;
         this.name = 'TelegramValidationError';
     }
 }

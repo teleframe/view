@@ -9,7 +9,7 @@ import { createRichTag, type RichTagComponent } from '../shared.ts';
  * Caption element (`<caption>`) for `<Table>`.
  * Automatically placed first inside `<table>` in HTML output regardless of child order.
  */
-export const Caption: RichTagComponent = createRichTag('caption');
+export const Caption: RichTagComponent = /* @__PURE__ */ createRichTag('caption');
 
 /**
  * Functional helper for `<Caption>`.

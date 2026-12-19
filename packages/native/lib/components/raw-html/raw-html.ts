@@ -3,7 +3,7 @@
  * @module @teleframe/view/native/components/raw-html/raw-html
  */
 
-import { RAW_HTML_TYPE } from '@core';
+import { RawHtml as CoreRawHtml, RAW_HTML_TYPE } from '@core';
 import type { TelegramNativeElement } from '../../tags/base.ts';
 import type { NativeRawHtmlProps } from './types.ts';
 
@@ -21,11 +21,7 @@ export function RawHtml(props: NativeRawHtmlProps): TelegramNativeElement;
  */
 export function RawHtml(html: string): TelegramNativeElement;
 export function RawHtml(propsOrHtml: NativeRawHtmlProps | string): TelegramNativeElement {
-    const html = typeof propsOrHtml === 'string' ? propsOrHtml : propsOrHtml.html;
-    return {
-        type: RAW_HTML_TYPE,
-        props: { html },
-    };
+    return CoreRawHtml(propsOrHtml as never) as TelegramNativeElement;
 }
 
 /**

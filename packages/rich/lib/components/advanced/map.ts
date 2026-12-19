@@ -3,6 +3,7 @@
  * @module @teleframe/view/rich/components/advanced/map
  */
 
+import { markTag } from '@core';
 import type { RichMapTagProps } from '../../jsx-types.ts';
 import type { RichElement } from '../shared.ts';
 
@@ -32,3 +33,4 @@ export function Map(props: RichMapTagProps): RichElement {
  * Functional helper for `<Map>`.
  */
 export const map = Map;
+markTag(Map, 'tg-map');

@@ -3,6 +3,7 @@
  * @module @teleframe/view/rich/components/text/blockquote
  */
 
+import { markTag } from '@core';
 import type { RichBlockquoteTagProps, RichChildren } from '../../jsx-types.ts';
 import { isPropsObject, type RichElement } from '../shared.ts';
 
@@ -31,3 +32,4 @@ export function Blockquote(propsOrChildren: RichBlockquoteTagProps | RichChildre
  * Functional helper for `<Blockquote>`.
  */
 export const blockquote = Blockquote;
+markTag(Blockquote, 'blockquote');

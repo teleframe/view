@@ -3,6 +3,7 @@
  * @module @teleframe/view/native/components/underline/underline
  */
 
+import { markTag } from '@core';
 import type { NativeChildren, TelegramNativeElement } from '../../tags/base.ts';
 import type { NativeUnderlineProps } from './types.ts';
 
@@ -35,6 +36,7 @@ export function Underline(
         props: { children: propsOrChildren as NativeChildren },
     };
 }
+markTag(Underline, 'u');
 
 /**
  * Functional helper for underline text without JSX: `underline('Hello')` or `underline('Hello', 'ins')`.
@@ -45,5 +47,6 @@ export const underline = (
 ): TelegramNativeElement => {
     return tagName ? Underline({ children, tagName }) : Underline(children);
 };
+markTag(underline, 'u');
 
 export default Underline;

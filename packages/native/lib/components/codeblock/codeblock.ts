@@ -3,6 +3,7 @@
  * @module @teleframe/view/native/components/codeblock/codeblock
  */
 
+import { markTag } from '@core';
 import type { TelegramNativeElement } from '../../tags/base.ts';
 import type { NativeCodeblockProps } from './types.ts';
 
@@ -53,6 +54,7 @@ export function CodeBlock(
         props: { children: code },
     };
 }
+markTag(CodeBlock, 'pre');
 
 /**
  * Functional helper for code block without JSX: `codeblock('const x = 1;', 'typescript')`.
@@ -66,6 +68,7 @@ export const codeBlock = (
     }
     return CodeBlock(codeOrProps);
 };
+markTag(codeBlock, 'pre');
 
 /**
  * Shorthand alias for `<CodeBlock>`.

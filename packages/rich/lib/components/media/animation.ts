@@ -3,6 +3,7 @@
  * @module @teleframe/view/rich/components/media/animation
  */
 
+import { markTag } from '@core';
 import type { RichMediaTagProps } from '../../jsx-types.ts';
 import type { RichElement } from '../shared.ts';
 
@@ -25,3 +26,4 @@ export function Animation(props: RichMediaTagProps): RichElement {
  * Functional helper for `<Animation>`.
  */
 export const animation = Animation;
+markTag(Animation, 'tg-animation');

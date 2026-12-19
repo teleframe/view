@@ -3,6 +3,7 @@
  * @module @teleframe/view/native/components/italic/italic
  */
 
+import { markTag } from '@core';
 import type { NativeChildren, TelegramNativeElement } from '../../tags/base.ts';
 import type { NativeItalicProps } from './types.ts';
 
@@ -33,6 +34,7 @@ export function Italic(propsOrChildren: NativeItalicProps | NativeChildren): Tel
         props: { children: propsOrChildren as NativeChildren },
     };
 }
+markTag(Italic, 'i');
 
 /**
  * Functional helper for italic text without JSX: `italic('Hello')` or `italic('Hello', 'em')`.
@@ -40,5 +42,6 @@ export function Italic(propsOrChildren: NativeItalicProps | NativeChildren): Tel
 export const italic = (children: NativeChildren, tagName?: 'i' | 'em'): TelegramNativeElement => {
     return tagName ? Italic({ children, tagName }) : Italic(children);
 };
+markTag(italic, 'i');
 
 export default Italic;

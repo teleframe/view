@@ -3,6 +3,7 @@
  * @module @teleframe/view/rich/components/advanced/details
  */
 
+import { markTag } from '@core';
 import type { RichChildren, RichDetailsTagProps } from '../../jsx-types.ts';
 import { isPropsObject, type RichElement } from '../shared.ts';
 
@@ -51,3 +52,4 @@ export function Details(propsOrChildren: RichDetailsTagProps | RichChildren): Ri
  * Functional helper for `<Details>`.
  */
 export const details = Details;
+markTag(Details, 'details');

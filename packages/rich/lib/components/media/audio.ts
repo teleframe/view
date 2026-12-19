@@ -3,6 +3,7 @@
  * @module @teleframe/view/rich/components/media/audio
  */
 
+import { markTag } from '@core';
 import type { RichMediaTagProps } from '../../jsx-types.ts';
 import type { RichElement } from '../shared.ts';
 
@@ -25,3 +26,4 @@ export function Audio(props: RichMediaTagProps): RichElement {
  * Functional helper for `<Audio>`.
  */
 export const audio = Audio;
+markTag(Audio, 'audio');

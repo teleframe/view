@@ -8,7 +8,7 @@ import { createRichTag, type RichTagComponent } from '../shared.ts';
 /**
  * Muted footer block (`<footer>`), compiled to `InputRichBlockFooter`.
  */
-export const Footer: RichTagComponent = createRichTag('footer');
+export const Footer: RichTagComponent = /* @__PURE__ */ createRichTag('footer');
 
 /**
  * Functional helper for `<Footer>`.

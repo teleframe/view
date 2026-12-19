@@ -3,7 +3,7 @@
  * @module @teleframe/view/native/components/link/link
  */
 
-import { TelegramValidationError } from '@core';
+import { markTag, TelegramValidationError } from '@core';
 import type { NativeChildren, TelegramNativeElement } from '../../tags/base.ts';
 import { User } from '../user/index.ts';
 import type { NativeLinkProps } from './types.ts';
@@ -69,6 +69,7 @@ export function Link(
         tagPath: 'a',
     });
 }
+markTag(Link, 'a');
 
 /**
  * Functional helper for links without JSX: `link('https://example.com', 'Click here')`.

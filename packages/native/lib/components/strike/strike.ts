@@ -3,6 +3,7 @@
  * @module @teleframe/view/native/components/strike/strike
  */
 
+import { markTag } from '@core';
 import type { NativeChildren, TelegramNativeElement } from '../../tags/base.ts';
 import type { NativeStrikeProps } from './types.ts';
 
@@ -31,6 +32,7 @@ export function Strike(propsOrChildren: NativeStrikeProps | NativeChildren): Tel
         props: { children: propsOrChildren as NativeChildren },
     };
 }
+markTag(Strike, 's');
 
 /**
  * Functional helper for strikethrough text without JSX: `strike('Hello')`.
@@ -41,6 +43,7 @@ export const strike = (
 ): TelegramNativeElement => {
     return tagName ? Strike({ children, tagName }) : Strike(children);
 };
+markTag(strike, 's');
 
 /** Alias for `<Strike>`. */
 export const Strikethrough: typeof Strike = Strike;

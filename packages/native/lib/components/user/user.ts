@@ -3,7 +3,7 @@
  * @module @teleframe/view/native/components/user/user
  */
 
-import { TelegramSecurityError } from '../../sanitizer/index.ts';
+import { User as CoreUser, markTag } from '@core';
 import type { NativeChildren, TelegramNativeElement } from '../../tags/base.ts';
 import type { NativeUserProps } from './types.ts';
 
@@ -29,34 +29,9 @@ export function User(
     propsOrId: NativeUserProps | number | string | bigint,
     children?: NativeChildren,
 ): TelegramNativeElement {
-    let id: unknown;
-    let c: NativeChildren | undefined;
-    if (typeof propsOrId === 'object' && propsOrId !== null) {
-        id = (propsOrId as NativeUserProps).id;
-        c = (propsOrId as NativeUserProps).children;
-    } else {
-        id = propsOrId;
-        c = children;
-    }
-
-    if (id === undefined || id === null || String(id).trim() === '') {
-        throw new TelegramSecurityError('[Telegram Markup] <User> requires a valid "id" prop.');
-    }
-    const numId = Number(id);
-    if (!Number.isSafeInteger(numId) || numId <= 0) {
-        throw new TelegramSecurityError(
-            `[Telegram Markup] Invalid user ID: "${id}". Telegram user ID must be a positive integer.`,
-        );
-    }
-
-    return {
-        type: 'a',
-        props: {
-            href: `tg://user?id=${numId}`,
-            children: c,
-        },
-    };
+    return CoreUser(propsOrId as never, children) as TelegramNativeElement;
 }
+markTag(User, 'user');
 
 /**
  * Functional helper for user mentions without JSX: `user(123456789, 'Alice')`.

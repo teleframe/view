@@ -3,6 +3,7 @@
  * @module @teleframe/view/rich/components/media/img
  */
 
+import { markTag } from '@core';
 import type { RichMediaTagProps } from '../../jsx-types.ts';
 import type { RichElement } from '../shared.ts';
 
@@ -31,3 +32,4 @@ export function Img(props: RichMediaTagProps): RichElement {
  * Functional helper for `<Img>`.
  */
 export const img = Img;
+markTag(Img, 'img');

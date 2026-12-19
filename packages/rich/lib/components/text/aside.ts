@@ -8,7 +8,7 @@ import { createRichTag, type RichTagComponent } from '../shared.ts';
 /**
  * Pull-quotation block (`<aside>`), compiled to `InputRichBlockPullQuotation`.
  */
-export const Aside: RichTagComponent = createRichTag('aside');
+export const Aside: RichTagComponent = /* @__PURE__ */ createRichTag('aside');
 
 /**
  * Functional helper for `<Aside>`.

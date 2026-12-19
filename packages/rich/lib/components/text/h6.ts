@@ -8,7 +8,7 @@ import { createRichTag, type RichTagComponent } from '../shared.ts';
 /**
  * Level-6 section heading (`<h6>`), compiled to `InputRichBlockSectionHeading` (`size: 6`).
  */
-export const H6: RichTagComponent = createRichTag('h6');
+export const H6: RichTagComponent = /* @__PURE__ */ createRichTag('h6');
 
 /**
  * Functional helper for `<H6>`.

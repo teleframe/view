@@ -3,6 +3,7 @@
  * @module @teleframe/view/native/components/bold/bold
  */
 
+import { markTag } from '@core';
 import type { NativeChildren, TelegramNativeElement } from '../../tags/base.ts';
 import type { NativeBoldProps } from './types.ts';
 
@@ -33,6 +34,7 @@ export function Bold(propsOrChildren: NativeBoldProps | NativeChildren): Telegra
         props: { children: propsOrChildren as NativeChildren },
     };
 }
+markTag(Bold, 'b');
 
 /**
  * Functional helper for bold text without JSX: `bold('Hello')` or `bold('Hello', 'strong')`.
@@ -40,5 +42,6 @@ export function Bold(propsOrChildren: NativeBoldProps | NativeChildren): Telegra
 export const bold = (children: NativeChildren, tagName?: 'b' | 'strong'): TelegramNativeElement => {
     return tagName ? Bold({ children, tagName }) : Bold(children);
 };
+markTag(bold, 'b');
 
 export default Bold;

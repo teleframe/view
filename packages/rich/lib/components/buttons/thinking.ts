@@ -20,7 +20,7 @@ import { createRichTag, type RichTagComponent } from '../shared.ts';
  * );
  * ```
  */
-export const Thinking: RichTagComponent = createRichTag('tg-thinking');
+export const Thinking: RichTagComponent = /* @__PURE__ */ createRichTag('tg-thinking');
 
 /**
  * Functional helper for `<Thinking>`.
