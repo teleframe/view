@@ -1,0 +1,43 @@
+{
+    "$schema": "https://json.schemastore.org/tsconfig",
+    "compilerOptions": {
+        "lib": ["ESNext"],
+        "target": "ESNext",
+        "module": "ESNext",
+        "moduleResolution": "bundler",
+        "jsx": "react-jsx",
+        "jsxImportSource": "@teleframe/view",
+        "types": ["bun"],
+        "allowJs": true,
+        "paths": {
+            "@core": ["../packages/core/lib/index.ts"],
+            "@core/*": ["../packages/core/lib/*"],
+            "@native": ["../packages/native/lib/index.ts"],
+            "@native/*": ["../packages/native/lib/*"],
+            "@rich": ["../packages/rich/lib/index.ts"],
+            "@rich/*": ["../packages/rich/lib/*"],
+            "@teleframe/view": ["../src/index.ts"],
+            "@teleframe/view/native": ["../packages/native/lib/index.ts"],
+            "@teleframe/view/native/helpers": ["../packages/native/lib/helpers/index.ts"],
+            "@teleframe/view/rich": ["../packages/rich/lib/index.ts"],
+            "@teleframe/view/rich/helpers": ["../packages/rich/lib/helpers/index.ts"],
+            "@teleframe/view/jsx-runtime": ["../src/jsx-runtime.ts"],
+            "@teleframe/view/jsx-dev-runtime": ["../src/jsx-dev-runtime.ts"],
+            "@teleframe/view/native/jsx-runtime": ["../packages/native/lib/jsx-runtime.ts"],
+            "@teleframe/view/native/jsx-dev-runtime": ["../packages/native/lib/jsx-dev-runtime.ts"],
+            "@teleframe/view/rich/jsx-runtime": ["../packages/rich/lib/jsx-runtime.ts"],
+            "@teleframe/view/rich/jsx-dev-runtime": ["../packages/rich/lib/jsx-dev-runtime.ts"]
+        },
+        "strict": true,
+        "skipLibCheck": true,
+        "isolatedModules": true,
+        "allowImportingTsExtensions": true,
+        "noFallthroughCasesInSwitch": true,
+        "noImplicitOverride": true,
+        "noUnusedLocals": false,
+        "noUnusedParameters": false,
+        "noEmit": true
+    },
+    "include": ["src/**/*.ts", "src/**/*.tsx"],
+    "exclude": ["node_modules", ".cache"]
+}
