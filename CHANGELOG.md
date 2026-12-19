@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [0.5.1](https://github.com/teleframe/view/compare/v0.5.0...v0.5.1) (2026-12-19)
+
+
+### ⚡ Performance Improvements
+
+* **build:** enable esm code splitting, identifier minification, and pure annotations ([13a1ca4](https://github.com/teleframe/view/commit/13a1ca493b8d28fe08479eff50953e51d581187e))
+* **core:** deduplicate shared primitives, tag components, and purify namespace exports ([7101544](https://github.com/teleframe/view/commit/71015446c19ab221a75dd3f3f32058a9f084691e))
+
 ## [0.5.0](https://github.com/teleframe/view/compare/v0.4.1...v0.5.0) (2026-12-19)
 
 
