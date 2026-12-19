@@ -18,7 +18,8 @@ Instructions and architectural invariants for AI agents working in `@teleframe/v
     - `scripts/fnox/` & `scripts/fnox.ts` — Local (`fnox.local.toml`) and `age`-encrypted (`fnox.toml`) secret management helpers.
     - `scripts/check-branch.ts` — Git branch naming validation.
     - `scripts/verify-release.ts` — Pre-release checks (version parity, formatting, typechecking, tests, build, clean `npm pack` install, Deno checks).
-- `example/` — Interactive grammY bot (`@teleframe/view-example`) and local/live test & benchmark suites (`src/pages/`, `src/tasks/`, `src/topics/`, `src/benchmark/`, `src/live/`, `src/smoke/`).
+- `example/` — Interactive grammY bot (`@teleframe/view-example`) and local/live test suites (`src/pages/`, `src/tasks/`, `src/topics/`, `src/live/`, `src/smoke/`).
+- `bench/` — Benchmark workspace (`@teleframe/view-bench`): A/B vs `v0.4.1`, JS/TS competitors, Python comparison, and `renderChunks`/`Rich` microbenchmarks.
 - `tests/` — Cross-runtime tests (e.g., `tests/deno.test.tsx`).
 - `build.ts` — Root monorepo build orchestrator emitting a single pure-ESM `dist/` build (Bun/Node/Deno compatible) with `.d.ts` declarations and mirroring artifacts to `packages/*/dist/`.
 
@@ -29,6 +30,7 @@ Instructions and architectural invariants for AI agents working in `@teleframe/v
 - Typecheck: `bun run check` (and `bun run check:deno`)
 - Format: `bun run fmt` / `bun run fmt:check`
 - Build: `bun run build` (dev: `bun run build:dev`)
+- Bench: `bun run bench` (`bench:ab`, `bench:compare`, `bench:python`, `bench:view`)
 - Release check: `bun run verify:release`
 
 ## Core Invariants

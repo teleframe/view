@@ -12,11 +12,6 @@
 
 ---
 
-<!-- DEMO_SLOT: docs/assets/hero-rich-message.gif -->
-
-> [!NOTE]
-> **Скоро превью:** `docs/assets/hero-rich-message.gif` — Rich Message Bot API 10.5 с `<Table>`, раскрывающимся `<Details>`, чеклистом `<Checkbox>` и рядом кнопок `<ButtonRow>`.
-
 ## Хватит ловить баги форматирования в Telegram
 
 Ручная склейка строк ломается в продакшне одними и теми же тремя способами:
@@ -210,11 +205,6 @@ const { html, media } = renderHtml(page); // { html, media? } — дедупли
 
 Стримьте шаги рассуждения в `sendRichMessageDraft` с автоматическим троттлингом и diff-сравнением, а затем финализируйте тот же шаблон с автоматическим удалением `<Thinking>`:
 
-<!-- DEMO_SLOT: docs/assets/ai-draft-streaming.gif -->
-
-> [!NOTE]
-> **Скоро превью:** `docs/assets/ai-draft-streaming.gif` — потоковый LLM-черновик с `<Thinking>`, плавно переходящий в финальное Rich Message.
-
 ```tsx
 import { P, Thinking, renderFinal } from '@teleframe/view/rich';
 import { createRichDraftStream } from '@teleframe/view/rich/helpers';
@@ -267,11 +257,6 @@ export const handleStatus = (chatId: number) =>
     );
 ```
 
-<!-- DEMO_SLOT: docs/assets/in-place-page-nav.gif -->
-
-> [!NOTE]
-> **Скоро превью:** `docs/assets/in-place-page-nav.gif` — in-place навигация «Каждое сообщение — это страница» с `isSameMessage` / `isSameRichMessage`.
-
 ### 6. Pre-flight безопасность и типизированная иерархия ошибок
 
 Все ошибки наследуются от `TeleframeError` с диагностическим контекстом (`scope`, `code`, `tagPath`, `actual`, `limit`) и кросс-realm брендами `Symbol.for`, поэтому проверки `instanceof` остаются изолированными и надёжными даже при нескольких копиях модуля:
@@ -314,27 +299,25 @@ try {
 
 Нулевые runtime-зависимости, однопроходная компиляция, bitmask-валидация вложенности без аллокаций в `native` и специализированный `emitMode` в `rich` (`render()` полностью пропускает генерацию HTML-строк).
 
+Подробное описание набора бенчмарков и методологии доступно в [`bench/README.ru.md`](./bench/README.ru.md). Запускайте локально через `bun run bench` (или по отдельности: `bun run bench:ab`, `bun run bench:compare`, `bun run bench:python`, `bun run bench:view`).
+
 <!-- BENCHMARK_TABLE_START -->
 
-Измерено на Bun `1.4.4` (Linux x64), 5 независимых раундов, медианные значения (включён volatile sink против удаления мёртвого кода JIT):
+Измерено на Bun `1.4.4` (Linux x64) и Python `3.14.10`, 7 независимых раундов, медианная латентность (`benchSink` против DCE). Полный отчёт из 24 A/B-пар в [`bench/README.ru.md`](./bench/README.ru.md):
 
-| Сценарий                                       | Режим                |    Пропускная способность |     Латентность (медиана) |
-| :--------------------------------------------- | :------------------- | ------------------------: | ------------------------: |
-| Простой плоский (3 entity, dynamic JSX)        | `HTML`               |         `1,001,982 ops/s` |              `1.00 μs/op` |
-| Простой плоский (3 entity, dynamic JSX)        | `ENTITIES`           |           `984,376 ops/s` |              `1.02 μs/op` |
-| Простой плоский (сырой шаблон + `escapeHtml`)  | `BASELINE`           |        `12,894,507 ops/s` |              `0.08 μs/op` |
-| Средний плоский (60 entity, dynamic JSX)       | `ENTITIES`           |            `40,314 ops/s` |             `24.81 μs/op` |
-| Составной дашборд (dynamic JSX)                | `ENTITIES`           |           `162,311 ops/s` |              `6.16 μs/op` |
-| Составной дашборд (dynamic JSX)                | `HTML`               |           `120,552 ops/s` |              `8.30 μs/op` |
-| Ровно 4 096 UTF-16 символов (сообщение)        | `ENTITIES`           |         `1,736,271 ops/s` |              `0.58 μs/op` |
-| Ровно 1 024 UTF-16 символа (подпись)           | `ENTITIES`           |         `2,768,526 ops/s` |              `0.36 μs/op` |
-| Rich `<Thinking>` черновик (`draft: true`)     | `RICH_DRAFT`         |           `147,105 ops/s` |              `6.80 μs/op` |
-| Rich `<Thinking>` финал (`renderFinal`)        | `RICH_FINAL`         |           `189,884 ops/s` |              `5.27 μs/op` |
-| Rich медиа-галерея (дедупликация `fileId`)     | `RICH_HTML`          |            `58,314 ops/s` |             `17.15 μs/op` |
-| Rich отчёт о релизе (таблица, details, кнопки) | `RICH` / `RICH_HTML` | `25,559` / `25,707 ops/s` |   `39.12` / `38.90 μs/op` |
-| Rich таблица на 20 колонок                     | `RICH` / `RICH_HTML` |   `9,856` / `8,976 ops/s` | `101.47` / `111.41 μs/op` |
+| Бенчмарк                                          | Режим                  | Результат                      | Сравнение                                                                                                                            |
+| :------------------------------------------------ | :--------------------- | :----------------------------- | :----------------------------------------------------------------------------------------------------------------------------------- |
+| **A/B против `v0.4.1` (геометрическое среднее)**  | Все 24 пары            | **2.46× быстрее**              | `ENTITIES` **3.38×** · `HTML` **3.13×** · `BLOCKS` **1.55×** · `RICH_HTML` **1.26×**                                                 |
+| **W1: Простое уведомление (XSS + эмодзи)**        | `ENTITIES`             | **`0.768 μs`** (`1.30M ops/s`) | **2.15×** vs `telegraf/format` · **2.96×** vs `@grammyjs/parse-mode` · **3.03×** vs `@gramio/format` · **28.2×** vs Python `aiogram` |
+| **W3: Список из 50 элементов (150 entity)**       | `ENTITIES`             | **`28.95 μs`** (`34.5k ops/s`) | **3.27×** vs `telegraf/format` · **3.62×** vs `@gramio/format` · **28.0×** vs `@grammyjs/parse-mode` · **36.2×** vs Python `aiogram` |
+| **W4: Стресс-тест экранирования (1 332 символа)** | `ENTITIES`             | **`0.268 μs`** (`3.73M ops/s`) | **3.13×** vs `telegraf/format` · **4.28×** vs `@gramio/format` · **4.85×** vs `@grammyjs/parse-mode` · **58.8×** vs Python `aiogram` |
+| **HTML SSR против React 19 и Jinja2 (W1 / W3)**   | `HTML`                 | `1.688 μs` / `61.27 μs`        | **5.0–5.9×** быстрее `react-dom/server` · **2.4–5.0×** быстрее Python `Jinja2`                                                       |
+| **Глубокая вложенность (32 уровня)**              | `ENTITIES`             | **`3.165 μs`** (`316k ops/s`)  | **11.90× быстрее** `v0.4.1` (`37.66 μs`)                                                                                             |
+| **Ровно 4 096 UTF-16 (`validate`)**               | `ENTITIES`             | **`0.455 μs`** (`2.20M ops/s`) | **5.10× быстрее** `v0.4.1` (`2.323 μs`)                                                                                              |
+| **Rich таблица на 20 колонок (5×20)**             | `BLOCKS` / `RICH_HTML` | `67.84 μs` / `72.40 μs`        | **2.02×** / **1.47× быстрее** `v0.4.1`                                                                                               |
+| **Rich `<Thinking>` черновик / финал**            | `BLOCKS`               | `4.560 μs` / `3.140 μs`        | **1.62×** / **1.32× быстрее** `v0.4.1`                                                                                               |
+| **`renderChunks` (20k+ символов → 5 чанков)**     | `ENTITIES` / `HTML`    | `178.20 μs` / `289.63 μs`      | `5,612` / `3,453 ops/s`                                                                                                              |
 
-_Запустите `bun run benchmark`, чтобы измерить пропускную способность локально._
 <!-- BENCHMARK_TABLE_END -->
 
 ---

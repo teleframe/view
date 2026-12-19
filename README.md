@@ -12,11 +12,6 @@
 
 ---
 
-<!-- DEMO_SLOT: docs/assets/hero-rich-message.gif -->
-
-> [!NOTE]
-> **Preview coming soon:** `docs/assets/hero-rich-message.gif` — Bot API 10.5 Rich Message featuring a `<Table>`, collapsible `<Details>`, `<Checkbox>` checklist, and `<ButtonRow>`.
-
 ## Stop Fighting Telegram Formatting Bugs
 
 Hand-assembling Telegram strings breaks in production in the exact same three ways:
@@ -210,11 +205,6 @@ const { html, media } = renderHtml(page); // { html, media? } — deduplicates f
 
 Stream reasoning steps to `sendRichMessageDraft` with built-in throttling and payload diffing, then finalize the exact same template with `<Thinking>` stripped automatically:
 
-<!-- DEMO_SLOT: docs/assets/ai-draft-streaming.gif -->
-
-> [!NOTE]
-> **Preview coming soon:** `docs/assets/ai-draft-streaming.gif` — live LLM `<Thinking>` draft streaming transitioning cleanly into the final Rich Message.
-
 ```tsx
 import { P, Thinking, renderFinal } from '@teleframe/view/rich';
 import { createRichDraftStream } from '@teleframe/view/rich/helpers';
@@ -267,11 +257,6 @@ export const handleStatus = (chatId: number) =>
     );
 ```
 
-<!-- DEMO_SLOT: docs/assets/in-place-page-nav.gif -->
-
-> [!NOTE]
-> **Preview coming soon:** `docs/assets/in-place-page-nav.gif` — in-place "Every Message is a Page" navigation powered by `isSameMessage` / `isSameRichMessage`.
-
 ### 6. Pre-flight Security & Typed Error Hierarchy
 
 Every error extends `TeleframeError` with structured diagnostic metadata (`scope`, `code`, `tagPath`, `actual`, `limit`) and cross-realm `Symbol.for` brand checks so `instanceof` stays isolated and reliable across bundled copies:
@@ -314,27 +299,25 @@ try {
 
 Zero runtime dependencies, single-pass compilation, zero-allocation bitmask nesting validation in `native`, and mode-specialized `emitMode` in `rich` (`render()` skips HTML string generation completely).
 
+See the full benchmark suite and methodology in [`bench/README.md`](./bench/README.md). Run locally with `bun run bench` (or individually: `bun run bench:ab`, `bun run bench:compare`, `bun run bench:python`, `bun run bench:view`).
+
 <!-- BENCHMARK_TABLE_START -->
 
-Measured on Bun `1.4.4` (Linux x64), 5 independent rounds, median throughput (volatile sink enabled to prevent dead-code elimination):
+Measured on Bun `1.4.4` (Linux x64) & Python `3.14.10`, 7 independent rounds, median latency (`benchSink` anti-DCE enabled). Full 24-pair A/B report in [`bench/README.md`](./bench/README.md):
 
-| Scenario                                      | Mode                 |       Throughput (median) |          Latency (median) |
-| :-------------------------------------------- | :------------------- | ------------------------: | ------------------------: |
-| Simple Flat (3 entities, dynamic JSX)         | `HTML`               |         `1,001,982 ops/s` |              `1.00 μs/op` |
-| Simple Flat (3 entities, dynamic JSX)         | `ENTITIES`           |           `984,376 ops/s` |              `1.02 μs/op` |
-| Simple Flat (raw template + `escapeHtml`)     | `BASELINE`           |        `12,894,507 ops/s` |              `0.08 μs/op` |
-| Medium Flat (60 entities, dynamic JSX)        | `ENTITIES`           |            `40,314 ops/s` |             `24.81 μs/op` |
-| Compound Dashboard (dynamic JSX)              | `ENTITIES`           |           `162,311 ops/s` |              `6.16 μs/op` |
-| Compound Dashboard (dynamic JSX)              | `HTML`               |           `120,552 ops/s` |              `8.30 μs/op` |
-| Exact 4,096 UTF-16 Limit Message              | `ENTITIES`           |         `1,736,271 ops/s` |              `0.58 μs/op` |
-| Exact 1,024 UTF-16 Limit Caption              | `ENTITIES`           |         `2,768,526 ops/s` |              `0.36 μs/op` |
-| Rich `<Thinking>` Draft (`draft: true`)       | `RICH_DRAFT`         |           `147,105 ops/s` |              `6.80 μs/op` |
-| Rich `<Thinking>` Final (`renderFinal`)       | `RICH_FINAL`         |           `189,884 ops/s` |              `5.27 μs/op` |
-| Rich Media Gallery (`fileId` dedup)           | `RICH_HTML`          |            `58,314 ops/s` |             `17.15 μs/op` |
-| Rich Release Report (table, details, buttons) | `RICH` / `RICH_HTML` | `25,559` / `25,707 ops/s` |   `39.12` / `38.90 μs/op` |
-| Rich 20-Column Wide Table                     | `RICH` / `RICH_HTML` |   `9,856` / `8,976 ops/s` | `101.47` / `111.41 μs/op` |
+| Benchmark                                          | Mode                   | Result                         | Comparison                                                                                                                           |
+| :------------------------------------------------- | :--------------------- | :----------------------------- | :----------------------------------------------------------------------------------------------------------------------------------- |
+| **A/B vs `v0.4.1` (overall geometric mean)**       | All 24 pairs           | **2.46× faster**               | `ENTITIES` **3.38×** · `HTML` **3.13×** · `BLOCKS` **1.55×** · `RICH_HTML` **1.26×**                                                 |
+| **W1: Simple Notification (unsafe input + emoji)** | `ENTITIES`             | **`0.768 μs`** (`1.30M ops/s`) | **2.15×** vs `telegraf/format` · **2.96×** vs `@grammyjs/parse-mode` · **3.03×** vs `@gramio/format` · **28.2×** vs Python `aiogram` |
+| **W3: 50-Item Dynamic List (150 entities)**        | `ENTITIES`             | **`28.95 μs`** (`34.5k ops/s`) | **3.27×** vs `telegraf/format` · **3.62×** vs `@gramio/format` · **28.0×** vs `@grammyjs/parse-mode` · **36.2×** vs Python `aiogram` |
+| **W4: Heavy XSS Stress (1,332 chars + emojis)**    | `ENTITIES`             | **`0.268 μs`** (`3.73M ops/s`) | **3.13×** vs `telegraf/format` · **4.28×** vs `@gramio/format` · **4.85×** vs `@grammyjs/parse-mode` · **58.8×** vs Python `aiogram` |
+| **HTML SSR vs React 19 & Jinja2 (W1 / W3)**        | `HTML`                 | `1.688 μs` / `61.27 μs`        | **5.0–5.9×** faster than `react-dom/server` · **2.4–5.0×** faster than Python `Jinja2`                                               |
+| **Deep Nesting (32 levels)**                       | `ENTITIES`             | **`3.165 μs`** (`316k ops/s`)  | **11.90× faster** than `v0.4.1` (`37.66 μs`)                                                                                         |
+| **Exact 4,096 UTF-16 Limit (`validate`)**          | `ENTITIES`             | **`0.455 μs`** (`2.20M ops/s`) | **5.10× faster** than `v0.4.1` (`2.323 μs`)                                                                                          |
+| **Rich 20-Column Wide Table (5×20)**               | `BLOCKS` / `RICH_HTML` | `67.84 μs` / `72.40 μs`        | **2.02×** / **1.47× faster** than `v0.4.1`                                                                                           |
+| **Rich `<Thinking>` Draft / Final**                | `BLOCKS`               | `4.560 μs` / `3.140 μs`        | **1.62×** / **1.32× faster** than `v0.4.1`                                                                                           |
+| **`renderChunks` (20k+ chars → 5 chunks)**         | `ENTITIES` / `HTML`    | `178.20 μs` / `289.63 μs`      | `5,612` / `3,453 ops/s`                                                                                                              |
 
-_Run `bun run benchmark` to reproduce local throughput measurements on your machine._
 <!-- BENCHMARK_TABLE_END -->
 
 ---

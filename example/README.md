@@ -1,6 +1,6 @@
-# `@teleframe/view` Examples, Recipes & Benchmarks
+# `@teleframe/view` Examples & Recipes
 
-> Interactive [grammY](https://grammy.dev) showcase bot, copy-pasteable production recipes, and local benchmark suite powered by [Bun](https://bun.sh), [`@teleframe/view/native`](../packages/native), and [`@teleframe/view/rich`](../packages/rich).
+> Interactive [grammY](https://grammy.dev) showcase bot and copy-pasteable production recipes powered by [Bun](https://bun.sh), [`@teleframe/view/native`](../packages/native), and [`@teleframe/view/rich`](../packages/rich).
 
 `example/tsconfig.json` configures the universal JSX runtime (`"jsxImportSource": "@teleframe/view"`), so both Native and Rich JSX work in the same project without per-file pragmas.
 
@@ -98,21 +98,19 @@ TELEGRAM_BOT_TOKEN=123:abc bun run example/recipes/01-grammy-pages.tsx
 
 ---
 
-## Benchmark Suite (`example/src/benchmark.tsx`)
+## Benchmarks
 
-Runs reproducible 5-round median measurements locally (no network or token required) with a volatile `benchSink` accumulator to prevent JIT dead-code elimination:
+The local benchmark suite now lives in the root [`bench/`](../bench/README.md) workspace (no network or bot token required):
 
 ```bash
-bun run benchmark
+bun run bench          # Run the full suite
+bun run bench:ab       # A/B comparison against the previous release
+bun run bench:compare  # Compare against JS/TS alternatives
+bun run bench:python   # Compare against Python libraries
+bun run bench:view     # @teleframe/view microbenchmarks (Native, renderChunks, Rich)
 ```
 
-Covers:
-
-1. **Flat Messages** — raw template literal + `escapeHtml()` baseline, static cached templates, and dynamic per-request JSX (`3`, `60`, and `160` entities).
-2. **Nested Messages** — depth scaling (`1` → `32` levels), static & dynamic compound dashboard, and identical span boundaries.
-3. **Boundary Messages** — exact `4,096` UTF-16 message, `1,024` caption, ZWJ/surrogate pair emoji, and `<RawHtml>`.
-4. **Validation Overhead** — `validate: 'message'` delta on both HTML and `MessageEntity[]`.
-5. **Rich Messages (Bot API 10.5)** — release report (`render` blocks vs `renderHtml`), 20-column table (`render` vs `renderHtml`), media gallery with `fileId` deduplication (`renderHtml`), and `<Thinking>` draft (`{ draft: true }`) vs `renderFinal()`.
+For live Telegram Bot API benchmark checks against a real chat, see the `src/live/` suite below.
 
 ---
 
@@ -137,7 +135,6 @@ Both runners read `TELEGRAM_CHAT_ID` through `requireTargetUserId()` in `src/env
 - **`src/rich-commands.ts`** — `/rich*` slash command registrations.
 - **`src/tasks/`** — Live progress animation, Rich delivery, and streaming draft tasks.
 - **`src/topics/`** — Forum topic detection, provisioning, and persistence.
-- **`src/benchmark/`** — Volatile-sink benchmark runner and Native/Rich scenario suites.
 - **`src/smoke/`** & **`src/live/`** — Bot API smoke and stress test runners.
 - **`src/env.ts`** — Environment validation (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`).
 - **`src/index.ts`** — Main entry point and bot lifecycle.
