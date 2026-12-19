@@ -47,3 +47,6 @@ docs/egm/
 # Local agent skills
 skills/
 
+# Benchmark caches (archived previous releases & Python venv)
+bench/.cache/
+

@@ -82,10 +82,11 @@ async function verifyRelease() {
         await $`bun fmt --check`.quiet();
     });
 
-    // 2. TypeScript Static Analysis (Root, Packages & Example)
+    // 2. TypeScript Static Analysis (Root, Packages, Example & Bench)
     await runStep('Type checking workspace (tsc & deno check)', async () => {
         await $`bun run check`.quiet();
         await $`bun run --cwd example check`.quiet();
+        await $`bun run --cwd bench check`.quiet();
         await $`deno task check`.quiet();
     });
 

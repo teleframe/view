@@ -109,7 +109,12 @@
         "fnox": "bun scripts/fnox.ts",
         "example": "fnox exec -- bun --watch example/src/index.ts",
         "example:native": "fnox exec -- bun --watch example/src/index.ts",
-        "benchmark": "bun example/src/benchmark.tsx",
+        "bench": "bun run --cwd bench all",
+        "bench:ab": "bun run --cwd bench ab",
+        "bench:compare": "bun run --cwd bench compare",
+        "bench:view": "bun run --cwd bench view",
+        "bench:python": "bun run --cwd bench python",
+        "benchmark": "bun run --cwd bench all",
         "smoke:test": "fnox exec -- bun example/src/smoke-test.tsx",
         "live:test": "fnox exec -- bun example/src/live-test.tsx",
         "stress:test": "fnox exec -- bun example/src/live-test.tsx",
@@ -146,7 +151,8 @@
     },
     "workspaces": [
         "packages/*",
-        "example"
+        "example",
+        "bench"
     ],
     "devDependencies": {
         "@types/bun": "latest",
