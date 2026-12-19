@@ -1,0 +1,26 @@
+{
+    "name": "@teleframe/view-bench",
+    "version": "0.4.1",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "all": "bun src/index.ts",
+        "ab": "bun src/suite-ab.tsx",
+        "compare": "bun src/suite-competitors.tsx",
+        "view": "bun src/suite-view.tsx",
+        "python": "bun src/run-python.ts",
+        "check": "tsc --noEmit"
+    },
+    "dependencies": {
+        "@teleframe/view": "workspace:*"
+    },
+    "devDependencies": {
+        "@gramio/format": "latest",
+        "@grammyjs/parse-mode": "latest",
+        "@types/bun": "catalog:",
+        "react": "^19.0.0",
+        "react-dom": "^19.0.0",
+        "telegraf": "^4.16.3",
+        "typescript": "catalog:"
+    }
+}
