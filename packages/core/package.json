@@ -1,6 +1,6 @@
 {
     "name": "@teleframe/view-core",
-    "version": "0.5.0",
+    "version": "0.5.1",
     "private": true,
     "sideEffects": false,
     "description": "Internal format-independent core utilities and primitives for @teleframe/view",
