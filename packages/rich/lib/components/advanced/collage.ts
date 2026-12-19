@@ -8,7 +8,7 @@ import { createRichTag, type RichTagComponent } from '../shared.ts';
 /**
  * Grid collage of media elements (`<Img>`, `<Video>`, `<Animation>`, or `<Figure>`).
  */
-export const Collage: RichTagComponent = createRichTag('tg-collage');
+export const Collage: RichTagComponent = /* @__PURE__ */ createRichTag('tg-collage');
 
 /**
  * Functional helper for `<Collage>`.

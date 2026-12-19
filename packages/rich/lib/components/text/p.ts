@@ -8,7 +8,7 @@ import { createRichTag, type RichTagComponent } from '../shared.ts';
 /**
  * Paragraph block (`<p>`), compiled to `InputRichBlockParagraph`.
  */
-export const P: RichTagComponent = createRichTag('p');
+export const P: RichTagComponent = /* @__PURE__ */ createRichTag('p');
 
 /**
  * Functional helper for `<P>`.

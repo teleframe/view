@@ -3,6 +3,7 @@
  * @module @teleframe/view/rich/components/media/video
  */
 
+import { markTag } from '@core';
 import type { RichMediaTagProps } from '../../jsx-types.ts';
 import type { RichElement } from '../shared.ts';
 
@@ -25,3 +26,4 @@ export function Video(props: RichMediaTagProps): RichElement {
  * Functional helper for `<Video>`.
  */
 export const video = Video;
+markTag(Video, 'video');

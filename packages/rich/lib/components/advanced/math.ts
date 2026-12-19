@@ -8,7 +8,7 @@ import { createRichTag, type RichTagComponent } from '../shared.ts';
 /**
  * Inline LaTeX mathematical expression (`<tg-math>`). Formatting tags inside are forbidden.
  */
-export const Math: RichTagComponent = createRichTag('tg-math');
+export const Math: RichTagComponent = /* @__PURE__ */ createRichTag('tg-math');
 
 /**
  * Functional helper for `<Math>`.

@@ -3,6 +3,7 @@
  * @module @teleframe/view/native/components/spoiler/spoiler
  */
 
+import { markTag } from '@core';
 import type { NativeChildren, TelegramNativeElement } from '../../tags/base.ts';
 import type { NativeSpoilerProps } from './types.ts';
 
@@ -41,10 +42,12 @@ export function Spoiler(
         props: { children: propsOrChildren as NativeChildren },
     };
 }
+markTag(Spoiler, 'tg-spoiler');
 
 /**
  * Functional helper for spoiler text without JSX: `spoiler('Secret text')`.
  */
 export const spoiler = (children: NativeChildren): TelegramNativeElement => Spoiler(children);
+markTag(spoiler, 'tg-spoiler');
 
 export default Spoiler;

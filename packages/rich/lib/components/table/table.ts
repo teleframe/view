@@ -3,6 +3,7 @@
  * @module @teleframe/view/rich/components/table/table
  */
 
+import { markTag } from '@core';
 import type { RichChildren, RichTableTagProps } from '../../jsx-types.ts';
 import { isPropsObject, type RichElement } from '../shared.ts';
 
@@ -62,3 +63,4 @@ export function Table(propsOrChildren: RichTableTagProps | RichChildren): RichEl
  * Functional helper for `<Table>`.
  */
 export const table = Table;
+markTag(Table, 'table');

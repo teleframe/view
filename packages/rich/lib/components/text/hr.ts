@@ -3,6 +3,7 @@
  * @module @teleframe/view/rich/components/text/hr
  */
 
+import { markTag } from '@core';
 import type { RichElement } from '../shared.ts';
 
 /**
@@ -21,3 +22,4 @@ export const Hr = (props?: { key?: string | number | null }): RichElement => ({
  * Functional helper for `<Hr>`.
  */
 export const hr: typeof Hr = Hr;
+markTag(Hr, 'hr');

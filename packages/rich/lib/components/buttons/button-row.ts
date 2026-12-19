@@ -3,6 +3,7 @@
  * @module @teleframe/view/rich/components/buttons/button-row
  */
 
+import { markTag } from '@core';
 import type { RichButtonRowTagProps, RichChildren } from '../../jsx-types.ts';
 import { isPropsObject, type RichElement } from '../shared.ts';
 
@@ -41,3 +42,4 @@ export function ButtonRow(propsOrChildren: RichButtonRowTagProps | RichChildren)
  * Functional helper for `<ButtonRow>`.
  */
 export const buttonRow = ButtonRow;
+markTag(ButtonRow, 'tg-button-row');

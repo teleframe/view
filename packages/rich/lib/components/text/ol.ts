@@ -3,6 +3,7 @@
  * @module @teleframe/view/rich/components/text/ol
  */
 
+import { markTag } from '@core';
 import type { RichChildren, RichOlTagProps } from '../../jsx-types.ts';
 import { isPropsObject, type RichElement } from '../shared.ts';
 
@@ -45,3 +46,4 @@ export function Ol(propsOrChildren: RichOlTagProps | RichChildren): RichElement 
  * Functional helper for `<Ol>`.
  */
 export const ol = Ol;
+markTag(Ol, 'ol');

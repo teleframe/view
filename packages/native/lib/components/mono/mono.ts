@@ -3,6 +3,7 @@
  * @module @teleframe/view/native/components/mono/mono
  */
 
+import { markTag } from '@core';
 import type { CodeChildren, TelegramNativeElement } from '../../tags/base.ts';
 import type { NativeMonoProps } from './types.ts';
 
@@ -30,11 +31,13 @@ export function Mono(propsOrChildren: NativeMonoProps | CodeChildren): TelegramN
         props: { children: propsOrChildren as CodeChildren },
     };
 }
+markTag(Mono, 'code');
 
 /**
  * Functional helper for monospace text without JSX: `mono('token')`.
  */
 export const mono = (children: CodeChildren): TelegramNativeElement => Mono(children);
+markTag(mono, 'code');
 
 /** Alias for `<Mono>`. */
 export const Monospace: typeof Mono = Mono;

@@ -3,7 +3,7 @@
  * @module @teleframe/view/native/components/emoji/emoji
  */
 
-import { TelegramSecurityError } from '../../sanitizer/index.ts';
+import { Emoji as CoreEmoji, markTag } from '@core';
 import type { EmojiChildren, TelegramNativeElement } from '../../tags/base.ts';
 import type { NativeEmojiProps } from './types.ts';
 
@@ -29,34 +29,9 @@ export function Emoji(
     propsOrId: NativeEmojiProps | string | number | bigint,
     fallback?: EmojiChildren,
 ): TelegramNativeElement {
-    let id: unknown;
-    let children: EmojiChildren | undefined;
-    if (typeof propsOrId === 'object' && propsOrId !== null) {
-        id = propsOrId.id;
-        children = propsOrId.children;
-    } else {
-        id = propsOrId;
-        children = fallback;
-    }
-
-    if (id === undefined || id === null || String(id).trim() === '') {
-        throw new TelegramSecurityError('[Telegram Markup] <Emoji> requires a valid "id" prop.');
-    }
-    const strId = String(id).trim();
-    if (!/^\d+$/.test(strId)) {
-        throw new TelegramSecurityError(
-            `[Telegram Markup] Invalid emoji-id: "${id}". Telegram custom emoji ID must be a numeric string of digits.`,
-        );
-    }
-
-    return {
-        type: 'tg-emoji',
-        props: {
-            'emoji-id': strId,
-            children,
-        },
-    };
+    return CoreEmoji(propsOrId as never, fallback) as TelegramNativeElement;
 }
+markTag(Emoji, 'tg-emoji');
 
 /**
  * Functional helper for custom emoji without JSX: `emoji('5368324170671202286', '👍')`.

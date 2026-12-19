@@ -20,7 +20,7 @@ export class TelegramLimitError extends TeleframeError {
     /** Cross-realm brand symbol unique to `TelegramLimitError`. */
     static override readonly ERROR_BRAND: symbol = TELEGRAM_LIMIT_ERROR_SYMBOL;
     /** Instance marker for cross-realm `instanceof TelegramLimitError`. */
-    readonly [TELEGRAM_LIMIT_ERROR_SYMBOL] = true;
+    declare readonly [TELEGRAM_LIMIT_ERROR_SYMBOL]: true;
     /** Whether the violation occurred on a `'message'` or `'caption'` */
     public readonly limitType: 'message' | 'caption';
     /** Measured UTF-16 code unit length */
@@ -42,6 +42,7 @@ export class TelegramLimitError extends TeleframeError {
             limit: limitLength,
         });
         this.name = 'TelegramLimitError';
+        (this as unknown as Record<symbol, unknown>)[TELEGRAM_LIMIT_ERROR_SYMBOL] = true;
         this.limitType = limitType;
         this.actualLength = actualLength;
         this.limitLength = limitLength;

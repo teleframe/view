@@ -3,6 +3,7 @@
  * @module @teleframe/view/rich/components/media/voice
  */
 
+import { markTag } from '@core';
 import type { RichMediaTagProps } from '../../jsx-types.ts';
 import type { RichElement } from '../shared.ts';
 
@@ -25,3 +26,4 @@ export function Voice(props: RichMediaTagProps): RichElement {
  * Functional helper for `<Voice>`.
  */
 export const voice = Voice;
+markTag(Voice, 'tg-voice');

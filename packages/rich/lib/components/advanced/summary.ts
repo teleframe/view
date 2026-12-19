@@ -9,7 +9,7 @@ import { createRichTag, type RichTagComponent } from '../shared.ts';
  * Summary heading (`<summary>`) for `<Details>`.
  * Automatically placed first inside `<details>` in HTML output regardless of child order.
  */
-export const Summary: RichTagComponent = createRichTag('summary');
+export const Summary: RichTagComponent = /* @__PURE__ */ createRichTag('summary');
 
 /**
  * Functional helper for `<Summary>`.

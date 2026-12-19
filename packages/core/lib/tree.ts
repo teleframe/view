@@ -67,6 +67,15 @@ export const assertFiniteNumber = (value: number): number => {
 };
 
 /**
+ * Attaches `TELEFRAME_TAG_SYMBOL` to a component function and returns it,
+ * preserving tag identity under identifier minification (`identifiers: true`).
+ */
+export const markTag = <T extends (...args: never[]) => unknown>(fn: T, tagName: string): T => {
+    (fn as unknown as Record<symbol, unknown>)[TELEFRAME_TAG_SYMBOL] = tagName;
+    return fn;
+};
+
+/**
  * Resolves the canonical tag string from a component function or intrinsic tag,
  * checking `TELEFRAME_TAG_SYMBOL` before falling back to `type.name`.
  */

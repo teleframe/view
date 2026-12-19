@@ -56,4 +56,5 @@ export {
     validateNesting,
     type LimitValidationOptions,
 } from './validation/index.ts';
-export { nativeHelpers as helpers } from './helpers/index.ts';
+/** Optional composition, chunking, diff, and payload helpers for `@teleframe/view/native`. */
+export * as helpers from './helpers/index.ts';

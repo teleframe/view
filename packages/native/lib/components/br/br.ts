@@ -3,6 +3,7 @@
  * @module @teleframe/view/native/components/br/br
  */
 
+import { markTag } from '@core';
 import type { TelegramNativeElement } from '../../tags/base.ts';
 import type { NativeBrProps } from './types.ts';
 
@@ -26,6 +27,7 @@ export function Br(propsOrCount?: NativeBrProps | number): TelegramNativeElement
         props: { count: lines ?? count, as },
     };
 }
+markTag(Br, 'br');
 
 /**
  * Functional helper for line breaks without JSX: `br()`, `br(2)`.
@@ -33,6 +35,7 @@ export function Br(propsOrCount?: NativeBrProps | number): TelegramNativeElement
 export const br = (count?: number | NativeBrProps): TelegramNativeElement => {
     return typeof count === 'number' ? Br(count) : Br(count);
 };
+markTag(br, 'br');
 
 /**
  * Alias for `<Br>`.

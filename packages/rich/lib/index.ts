@@ -36,4 +36,5 @@ export {
     MAX_RICH_UTF8_BYTES,
     MAX_TABLE_COLUMNS,
 } from './validation/index.ts';
-export { richHelpers as helpers } from './helpers/index.ts';
+/** Optional composition, button-factory, streaming, and payload helpers for `@teleframe/view/rich`. */
+export * as helpers from './helpers/index.ts';

@@ -8,7 +8,7 @@ import { createRichTag, type RichTagComponent } from '../shared.ts';
 /**
  * Swipeable slideshow of media elements (`<Img>`, `<Video>`, `<Animation>`, or `<Figure>`).
  */
-export const Slideshow: RichTagComponent = createRichTag('tg-slideshow');
+export const Slideshow: RichTagComponent = /* @__PURE__ */ createRichTag('tg-slideshow');
 
 /**
  * Functional helper for `<Slideshow>`.

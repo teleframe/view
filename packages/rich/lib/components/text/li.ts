@@ -3,6 +3,7 @@
  * @module @teleframe/view/rich/components/text/li
  */
 
+import { markTag } from '@core';
 import type { RichChildren, RichLiTagProps } from '../../jsx-types.ts';
 import { isPropsObject, type RichElement } from '../shared.ts';
 
@@ -35,3 +36,4 @@ export function Li(propsOrChildren: RichLiTagProps | RichChildren): RichElement 
  * Functional helper for `<Li>`.
  */
 export const li = Li;
+markTag(Li, 'li');

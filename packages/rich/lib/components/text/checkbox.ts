@@ -3,6 +3,7 @@
  * @module @teleframe/view/rich/components/text/checkbox
  */
 
+import { markTag } from '@core';
 import type { RichCheckboxTagProps, RichChildren } from '../../jsx-types.ts';
 import { isPropsObject, type RichElement } from '../shared.ts';
 
@@ -44,3 +45,4 @@ export function Checkbox(propsOrChildren: RichCheckboxTagProps | RichChildren): 
  * Functional helper for `<Checkbox>`.
  */
 export const checkbox = Checkbox;
+markTag(Checkbox, 'checkbox');
