@@ -2,6 +2,33 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [0.5.0](https://github.com/teleframe/view/compare/v0.4.1...v0.5.0) (2026-12-19)
+
+
+### ✨ Features
+
+* **example:** overhaul interactive bot, add recipes, and upgrade benchmarks ([0bdc153](https://github.com/teleframe/view/commit/0bdc1534c6d6847e81d7080e1f7a4b0cc368bd90))
+* **jsx:** add universal root jsx-runtime and compile-time engine branding ([acc408f](https://github.com/teleframe/view/commit/acc408f4544712b9225902f0c547be2bb2dcb0ad))
+* **native:** add safe message chunking, edit diffing, and webhook payload helpers ([11ca015](https://github.com/teleframe/view/commit/11ca015e06fe2f19cf4f19476256c852316c69a0))
+* **rich:** harden tag and url validation, mode-specialized ir, and draft stream helpers ([f440482](https://github.com/teleframe/view/commit/f440482f978b864d05a0ff98cea568d069738097))
+
+
+### 🐛 Bug Fixes
+
+* **core:** isolate error brands, harden url and tree guards, and add zero-alloc utf8 ([54e233b](https://github.com/teleframe/view/commit/54e233b5aa63ac1cbc198f71385350abd4f5f370))
+
+
+### ⚡ Performance Improvements
+
+* **native:** single-pass zero-clone compilers and bitmask nesting validation ([45a05d8](https://github.com/teleframe/view/commit/45a05d837fc03e5e8e802b049181ab35582d0bf5))
+
+
+### 📚 Documentation
+
+* remove obsolete pre-implementation rich-messages design drafts ([13cc52e](https://github.com/teleframe/view/commit/13cc52ec9672c163c25bf89fbb06b17c38d98d14))
+* remove preview placeholders and add cross-ecosystem benchmark reports ([a18ccd6](https://github.com/teleframe/view/commit/a18ccd67c9efc05c7ec372cc2badb049558344ff))
+* revamp open-source readmes with benchmarks, demo slots, and aligned guides ([b0290fc](https://github.com/teleframe/view/commit/b0290fc02d4e2316653576aad0e884e515f33aa5))
+
 ## [0.4.1](https://github.com/teleframe/view/compare/v0.4.0...v0.4.1) (2026-12-16)
 
 
